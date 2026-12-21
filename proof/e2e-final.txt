@@ -1,0 +1,68 @@
+# Final run, 2026-12-21 (UTC), development environment on the demo site, with the code that is also deployed to
+# production (2.0.0). 1. scripts/reset-site.sh MCL: wipe-storage (harness), then clean-site.sh removed the earlier MCL
+# project, its workflow and schemes. 2. scripts/e2e.sh MCL: setup into a new service project, then the whole journey.
+
+started 2026-12-21T09:12:47Z
+wipe-storage OK {"deleted":56}
+== MCL
+project:            MCL (Machine changes, id 10258)
+workflow scheme:    {"id":10270,"name":"Machine Change Log (MCL)","defaultWorkflow":"Machine Change Log (MCL)"}
+workflow:           Machine Change Log (MCL) (79c592f6-678b-4c82-b6ef-2934eeac3451)
+work type scheme:   {"id":"11139","name":"MCL: Jira Service Management Issue Type Scheme"}
+deleted project MCL
+deleted workflow scheme Machine Change Log (MCL)
+deleted workflow Machine Change Log (MCL)
+deleted work type scheme MCL: Jira Service Management Issue Type Scheme
+== Set up (MCL)
+PASS  setup finished
+PASS  setup used project MCL
+PASS  workflow has the decision validator
+PASS  workflow has the approval step
+== Sample cell
+PASS  both sample robots signed off
+PASS  both machines match sign-off
+== Night backup from Robot B
+PASS  night backup differs in safety and program
+PASS  6 safety and 3 program differences
+PASS  safety record opened: MCL-1
+PASS  program record opened: MCL-2
+PASS  safety record goes to approval: MCL-1 is 'Waiting for approval'
+PASS  safety record has the found file attached
+PASS  program record is under review
+PASS  the Machine change panel is shown on a new record
+== Safety engineer declines
+PASS  decline requires a restore: MCL-1 is 'Restore required'
+PASS  restore kit attached
+== Next backup: safety configuration restored
+PASS  next backup differs only in the program
+PASS  backup verifies the restore: MCL-1 is 'Restored'
+== Owner accepts the program change
+PASS  validator blocks accepting without a reason
+PASS  accepting with a reason works: MCL-2 is 'Accepted into baseline'
+== Robot A gripper change, approved
+PASS  gripper backup differs in safety
+PASS  safety record opened: MCL-3
+PASS  second safety record goes to approval: MCL-3 is 'Waiting for approval'
+PASS  approval accepts the change: MCL-3 is 'Accepted into baseline'
+PASS  Robot A's signed-off checksum is the approved one
+PASS  Robot A's safety history has 2 versions
+PASS  Robot A matches sign-off
+== Backup address (web trigger)
+PASS  a backup that matches sign-off
+PASS  wrong token is refused
+PASS  GET is refused
+PASS  a body that is not base64 is refused
+PASS  an upload without robot files is refused
+PASS  an unknown machine id is refused
+PASS  files from another robot are refused
+PASS  an installation without a serial needs a machine
+PASS  an upload over 3 MB is refused
+== Rovo actions (read-only implementations)
+PASS  action list-machines
+PASS  action get-machine-status
+PASS  action get-change-record
+PASS  action get-safety-history
+PASS  action search-changes
+
+41 passed, 0 failed
+finished 2026-12-21T09:17:21Z
