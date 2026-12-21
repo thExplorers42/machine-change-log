@@ -7,7 +7,7 @@ import ForgeReconcilerModule, {
 
 // @forge/react is CommonJS; this works whichever way the bundler resolves the default import.
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
-import { call, StateLozenge, CATEGORY, fmtDate, ago, Loading, ErrorMessage, summarySentence, Muted, withoutPrefix } from './common.jsx';
+import { call, StateLozenge, CATEGORY, fmtDate, fmtDay, ago, Loading, ErrorMessage, summarySentence, Muted, withoutPrefix } from './common.jsx';
 
 const card = xcss({ padding: 'space.200', borderRadius: 'border.radius.200', backgroundColor: 'elevation.surface.sunken' });
 // UI Kit buttons have no link style, so the machine name is a Pressable that reads like a link.
@@ -38,36 +38,37 @@ function recordLinks(records) {
 }
 
 function MachineTable({ machines, onOpen }) {
+  // Five columns, so the table still reads at 1024 px with the sidebar open, or with Rovo beside it.
   const head = {
     cells: [
-      // Widths in percent keep the machine name on one line when the page is narrow (for example with Rovo open).
-      { key: 'machine', content: 'Machine', isSortable: true, width: 24 },
-      { key: 'robot', content: 'Robot', width: 16 },
-      { key: 'signed', content: 'Signed off', width: 10 },
-      { key: 'checksum', content: 'Safety checksum', width: 12 },
-      { key: 'backup', content: 'Last backup', width: 10 },
-      { key: 'state', content: 'State', width: 13 },
-      { key: 'records', content: 'Open records', width: 15 },
+      { key: 'machine', content: 'Machine', isSortable: true, width: 30 },
+      { key: 'checksum', content: 'Safety checksum', width: 21 },
+      { key: 'backup', content: 'Last backup', width: 13 },
+      { key: 'state', content: 'State', width: 18 },
+      { key: 'records', content: 'Open records', width: 18 },
     ],
   };
   const rows = machines.map((m) => ({
     key: m.id,
     cells: [
-      { key: 'machine', content: (
+      // DynamicTable sorts by the cell key, so it carries the name.
+      { key: m.name, content: (
         <Stack space="space.025" alignInline="start">
-          <Inline space="space.075" alignBlock="center">
+          <Inline space="space.075" alignBlock="center" shouldWrap>
             <Pressable xcss={nameLink} onClick={() => onOpen(m.id)}><Text color="color.link">{m.name}</Text></Pressable>
             {m.sample ? <Lozenge>Sample</Lozenge> : null}
           </Inline>
-          <Muted>{m.cell || '—'}</Muted>
+          {m.cell ? <Muted>{m.cell}</Muted> : null}
+          <Muted>{[m.model, m.serial ? `serial ${m.serial}` : null].filter(Boolean).join(' · ') || '—'}</Muted>
         </Stack>
       ) },
-      { key: 'robot', content: <Text>{[m.model, m.serial].filter(Boolean).join(' · ') || '—'}</Text> },
-      { key: 'signed', content: <Text>{m.signedOffAt ? fmtDate(m.signedOffAt).slice(0, 10) : '—'}</Text> },
       { key: 'checksum', content: m.checksum ? (
-        <Stack space="space.025">
+        <Stack space="space.050" alignInline="start">
           <Code>{m.checksum}</Code>
-          {m.latestChecksum && m.latestChecksum !== m.checksum ? <Text color="color.text.danger">found <Code>{m.latestChecksum}</Code></Text> : null}
+          {m.latestChecksum && m.latestChecksum !== m.checksum
+            ? <Inline space="space.050" alignBlock="center" shouldWrap><Text color="color.text.danger">found</Text><Code>{m.latestChecksum}</Code></Inline>
+            : null}
+          <Muted>signed off {fmtDay(m.signedOffAt)}</Muted>
         </Stack>
       ) : <Muted>—</Muted> },
       { key: 'backup', content: (

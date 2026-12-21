@@ -109,3 +109,7 @@ Each decision: what, why, what it costs. Newest last.
 33. **Action log lines name the calling module and whether a Rovo agent was in context**, never inputs or people.
     Rovo calls carry `agentId` and `accountId`; MCP calls carry only `cloudId`, `moduleKey` and `userAccess`. That is
     how `proof/` tells the two apart.
+34. **The Machines table has five columns.** At 1024 px with the Jira sidebar open, seven columns wrapped machine
+    names and truncated the Sample tag. Model and serial now sit under the machine name, the sign-off date under the
+    checksum, and a differing checksum reads "found 2748684593" on one line. Checked in the real host at 1440, 1024
+    and 800 px (2026-12-21).
