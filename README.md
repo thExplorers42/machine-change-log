@@ -3,7 +3,7 @@
 **Track changes, for robots. Every robot backup a plant already takes is compared with the configuration that was signed off at handover. Any difference becomes a Jira Service Management record, and safety changes go to the safety engineer for sign-off.**
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 250}}}%%
+%%{init: {"theme": "base", "flowchart": {"wrappingWidth": 250}, "themeVariables": {"fontFamily": "Atlassian Sans, Inter, Segoe UI, Helvetica Neue, Arial", "fontSize": "16px", "background": "#FFFFFF", "textColor": "#292A2E", "lineColor": "#6B6E76", "primaryColor": "#E9F2FE", "primaryBorderColor": "#1868DB", "primaryTextColor": "#292A2E", "secondaryColor": "#FFF5DB", "secondaryBorderColor": "#E06C00", "secondaryTextColor": "#292A2E", "tertiaryColor": "#F8F8F8", "tertiaryBorderColor": "#DDDEE1", "tertiaryTextColor": "#292A2E", "clusterBkg": "#F8F8F8", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "edgeLabelBackground": "#FFFFFF", "transitionColor": "#6B6E76", "transitionLabelColor": "#505258", "stateLabelColor": "#292A2E", "labelBackgroundColor": "#FFFFFF"}}}%%
 flowchart TD
     change["Night shift changes a robot at the teach pendant. Nothing is written down"]
     backup["The nightly backup script also sends the robot files to Robot Log"]
@@ -20,12 +20,14 @@ flowchart TD
     safety -- "approved" --> baseline
     program -- "accepted" --> baseline
 
-    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
-    classDef existing fill:#F1F2F4,stroke:#8C8F97,color:#172B4D
-    class compare,record,restore,baseline app
+    classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+    classDef person fill:#FFF5DB,stroke:#E06C00,color:#292A2E
+    classDef existing fill:#F8F8F8,stroke:#6B6E76,color:#292A2E
+    classDef done fill:#EFFFD6,stroke:#6A9A23,color:#292A2E
+    class compare,record app
     class change,safety,program person
     class backup existing
+    class restore,baseline done
 ```
 
 *Blue: what Robot Log does. Yellow: what a person does. Grey: what the plant already has.*
@@ -127,7 +129,7 @@ Any Universal Robots e-Series backup works, for example one saved from URSim. Th
 ## How it works
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 200, "nodeSpacing": 30, "rankSpacing": 55}}}%%
+%%{init: {"theme": "base", "flowchart": {"wrappingWidth": 200, "nodeSpacing": 30, "rankSpacing": 55}, "themeVariables": {"fontFamily": "Atlassian Sans, Inter, Segoe UI, Helvetica Neue, Arial", "fontSize": "16px", "background": "#FFFFFF", "textColor": "#292A2E", "lineColor": "#6B6E76", "primaryColor": "#E9F2FE", "primaryBorderColor": "#1868DB", "primaryTextColor": "#292A2E", "secondaryColor": "#FFF5DB", "secondaryBorderColor": "#E06C00", "secondaryTextColor": "#292A2E", "tertiaryColor": "#F8F8F8", "tertiaryBorderColor": "#DDDEE1", "tertiaryTextColor": "#292A2E", "clusterBkg": "#F8F8F8", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "edgeLabelBackground": "#FFFFFF", "transitionColor": "#6B6E76", "transitionLabelColor": "#505258", "stateLabelColor": "#292A2E", "labelBackgroundColor": "#FFFFFF"}}}%%
 flowchart TB
     subgraph outside["People and outside parties"]
         script["Plant backup script"]
@@ -162,17 +164,17 @@ flowchart TB
     engine <--> store
     actions --> store
 
-    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
-    classDef atl fill:#DCFFF1,stroke:#22A06B,color:#172B4D
-    classDef existing fill:#F1F2F4,stroke:#8C8F97,color:#172B4D
+    classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+    classDef person fill:#FFF5DB,stroke:#E06C00,color:#292A2E
+    classDef existing fill:#F8F8F8,stroke:#6B6E76,color:#292A2E
+    classDef atl fill:#FFFFFF,stroke:#505258,color:#292A2E
     class intake,engine,store,hooks,ui,actions app
     class owner,approver person
     class script,client existing
     class jsm,rovo,mcp atl
-    style outside fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
-    style forge fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
-    style atlassian fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
+    style outside fill:#F8F8F8,stroke:#DDDEE1,color:#505258
+    style forge fill:#F8F8F8,stroke:#DDDEE1,color:#505258
+    style atlassian fill:#F8F8F8,stroke:#DDDEE1,color:#505258
 ```
 
 **Where data comes from:** the robot's own backup files, sent by the plant's backup script to a web trigger (or uploaded on the Machines page). **Where a person decides:** in Jira Service Management, through its native approval (safety) or the workflow (program changes). Jira's status is the single source of truth: a board drag, the approval buttons and the panel's buttons all have the same effect, because the app reacts to the status change.
@@ -180,6 +182,7 @@ flowchart TB
 ### A record's life
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Atlassian Sans, Inter, Segoe UI, Helvetica Neue, Arial", "fontSize": "16px", "background": "#FFFFFF", "textColor": "#292A2E", "lineColor": "#6B6E76", "primaryColor": "#E9F2FE", "primaryBorderColor": "#1868DB", "primaryTextColor": "#292A2E", "secondaryColor": "#FFF5DB", "secondaryBorderColor": "#E06C00", "secondaryTextColor": "#292A2E", "tertiaryColor": "#F8F8F8", "tertiaryBorderColor": "#DDDEE1", "tertiaryTextColor": "#292A2E", "clusterBkg": "#F8F8F8", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "edgeLabelBackground": "#FFFFFF", "transitionColor": "#6B6E76", "transitionLabelColor": "#505258", "stateLabelColor": "#292A2E", "labelBackgroundColor": "#FFFFFF"}}}%%
 stateDiagram-v2
     direction LR
     state "Under review" as review
@@ -197,6 +200,13 @@ stateDiagram-v2
     restore --> restored: the next backup matches sign-off
     accepted --> [*]
     restored --> [*]
+
+    classDef person fill:#FFF5DB,stroke:#E06C00,color:#292A2E
+    classDef restore fill:#FFECEB,stroke:#C9372C,color:#292A2E
+    classDef done fill:#EFFFD6,stroke:#6A9A23,color:#292A2E
+    class review,waiting person
+    class restore restore
+    class accepted,restored done
 ```
 
 A machine has at most one open safety record and one open program record. A further backup with more drift updates the open record instead of opening another.

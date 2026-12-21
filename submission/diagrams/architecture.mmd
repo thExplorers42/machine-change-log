@@ -1,4 +1,4 @@
-%%{init: {"flowchart": {"wrappingWidth": 200, "nodeSpacing": 30, "rankSpacing": 55}}}%%
+%%{init: {"theme": "base", "flowchart": {"wrappingWidth": 200, "nodeSpacing": 30, "rankSpacing": 55}, "themeVariables": {"fontFamily": "Atlassian Sans, Inter, Segoe UI, Helvetica Neue, Arial", "fontSize": "16px", "background": "#FFFFFF", "textColor": "#292A2E", "lineColor": "#6B6E76", "primaryColor": "#E9F2FE", "primaryBorderColor": "#1868DB", "primaryTextColor": "#292A2E", "secondaryColor": "#FFF5DB", "secondaryBorderColor": "#E06C00", "secondaryTextColor": "#292A2E", "tertiaryColor": "#F8F8F8", "tertiaryBorderColor": "#DDDEE1", "tertiaryTextColor": "#292A2E", "clusterBkg": "#F8F8F8", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "edgeLabelBackground": "#FFFFFF", "transitionColor": "#6B6E76", "transitionLabelColor": "#505258", "stateLabelColor": "#292A2E", "labelBackgroundColor": "#FFFFFF"}}}%%
 flowchart TB
     subgraph outside["People and outside parties"]
         script["Plant backup script"]
@@ -33,14 +33,14 @@ flowchart TB
     engine <--> store
     actions --> store
 
-    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
-    classDef atl fill:#DCFFF1,stroke:#22A06B,color:#172B4D
-    classDef existing fill:#F1F2F4,stroke:#8C8F97,color:#172B4D
+    classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+    classDef person fill:#FFF5DB,stroke:#E06C00,color:#292A2E
+    classDef existing fill:#F8F8F8,stroke:#6B6E76,color:#292A2E
+    classDef atl fill:#FFFFFF,stroke:#505258,color:#292A2E
     class intake,engine,store,hooks,ui,actions app
     class owner,approver person
     class script,client existing
     class jsm,rovo,mcp atl
-    style outside fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
-    style forge fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
-    style atlassian fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
+    style outside fill:#F8F8F8,stroke:#DDDEE1,color:#505258
+    style forge fill:#F8F8F8,stroke:#DDDEE1,color:#505258
+    style atlassian fill:#F8F8F8,stroke:#DDDEE1,color:#505258

@@ -200,3 +200,6 @@ Each decision: what, why, what it costs. Newest last.
     titles, the Rovo agent (Robot Log Reviewer), the MCP server name, texts, docs and the registered app name. Kept: app
     id, repository, project key MCL, module keys and storage keys, so no reinstall and no new consent. `clean-site.sh`
     recognises workflows and schemes with either name.
+54. **One theme for diagrams, images and video cards** (submission/THEME.md), taken from the Atlassian tokens the app's
+    screens use: flat light page, one blue accent, red only for safety, orange for programs and people's decisions, green
+    for a signed-off state. Scripts write it into the Mermaid blocks and build the images, so they stay the same.

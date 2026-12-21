@@ -1,3 +1,4 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Atlassian Sans, Inter, Segoe UI, Helvetica Neue, Arial", "fontSize": "16px", "background": "#FFFFFF", "textColor": "#292A2E", "lineColor": "#6B6E76", "primaryColor": "#E9F2FE", "primaryBorderColor": "#1868DB", "primaryTextColor": "#292A2E", "secondaryColor": "#FFF5DB", "secondaryBorderColor": "#E06C00", "secondaryTextColor": "#292A2E", "tertiaryColor": "#F8F8F8", "tertiaryBorderColor": "#DDDEE1", "tertiaryTextColor": "#292A2E", "clusterBkg": "#F8F8F8", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "edgeLabelBackground": "#FFFFFF", "transitionColor": "#6B6E76", "transitionLabelColor": "#505258", "stateLabelColor": "#292A2E", "labelBackgroundColor": "#FFFFFF"}}}%%
 stateDiagram-v2
     direction LR
     state "Under review" as review
@@ -15,3 +16,10 @@ stateDiagram-v2
     restore --> restored: the next backup matches sign-off
     accepted --> [*]
     restored --> [*]
+
+    classDef person fill:#FFF5DB,stroke:#E06C00,color:#292A2E
+    classDef restore fill:#FFECEB,stroke:#C9372C,color:#292A2E
+    classDef done fill:#EFFFD6,stroke:#6A9A23,color:#292A2E
+    class review,waiting person
+    class restore restore
+    class accepted,restored done

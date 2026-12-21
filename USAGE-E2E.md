@@ -10,7 +10,7 @@ install. Screenshots are from production on those days (names blurred). Steps ma
 production** are described from the code and were not walked there in this pass.
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 250}}}%%
+%%{init: {"theme": "base", "flowchart": {"wrappingWidth": 250}, "themeVariables": {"fontFamily": "Atlassian Sans, Inter, Segoe UI, Helvetica Neue, Arial", "fontSize": "16px", "background": "#FFFFFF", "textColor": "#292A2E", "lineColor": "#6B6E76", "primaryColor": "#E9F2FE", "primaryBorderColor": "#1868DB", "primaryTextColor": "#292A2E", "secondaryColor": "#FFF5DB", "secondaryBorderColor": "#E06C00", "secondaryTextColor": "#292A2E", "tertiaryColor": "#F8F8F8", "tertiaryBorderColor": "#DDDEE1", "tertiaryTextColor": "#292A2E", "clusterBkg": "#F8F8F8", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "edgeLabelBackground": "#FFFFFF", "transitionColor": "#6B6E76", "transitionLabelColor": "#505258", "stateLabelColor": "#292A2E", "labelBackgroundColor": "#FFFFFF"}}}%%
 flowchart TD
     change["Night shift changes a robot at the teach pendant. Nothing is written down"]
     backup["The nightly backup script also sends the robot files to Robot Log"]
@@ -26,6 +26,15 @@ flowchart TD
     safety -- "declined" --> restore
     safety -- "approved" --> baseline
     program -- "accepted" --> baseline
+
+    classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+    classDef person fill:#FFF5DB,stroke:#E06C00,color:#292A2E
+    classDef existing fill:#F8F8F8,stroke:#6B6E76,color:#292A2E
+    classDef done fill:#EFFFD6,stroke:#6A9A23,color:#292A2E
+    class compare,record app
+    class change,safety,program person
+    class backup existing
+    class restore,baseline done
 ```
 
 ## 1. Install

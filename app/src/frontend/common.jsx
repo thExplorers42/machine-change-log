@@ -198,7 +198,8 @@ function useSteps(steps, onClose) {
   const last = at === steps.length - 1;
   const buttons = (
     <Inline space="space.100" alignBlock="center">
-      {at ? <Button appearance="subtle" onClick={() => setAt(at - 1)}>Back</Button> : <Button appearance="subtle" onClick={onClose}>Skip</Button>}
+      {last ? null : <Button appearance="subtle" onClick={onClose}>Skip</Button>}
+      {at ? <Button appearance="subtle" onClick={() => setAt(at - 1)}>Back</Button> : null}
       <Button appearance="primary" onClick={last ? onClose : () => setAt(at + 1)}>{last ? 'Done' : 'Next'}</Button>
     </Inline>
   );

@@ -80,7 +80,7 @@ Add a sticky note: **pendant says 2748684593 !!** Both numbers are the real chec
 **Film:** 8 s of the diff scrolling (stop before the lines `emergencyStopInput…`, so shot 6 stays a surprise), then 5 s of a
 finger under the two numbers. On-screen quote for the last 4 s: *"…does not provide a reliable audit trail showing who
 accessed the robot or what changes were made."* Robot integrator, Universal Robots forum, 2026.
-Cut to black for half a second.
+Then the title card, [cards/title.png](cards/title.png), for 1.5 s, with no voice.
 
 ---
 
@@ -165,8 +165,8 @@ accepted, with the reason. The wording differs every time; retake if it misses e
 
 **Do:**
 1. **Machines** → both robots under *Match sign-off* → **Robot B**: the full drawn history. 4 s.
-2. `submission/diagrams/architecture.png`, full screen. 5 s.
-3. Name card, 2 s: **Robot Log** · for Jira Service Management · built on Forge · github.com/thexplorers42/machine-change-log
+2. The architecture, [devpost/diagram-architecture.png](devpost/diagram-architecture.png), on the page colour `#F8F8F8`. 5 s.
+3. The end card, [cards/end.png](cards/end.png), 2 s: name, closing line, repository.
 
 Optional caption under step 1: *From 20 January 2027, new machinery in the EU must collect evidence of changes to its software
 and configuration. Regulation (EU) 2023/1230, Annex III 1.1.9.*
@@ -208,6 +208,8 @@ Run from the repository folder on the Mac that holds the private `.dev/secrets-p
 - **Cut:** Rovo's 20–25 s, the MCP answer, page loads, the 15 s after each backup. **Never cut or speed up:** the two terminal
   replies, *Not assigned*, Rovo's confirmation card.
 - **Order matters:** shots 4 to 11 change the site. If one goes wrong after shot 8, reset and start again from shot 4.
+- **Cards and captions** follow [THEME.md](THEME.md): Inter, text `#292A2E` on a white box with a 1 px `#DDDEE1` border and 12 px
+  corners, lower left. No gradients, no dark title cards, no wipes or zoom effects.
 - **Music:** low pulse in Part 1, nothing in shot 6, calm from shot 10. Use only music you may publish.
 
 ## YouTube
@@ -235,5 +237,4 @@ Disclosures: the opening is a re-enactment, and the plant, people, chat and pape
 Sources: Universal Robots forum, 2026 (forum.universal-robots.com/t/43248); Regulation (EU) 2023/1230, Annex III 1.1.9.
 ```
 
-**Settings:** Public, not made for kids. Thumbnail: `submission/devpost/devpost-thumbnail-1500x1000.png` (don't show *Not
-assigned*). Then paste the link into Devpost, `README.md` and `submission/DEVPOST.md`.
+**Settings:** Public, not made for kids. Thumbnail: `submission/devpost/devpost-thumbnail-1500x1000.png`. Then paste the link into Devpost, `README.md` and `submission/DEVPOST.md`.
