@@ -97,9 +97,13 @@ function safetyKeyChanges(section, key, before, after, file) {
     if (stem === 'reducedMode') label = isOutput ? 'Reduced mode output' : 'Reduced mode input';
     const channel = m ? ` (channel ${m[3]})` : '';
     const lost = num(after) === 255 && num(before) !== 255;
+    const gained = num(before) === 255 && num(after) !== 255;
+    let why;
+    if (!isOutput && lost) why = 'This safety input is no longer assigned. A safety device wired to it no longer acts on the robot.';
+    else if (!isOutput && gained) why = 'This safety input is now assigned. The device wired to it must be connected and its function tested before production.';
+    else if (!isOutput) why = 'This safety function now listens to a different input. Check the wiring matches.';
     return [change('UR-SAFETY-IO', file, { ...base, label: `${label}${channel}`, before: ioValue(before, isOutput), after: ioValue(after, isOutput),
-      direction: lost ? 'up' : undefined,
-      why: lost && !isOutput ? 'This safety input is no longer assigned. A safety device wired to it no longer acts on the robot.' : undefined })];
+      direction: lost ? 'up' : gained ? 'down' : undefined, why })];
   }
   const label = OTHER_LABELS[key] || `${section}: ${words(key)}`;
   const fmt = (v) => (key === 'safeHomePosition' ? numList(v).map((x) => (x === -1 ? 'not set' : fmtUnit(x, 'deg'))).join(', ') : ['0', '1'].includes(String(v)) ? yesNo(v) : v);

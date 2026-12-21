@@ -69,6 +69,7 @@ Rule followed: real files first; every transformation is listed; anything made u
 | The plant, line and cell names ("Line 2, bearing and pulley cell") and the people's roles | No real plant data is public | Machine and project descriptions say "Sample data" |
 | The **order** in which backups arrive in the demo, and their timestamps | The repo has one public commit; PolyScope's `.oldN` order gives program history but not wall-clock time | The sample-backup list in Settings says "Real files from O2AC (MIT); arrival times are simulated" |
 | The night-shift safety change on Robot B uses the real settings of `free_default.installation`, saved under the name `default.installation` | To reproduce the common case "safety settings edited and saved over the default installation" | Same label; the change record links to this file |
+| Robot A's gripper change runs `a_bot/free_default.installation` (signed off) → `a_bot/wrs2020.10.installation` (found): the reverse of the pair in section 3 | The demo needs one safety change a safety engineer would approve: in this direction the payload drops 1.27 → 1 kg, the centre of gravity moves, and a two-channel safeguard-stop reset input is added (configurable inputs 0/1) | Same label as above (arrival order is simulated); file contents are unchanged |
 | Integrator organisation name | Needed for the portal story | "Sample integrator" |
 
 ## 5. Data we looked at and did not use (and why)

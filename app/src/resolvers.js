@@ -1,0 +1,146 @@
+// Resolvers for the Machines page, the Machine change panel and the settings page.
+import ResolverModule from '@forge/resolver';
+import { route, webTrigger } from '@forge/api';
+import { getConfig, saveConfig, getToken, getMachine, saveMachine, listEvents, putUploadChunk, takeUpload, getSnapshot } from './store.js';
+import { jira, setIssueProperty, transition, canBrowseProject } from './jira.js';
+import { runSetup, setupStatus, rotateToken, SetupError } from './setup.js';
+import { overview, machineDetail, recordDetail } from './views.js';
+import { receiveBackup, IntakeError } from './ingest.js';
+import { addSampleCell, sendNextSample, resetSample, nextStepInfo } from './sample.js';
+
+// @forge/resolver is CommonJS: with "type": "module" the default import is its exports object.
+const Resolver = ResolverModule.default ?? ResolverModule;
+const resolver = new Resolver();
+
+const fail = (message) => ({ error: message });
+
+
+async function isAdmin() {
+  try {
+    const r = await jira('GET', route`/rest/api/3/mypermissions?permissions=ADMINISTER`, undefined, { asUser: true });
+    return Boolean(r?.permissions?.ADMINISTER?.havePermission);
+  } catch { return false; }
+}
+
+async function canRead() {
+  const cfg = await getConfig();
+  if (!cfg?.projectKey) return isAdmin();
+  return (await canBrowseProject(cfg.projectKey)) || isAdmin();
+}
+
+const guarded = (check, fn) => async (req) => {
+  try {
+    if (!(await check())) return fail('You do not have permission to see this.');
+    return await fn(req);
+  } catch (e) {
+    console.error(`Resolver error: ${e.stack || e.message}`);
+    if (e instanceof SetupError || e instanceof IntakeError) return fail(e.message);
+    return fail(e.detail || e.message || 'Something went wrong.');
+  }
+};
+
+const OUTCOME_TEXT = {
+  matches: 'The machine matches its signed-off configuration.',
+  'differs-safety': 'The safety configuration differs from sign-off. A record that needs safety sign-off is being opened.',
+  'differs-program': 'The machine differs from sign-off. A record for review is being opened.',
+  'differs-both': 'The safety configuration and programs differ from sign-off. Records are being opened.',
+  'first-backup': 'First backup of this machine: it becomes the signed-off configuration.',
+};
+const INTAKE_ERRORS = {
+  'bad-request': 'The file could not be read. Upload a zip or tar.gz of the robot programs folder, or a .urp or .installation file.',
+  'no-robot-files': 'No Universal Robots program or installation files were found in the upload.',
+  'unknown-machine': 'No matching machine. Choose a machine, or upload files that contain the robot serial number (.urp programs do).',
+  'no-serial': 'These files do not say which robot they come from (only .urp programs carry the serial number). Choose the machine and upload again.',
+  'wrong-robot': 'These files were saved on a different robot than the machine you chose. Nothing was recorded.',
+  'too-large': 'The upload is larger than 3 MB.',
+  'not-set-up': 'Machine Change Log is not set up yet.',
+};
+
+// ---------- read ----------
+resolver.define('overview', guarded(canRead, async () => overview()));
+resolver.define('machine', guarded(canRead, async ({ payload }) => (await machineDetail(payload.id)) || fail('Machine not found.')));
+resolver.define('record', guarded(canRead, async ({ payload, context }) => {
+  const key = payload?.issueKey || context?.extension?.issue?.key;
+  return (await recordDetail(key)) || fail('This issue has no machine change data.');
+}));
+resolver.define('backup-status', guarded(canRead, async ({ payload }) => {
+  const m = await getMachine(payload.machineId);
+  return { processed: Boolean(m?.processed?.includes(payload.snapshotId)), state: m?.state || null, openRecords: m?.openRecords || {} };
+}));
+
+// ---------- decisions on a record (performed as the user, so Jira permissions and history apply) ----------
+resolver.define('decide', guarded(canRead, async ({ payload, context }) => {
+  const cfg = await getConfig();
+  const { issueKey, decision } = payload;
+  const reason = String(payload.reason || '').trim().slice(0, 2000);
+  const accountId = context.accountId;
+  if (decision === 'accept' && reason.length < 5) return fail('Write a short reason (at least 5 characters).');
+  await setIssueProperty(issueKey, 'mcl-decision', { decision, reason, accountId, at: new Date().toISOString() });
+  const id = { accept: cfg.transitions.accept, restore: cfg.transitions.requestRestore, signoff: cfg.transitions.sendForSignoff }[decision];
+  if (!id) return fail('Unknown decision.');
+  if (decision === 'signoff') {
+    if (!cfg.approvers?.length) return fail('No safety approver is configured. A Jira admin can add one in Machine Change Log settings.');
+    await jira('PUT', route`/rest/api/3/issue/${issueKey}?overrideScreenSecurity=true`, { fields: { [cfg.fields.approvers]: cfg.approvers.map((a) => ({ accountId: a })) } });
+  }
+  try {
+    await transition(issueKey, id, { asUser: true });
+  } catch (e) {
+    return fail(e.detail || e.message);
+  }
+  return { ok: true };
+}));
+
+// ---------- upload from the Machines page (chunked: the bridge limits each call) ----------
+resolver.define('upload-chunk', guarded(canRead, async ({ payload }) => {
+  if (!/^[a-z0-9]{8,40}$/.test(payload.uploadId) || payload.index > 40 || typeof payload.data !== 'string') return fail('Bad upload.');
+  await putUploadChunk(payload.uploadId, payload.index, payload.data);
+  return { ok: true };
+}));
+resolver.define('upload-finish', guarded(canRead, async ({ payload, context }) => {
+  const b64 = await takeUpload(payload.uploadId, payload.total);
+  const bytes = new Uint8Array(Buffer.from(b64.replace(/^data:[^,]*,/, ''), 'base64'));
+  try {
+    const r = await receiveBackup({ bytes, name: payload.name || 'upload', machineHint: payload.machineId || undefined, source: 'upload', by: context.accountId });
+    return { ...r, message: OUTCOME_TEXT[r.outcome] };
+  } catch (e) {
+    if (e instanceof IntakeError) return fail(INTAKE_ERRORS[e.outputKey] || e.message);
+    throw e;
+  }
+}));
+
+// ---------- machine settings ----------
+resolver.define('update-machine', guarded(isAdmin, async ({ payload }) => {
+  const m = await getMachine(payload.id);
+  if (!m) return fail('Machine not found.');
+  for (const k of ['name', 'cell', 'ownerAccountId']) if (payload[k] !== undefined) m[k] = String(payload[k]).slice(0, 120) || (k === 'name' ? m.name : '');
+  await saveMachine(m);
+  return { ok: true };
+}));
+
+// ---------- admin ----------
+resolver.define('setup-status', guarded(isAdmin, async () => {
+  const { ready, cfg, hasToken } = await setupStatus();
+  let url = null;
+  if (ready) { try { url = await webTrigger.getUrl('backup-intake'); } catch (e) { console.warn(e.message); } }
+  return {
+    ready, hasToken, projectKey: cfg.projectKey || null, approvers: cfg.approvers || [], overdueDays: cfg.overdueDays || 2,
+    url, nextSample: ready ? nextStepInfo(cfg) : null, sampleStarted: cfg.sampleStep !== undefined, setupAt: cfg.setupAt || null,
+  };
+}));
+resolver.define('run-setup', guarded(isAdmin, async ({ payload, context }) => runSetup({ projectKey: payload?.projectKey, projectName: payload?.projectName, accountId: context.accountId })));
+resolver.define('reveal-token', guarded(isAdmin, async () => ({ token: await getToken() })));
+resolver.define('rotate-token', guarded(isAdmin, async () => ({ token: await rotateToken() })));
+resolver.define('save-settings', guarded(isAdmin, async ({ payload }) => {
+  const cfg = await getConfig();
+  if (Array.isArray(payload.approvers)) cfg.approvers = payload.approvers.filter((a) => /^[\w:-]{10,128}$/.test(a)).slice(0, 10);
+  if (payload.overdueDays) cfg.overdueDays = Math.min(30, Math.max(1, Number(payload.overdueDays) || 2));
+  await saveConfig(cfg);
+  return { ok: true };
+}));
+resolver.define('add-sample', guarded(isAdmin, async ({ context }) => ({ results: await addSampleCell(context.accountId) })));
+resolver.define('next-sample', guarded(isAdmin, async ({ context }) => sendNextSample(context.accountId)));
+resolver.define('reset-sample', guarded(isAdmin, async () => resetSample()));
+resolver.define('activity', guarded(isAdmin, async () => ({ events: (await listEvents()).slice(0, 30) })));
+resolver.define('snapshot', guarded(canRead, async ({ payload }) => (await getSnapshot(payload.id)) || fail('Not found.')));
+
+export const handler = resolver.getDefinitions();

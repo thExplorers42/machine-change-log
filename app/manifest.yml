@@ -1,0 +1,401 @@
+app:
+  id: ari:cloud:ecosystem::app/9c4d3b00-b07c-45c7-ae09-b188f42527d3
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+  rovo:
+    tag: mcl
+    description: Compares robot backups with the signed-off configuration and opens
+      JSM change records.
+    keywords:
+      - robots
+      - safety
+      - change control
+      - backups
+
+modules:
+  jira:projectPage:
+    - key: machines-page
+      title: Machines
+      icon: resource:icons;machine.svg
+      resource: machines-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      displayConditions:
+        entityPropertyExists:
+          entity: project
+          propertyKey: mcl-project
+
+  jira:issuePanel:
+    - key: change-panel
+      title: Machine change
+      icon: resource:icons;machine.svg
+      resource: panel-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      displayConditions:
+        entityPropertyExists:
+          entity: issue
+          propertyKey: mcl-record
+
+  jira:adminPage:
+    - key: settings-page
+      title: Machine Change Log
+      icon: resource:icons;machine.svg
+      resource: admin-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      useAsConfig: true
+      useAsGetStarted: true
+
+  jira:workflowValidator:
+    - key: decision-validator
+      name: Machine Change Log - decision recorded
+      description: Accepting a machine change needs a recorded reason, and safety
+        changes need safety sign-off.
+      expression: >-
+        issue.properties['mcl-record'] == null ||
+        (issue.properties['mcl-record'].unit != 'safety'
+            && issue.properties['mcl-decision'] != null
+            && issue.properties['mcl-decision'].reason != null
+            && issue.properties['mcl-decision'].reason.trim().length >= 5)
+      errorMessage: >-
+        Record why this change is acceptable in the Machine change panel first.
+        Safety changes cannot be accepted here: use Send for safety sign-off.
+
+  webtrigger:
+    - key: backup-intake
+      function: intake
+      urlFormat: v2
+      response:
+        type: static
+        outputs:
+          - key: matches
+            statusCode: 200
+            contentType: text/plain
+            body: "Received. The machine matches its signed-off configuration.\n"
+          - key: differs-safety
+            statusCode: 200
+            contentType: text/plain
+            body: "Received. The safety configuration differs from sign-off. A change record
+              that needs safety sign-off is being opened in Jira.\n"
+          - key: differs-program
+            statusCode: 200
+            contentType: text/plain
+            body: "Received. The machine differs from sign-off. A change record for review is
+              being opened in Jira.\n"
+          - key: differs-both
+            statusCode: 200
+            contentType: text/plain
+            body: "Received. The safety configuration and programs differ from sign-off.
+              Change records are being opened in Jira.\n"
+          - key: first-backup
+            statusCode: 201
+            contentType: text/plain
+            body: "Received. First backup of this machine: it is now the signed-off
+              configuration. Review it in Jira.\n"
+          - key: unauthorized
+            statusCode: 401
+            contentType: text/plain
+            body: "Not accepted: missing or wrong token. Copy the command from Machine
+              Change Log settings in Jira.\n"
+          - key: not-set-up
+            statusCode: 503
+            contentType: text/plain
+            body: "Not accepted: Machine Change Log is not set up yet. A Jira admin can set
+              it up in Apps > Manage apps > Machine Change Log.\n"
+          - key: bad-request
+            statusCode: 400
+            contentType: text/plain
+            body: "Not accepted: the upload could not be read. Send a base64-encoded zip,
+              tar.gz, .urp or .installation file.\n"
+          - key: no-robot-files
+            statusCode: 422
+            contentType: text/plain
+            body: "Not accepted: no Universal Robots program or installation files were
+              found in the upload.\n"
+          - key: unknown-machine
+            statusCode: 404
+            contentType: text/plain
+            body: "Not accepted: no machine with that id. Leave out machine= to identify the
+              robot by its serial number.\n"
+          - key: no-serial
+            statusCode: 422
+            contentType: text/plain
+            body: "Not accepted: these files do not say which robot they come from (only
+              programs carry the serial number). Add machine=<id> to the URL or include the
+              robot's programs.\n"
+          - key: wrong-robot
+            statusCode: 409
+            contentType: text/plain
+            body: "Not accepted: these files were saved on a different robot than this
+              machine. Nothing was recorded.\n"
+          - key: too-large
+            statusCode: 413
+            contentType: text/plain
+            body: "Not accepted: the upload is larger than 3 MB.\n"
+          - key: method
+            statusCode: 405
+            contentType: text/plain
+            body: "Use POST with the backup as the request body.\n"
+          - key: error
+            statusCode: 500
+            contentType: text/plain
+            body: "Not recorded: something went wrong. See Machine Change Log settings in
+              Jira for details.\n"
+    # Development test harness (src/harness.js): inert unless MCL_HARNESS_KEY is set in the environment.
+    - key: test-harness
+      function: harness
+      urlFormat: v2
+      response:
+        type: static
+        outputs:
+          - key: ok
+            statusCode: 200
+            contentType: text/plain
+            body: "ok\n"
+          - key: failed
+            statusCode: 500
+            contentType: text/plain
+            body: "failed: see forge logs\n"
+          - key: bad-request
+            statusCode: 400
+            contentType: text/plain
+            body: "bad request\n"
+          - key: "off"
+            statusCode: 404
+            contentType: text/plain
+            body: "Not found.\n"
+
+  consumer:
+    - key: backup-consumer
+      queue: backups
+      function: process
+
+  trigger:
+    - key: record-status-changed
+      function: status-changed
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+        # Only status changes of the app's own records (they carry the mcl-record issue property).
+        expression: >-
+          event.runtime.issue.properties['mcl-record'].machineId != null &&
+          event.changelog != null && event.changelog.items != null &&
+          event.changelog.items.some(item => item.field == 'status')
+        onError: IGNORE_AND_LOG
+      payload:
+        include:
+          propertyPaths: ["issue.properties['mcl-record'].machineId"]
+
+  scheduledTrigger:
+    - key: daily-check
+      function: daily
+      interval: day
+
+  rovo:agent:
+    - key: machine-change-reviewer
+      name: Machine Change Reviewer
+      description: Answers what changed on a robot since sign-off, who decided what,
+        and drafts review notes.
+      icon: resource:icons;machine.svg
+      prompt: resource:prompts;agent-prompt.txt
+      conversationStarters:
+        - Which machines differ from their signed-off configuration?
+        - What changed on this machine since sign-off?
+        - Show the safety configuration history of a machine
+        - Draft a review note for this change record
+      actions:
+        - list-machines
+        - get-machine-status
+        - get-change-record
+        - get-safety-history
+        - search-changes
+        - add-review-note
+      skills:
+        - review-machine-change
+      followUpPrompt: Suggest up to three short follow-up questions about the
+        machines, change records or safety history.
+
+  rovo:skill:
+    - key: review-machine-change
+      source:
+        dir: skills/review-machine-change
+      dependencies:
+        tools:
+          - get-change-record
+          - get-machine-status
+          - get-safety-history
+          - add-review-note
+
+  rovo:mcp:
+    - key: machine-change-log-mcp
+      name: Machine Change Log
+      tools:
+        - list-machines
+        - get-machine-status
+        - get-change-record
+        - get-safety-history
+        - search-changes
+
+  action:
+    - key: list-machines
+      name: List machines
+      function: act-list-machines
+      actionVerb: GET
+      description: >-
+        List the robots registered in Machine Change Log with their state
+        (matches sign-off, needs review, restore required, backup overdue), last
+        backup time and open change records.
+      inputs:
+        state:
+          title: State filter
+          type: string
+          required: false
+          description: Optional. One of matches, needs-review, restore-required, overdue,
+            no-backup.
+    - key: get-machine-status
+      name: Get machine status
+      function: act-machine-status
+      actionVerb: GET
+      description: >-
+        Compare a robot's latest backup with its signed-off configuration.
+        Returns every difference with setting, signed-off value, found value,
+        category (safety, behaviour, information) and why it matters.
+      inputs:
+        machine:
+          title: Machine
+          type: string
+          required: true
+          description: The machine name (for example Robot B), its id, or the robot serial
+            number.
+    - key: get-change-record
+      name: Get change record
+      function: act-change-record
+      actionVerb: GET
+      description: >-
+        Get the details of a machine change record (a Jira request opened by
+        Machine Change Log): machine, status, every difference with before and
+        after values, the rule that classified it, and decisions so far.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The change record key, for example MCL-12. Leave empty to use the
+            issue in context.
+    - key: get-safety-history
+      name: Get safety configuration history
+      function: act-safety-history
+      actionVerb: GET
+      description: >-
+        Get the trace log of a robot's signed-off safety configurations and
+        software versions: each version with its safety checksum, the date, who
+        approved it and why.
+      inputs:
+        machine:
+          title: Machine
+          type: string
+          required: true
+          description: The machine name, id or robot serial number.
+    - key: search-changes
+      name: Search machine changes
+      function: act-search-changes
+      actionVerb: GET
+      description: >-
+        Search the change log across machines: backups, differences found,
+        decisions and restores. Use it for questions such as what changed last
+        week or which changes were accepted without safety sign-off.
+      inputs:
+        machine:
+          title: Machine
+          type: string
+          required: false
+          description: Optional machine name, id or serial number.
+        days:
+          title: Days
+          type: integer
+          required: false
+          description: Optional. How many days back to look (default 30).
+        type:
+          title: Event type
+          type: string
+          required: false
+          description: Optional. One of backup, record-opened, accepted, restore-required,
+            restored, signed-off.
+    - key: add-review-note
+      name: Add review note
+      function: act-add-review-note
+      actionVerb: CREATE
+      description: >-
+        Add an internal review note (not visible to customers) to a machine
+        change record. Use only after the user has read and confirmed the note.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The change record key, for example MCL-12. Leave empty to use the
+            issue in context.
+        note:
+          title: Note
+          type: string
+          required: true
+          description: The review note text, in plain sentences.
+
+  function:
+    - key: ui-resolver
+      handler: index.uiResolver
+    - key: intake
+      handler: index.intake
+    - key: harness
+      handler: index.harness
+    - key: process
+      handler: index.processQueue
+      timeoutSeconds: 600
+    - key: status-changed
+      handler: index.statusChanged
+    - key: daily
+      handler: index.daily
+    - key: act-list-machines
+      handler: index.actListMachines
+    - key: act-machine-status
+      handler: index.actMachineStatus
+    - key: act-change-record
+      handler: index.actChangeRecord
+    - key: act-safety-history
+      handler: index.actSafetyHistory
+    - key: act-search-changes
+      handler: index.actSearchChanges
+    - key: act-add-review-note
+      handler: index.actAddReviewNote
+
+resources:
+  - key: machines-ui
+    path: src/frontend/machines.jsx
+  - key: panel-ui
+    path: src/frontend/panel.jsx
+  - key: admin-ui
+    path: src/frontend/admin.jsx
+  - key: icons
+    path: static/icons
+  - key: prompts
+    path: prompts
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-configuration
+    - manage:jira-project
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - manage:servicedesk-customer
+    - read:requesttype:jira-service-management
+    - write:requesttype:jira-service-management
+    - storage:app

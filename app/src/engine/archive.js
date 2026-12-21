@@ -1,7 +1,7 @@
 // Turns an upload (zip, tar, tar.gz, a single gzip or plain file) into a list of files.
 import { unzipSync, gunzipSync, strFromU8 } from 'fflate';
 
-export const LIMITS = { maxUploadBytes: 4 * 1024 * 1024, maxUnpackedBytes: 40 * 1024 * 1024, maxFiles: 3000 };
+export const LIMITS = { maxUploadBytes: 3 * 1024 * 1024, maxUnpackedBytes: 40 * 1024 * 1024, maxFiles: 3000 };
 
 export const isGzip = (b) => b.length > 2 && b[0] === 0x1f && b[1] === 0x8b;
 export const isZip = (b) => b.length > 3 && b[0] === 0x50 && b[1] === 0x4b && (b[2] === 3 || b[2] === 5);
