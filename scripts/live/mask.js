@@ -1,5 +1,5 @@
 // Run with tools/js -f before a screenshot meant for the submission. In this page view only (nothing is saved):
-// blurs the signed-in person's name wherever it shows (text, avatars, labels), replaces the backup address and
+// covers the signed-in person's name wherever it shows (text, avatars, labels), replaces the backup address and
 // the site host with placeholders, hides the cookie banner without answering it, and hides Jira's floating Rovo
 // button. Prints counts only. (The gallery is taken on the production install, so there is no DEV badge to hide.)
 (() => {
@@ -34,7 +34,8 @@
         const mid = node.splitText(i);
         const rest = mid.splitText(nm.length);
         const s = document.createElement('span');
-        s.style.filter = 'blur(6px)';
+        // A solid grey bar: a light blur still shows the shape of the name.
+        s.style.cssText = 'background:#DCDFE4;color:transparent;border-radius:3px;-webkit-text-fill-color:transparent';
         s.textContent = mid.nodeValue;
         mid.replaceWith(s);
         out.names++;
@@ -44,17 +45,17 @@
   }
   for (const el of document.querySelectorAll('img[alt], [aria-label], [title]')) {
     const label = `${el.getAttribute('alt') || ''} ${el.getAttribute('aria-label') || ''} ${el.getAttribute('title') || ''}`;
-    if (names.some((nm) => label.includes(nm))) { el.style.filter = 'blur(6px)'; out.avatars++; }
+    if (names.some((nm) => label.includes(nm))) { el.style.filter = 'blur(12px)'; out.avatars++; }
   }
   if (initials.length) {
     // A person with no photo gets an initials image (.../initials/AB-5.png), often with an empty alt text.
     for (const el of document.querySelectorAll('img[src*="/initials/"]')) {
-      if (initials.some((s) => el.src.includes(`/initials/${s}-`))) { el.style.filter = 'blur(6px)'; out.avatars++; }
+      if (initials.some((s) => el.src.includes(`/initials/${s}-`))) { el.style.filter = 'blur(12px)'; out.avatars++; }
     }
     for (const el of document.querySelectorAll('span, div')) {
       if (el.children.length === 0 && initials.includes(el.textContent.trim())) {
         const r = el.getBoundingClientRect();
-        if (r.width <= 48 && r.height <= 48) { el.style.filter = 'blur(6px)'; out.avatars++; }
+        if (r.width <= 48 && r.height <= 48) { el.style.filter = 'blur(12px)'; out.avatars++; }
       }
     }
   }

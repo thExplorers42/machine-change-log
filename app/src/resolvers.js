@@ -1,11 +1,12 @@
 // Resolvers for the Machines page, the Machine change panel and the settings page.
 import ResolverModule from '@forge/resolver';
 import { route, webTrigger, getAppContext } from '@forge/api';
-import { getConfig, readyConfig, NotSetUpError, saveConfig, getToken, getMachine, saveMachine, listEvents, listMachines, putUploadChunk, takeUpload, getSnapshot } from './store.js';
+import { getConfig, readyConfig, NotSetUpError, saveConfig, getToken, getMachine, saveMachine, listEvents, listMachines, putUploadChunk, takeUpload, getSnapshot, getToursSeen, markTourSeen } from './store.js';
 import { jira, setIssueProperty, transition, canBrowseProject } from './jira.js';
 import { runSetup, setupStatus, rotateToken, SetupError } from './setup.js';
 import { overview, machineDetail, recordDetail } from './views.js';
 import { receiveBackup, IntakeError, queueDecision } from './ingest.js';
+import { backupsPerDay } from './activity.js';
 import { addSampleCell, sendNextSample, resetSample, nextStepInfo, STEPS } from './sample.js';
 
 // @forge/resolver is CommonJS: with "type": "module" the default import is its exports object.
@@ -53,7 +54,7 @@ const INTAKE_ERRORS = {
   'no-serial': 'These files do not say which robot they come from (only .urp programs carry the serial number). Choose the machine and upload again.',
   'wrong-robot': 'These files were saved on a different robot than the machine you chose. Nothing was recorded.',
   'too-large': 'The upload is larger than 3 MB.',
-  'not-set-up': 'Machine Change Log is not set up yet.',
+  'not-set-up': 'Robot Log is not set up yet.',
 };
 
 // ---------- read ----------
@@ -71,6 +72,15 @@ resolver.define('backup-status', guarded(canRead, async ({ payload }) => {
   return { processed: Boolean(m?.processed?.includes(payload.snapshotId)), state: m?.state || null, openRecords: m?.openRecords || {} };
 }));
 
+// ---------- first-run tour, remembered for each person ----------
+const TOURS = ['machines', 'record', 'settings'];
+resolver.define('tour-status', guarded(canRead, async ({ payload, context }) => ({ seen: Boolean((await getToursSeen(context.accountId))[payload.screen]) })));
+resolver.define('tour-seen', guarded(canRead, async ({ payload, context }) => {
+  if (!TOURS.includes(payload.screen)) return fail('Unknown tour.');
+  await markTourSeen(context.accountId, payload.screen);
+  return { ok: true };
+}));
+
 // ---------- decisions on a record (performed as the user, so Jira permissions and history apply) ----------
 resolver.define('decide', guarded(canRead, async ({ payload, context }) => {
   const cfg = await readyConfig();
@@ -82,7 +92,7 @@ resolver.define('decide', guarded(canRead, async ({ payload, context }) => {
   const id = { accept: cfg.transitions.accept, restore: cfg.transitions.requestRestore, signoff: cfg.transitions.sendForSignoff }[decision];
   if (!id) return fail('Unknown decision.');
   if (decision === 'signoff') {
-    if (!cfg.approvers?.length) return fail('No safety approver is configured. A Jira admin can add one in Machine Change Log settings.');
+    if (!cfg.approvers?.length) return fail('No safety approver is configured. A Jira admin can add one in Robot Log settings.');
     await jira('PUT', route`/rest/api/3/issue/${issueKey}?overrideScreenSecurity=true`, { fields: { [cfg.fields.approvers]: cfg.approvers.map((a) => ({ accountId: a })) } });
   }
   try {
@@ -157,7 +167,8 @@ resolver.define('next-sample', guarded(isAdmin, async ({ context }) => sendNextS
 resolver.define('reset-sample', guarded(isAdmin, async () => resetSample()));
 const activityView = async () => {
   const names = Object.fromEntries((await listMachines()).map((m) => [m.id, m.name]));
-  return { events: (await listEvents()).slice(0, 30).map((e) => ({ ...e, machineName: names[e.machineId] || e.machineId })) };
+  const all = await listEvents();
+  return { backupDays: backupsPerDay(all), events: all.slice(0, 50).map((e) => ({ ...e, machineName: names[e.machineId] || e.machineId })) };
 };
 resolver.define('activity', guarded(isAdmin, activityView));
 resolver.define('snapshot', guarded(canRead, async ({ payload }) => (await getSnapshot(payload.id)) || fail('Not found.')));

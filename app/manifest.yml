@@ -42,7 +42,7 @@ modules:
 
   jira:adminPage:
     - key: settings-page
-      title: Machine Change Log
+      title: Robot Log
       icon: resource:icons;machine.svg
       resource: admin-ui
       render: native
@@ -53,7 +53,7 @@ modules:
     # The same page in the Jira admin sidebar (Apps), where admins look for it later. Configure and
     # Get started pages never appear in the sidebar.
     - key: settings-sidebar
-      title: Machine Change Log
+      title: Robot Log
       icon: resource:icons;machine.svg
       resource: admin-ui
       render: native
@@ -62,7 +62,7 @@ modules:
 
   jira:workflowValidator:
     - key: decision-validator
-      name: Machine Change Log - decision recorded
+      name: Robot Log - decision recorded
       description: Accepting a machine change needs a recorded reason, and safety
         changes need safety sign-off.
       expression: >-
@@ -109,13 +109,12 @@ modules:
           - key: unauthorized
             statusCode: 401
             contentType: text/plain
-            body: "Not accepted: missing or wrong token. Copy the command from Machine
-              Change Log settings in Jira.\n"
+            body: "Not accepted: missing or wrong token. Copy the command from Robot Log settings in Jira.\n"
           - key: not-set-up
             statusCode: 503
             contentType: text/plain
-            body: "Not accepted: Machine Change Log is not set up yet. A Jira admin can set
-              it up in Settings > Marketplace apps > Machine Change Log.\n"
+            body: "Not accepted: Robot Log is not set up yet. A Jira admin can set
+              it up in Settings > Marketplace apps > Robot Log.\n"
           - key: bad-request
             statusCode: 400
             contentType: text/plain
@@ -153,7 +152,7 @@ modules:
           - key: error
             statusCode: 500
             contentType: text/plain
-            body: "Not recorded: something went wrong. See Machine Change Log settings in
+            body: "Not recorded: something went wrong. See Robot Log settings in
               Jira for details.\n"
     # Development test harness (src/harness.js): inert unless MCL_HARNESS_KEY is set in the environment.
     - key: test-harness
@@ -208,7 +207,7 @@ modules:
 
   rovo:agent:
     - key: machine-change-reviewer
-      name: Machine Change Reviewer
+      name: Robot Log Reviewer
       description: Answers what changed on a robot since sign-off, who decided what,
         and drafts review notes.
       icon: resource:icons;machine.svg
@@ -243,7 +242,7 @@ modules:
 
   rovo:mcp:
     - key: machine-change-log-mcp
-      name: Machine Change Log
+      name: Robot Log
       tools:
         - list-machines
         - get-machine-status
@@ -257,7 +256,7 @@ modules:
       function: act-list-machines
       actionVerb: GET
       description: >-
-        List the robots registered in Machine Change Log with their state
+        List the robots registered in Robot Log with their state
         (matches sign-off, needs review, restore required, backup overdue), last
         backup time and open change records.
       inputs:
@@ -289,7 +288,7 @@ modules:
       actionVerb: GET
       description: >-
         Get the details of a machine change record (a Jira request opened by
-        Machine Change Log): machine, status, every difference with before and
+        Robot Log): machine, status, every difference with before and
         after values, the rule that classified it, and decisions so far.
       inputs:
         issueKey:
@@ -393,6 +392,9 @@ resources:
     path: src/frontend/panel.jsx
   - key: admin-ui
     path: src/frontend/admin.jsx
+  # The drawn machine history, shown in a UI Kit Frame. Source: frame/history, built with npm run build:frame.
+  - key: history
+    path: static/history
   - key: icons
     path: static/icons
   - key: prompts

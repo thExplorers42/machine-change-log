@@ -10,6 +10,7 @@
 //   node scripts/render-ui.mjs machines:night --click "Robot B" --print
 import fs from 'node:fs';
 import path from 'node:path';
+import { backupsPerDay } from '../app/src/activity.js';
 import { RULES } from '../app/src/engine/rules.js';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -27,6 +28,8 @@ const cap = (name) => {
   let text = fs.readFileSync(file, 'utf8');
   // Real people's names from the demo site are replaced (MCL_MASK_NAMES="Name One,Name Two"), so screenshots can be shared.
   for (const n of (process.env.MCL_MASK_NAMES || '').split(',').map((x) => x.trim()).filter(Boolean)) text = text.split(n).join('Alex Morgan');
+  // The captures are from before the texts changed: the same events, in today's words.
+  text = text.replaceAll('MCL2', 'MCL').replaceAll('Sample data: this backup is', 'This backup is').replace(/(\d+) other difference/g, '$1 program difference');
   const data = JSON.parse(text);
   // Never draw the real backup address: screenshots may be shared.
   if (data && typeof data === 'object' && 'url' in data && data.url) data.url = 'https://4f1c9a2e-example.webtrigger.atlassian.app/public/backup-intake';
@@ -35,12 +38,15 @@ const cap = (name) => {
   return data;
 };
 
+const activity = (name) => { const a = cap(name); return a.error ? a : { ...a, backupDays: backupsPerDay(a.events, 14, Date.parse(a.events[0]?.at || new Date().toISOString())) }; };
+fs.writeFileSync(path.join(OUT, 'frame-events.json'), JSON.stringify({ 'machines-night': cap('machine-b-night').events, 'machines-final': cap('machine-a-final').events }));
 const NOT_SET_UP = { ready: false, hasToken: false, projectKey: null, approvers: [], overdueDays: 2, url: null, nextSample: null, sampleStarted: false, setupAt: null };
 const FIXTURES = {
   'machines:not-set-up': { overview: { ready: false, projectKey: null, machines: [], counts: {}, overdue: 0 } },
   'machines:empty': { overview: { ...cap('overview-empty'), machines: [] } },
   'machines:matching': { overview: cap('overview-matching'), machine: cap('machine-b-matching') },
   'machines:night': { overview: cap('overview-night'), machine: cap('machine-b-night') },
+  'machines:tour': { overview: cap('overview-matching'), 'tour-status': { seen: false } },
   'machines:final': { overview: cap('overview-final'), machine: cap('machine-a-final') },
   'panel:safety-waiting': { record: cap('record-s1-waiting') },
   'panel:program-review': { record: cap('record-b1-review') },
@@ -51,9 +57,9 @@ const FIXTURES = {
   'panel:gripper-accepted': { record: cap('record-s2-accepted') },
   'panel:no-data': { record: { error: 'This issue has no machine change data.' } },
   'admin:not-set-up': { 'setup-status': NOT_SET_UP, activity: { events: [] } },
-  'admin:set-up': { 'setup-status': cap('setup-empty'), activity: cap('activity-empty') },
-  'admin:sample-started': { 'setup-status': cap('setup-night'), activity: cap('activity-night') },
-  'admin:final': { 'setup-status': cap('setup-final'), activity: cap('activity-final') },
+  'admin:set-up': { 'setup-status': cap('setup-empty'), activity: activity('activity-empty') },
+  'admin:sample-started': { 'setup-status': cap('setup-night'), activity: activity('activity-night') },
+  'admin:final': { 'setup-status': cap('setup-final'), activity: activity('activity-final') },
 };
 const ISSUE_FOR = { 'panel:safety-waiting': 'MCL-1', 'panel:program-review': 'MCL-2' };
 
@@ -114,7 +120,7 @@ async function render(screen, caseName, fixture, clicks = []) {
     require(file);
     await settle();
     for (const label of clicks) {
-      const target = findAll(raw[raw.length - 1], (n) => ['Button', 'LoadingButton', 'Tab'].includes(n.type) && textOf(n) === label)[0];
+      const target = findAll(raw[raw.length - 1], (n) => ['Button', 'LoadingButton', 'Tab', 'Pressable', 'Link'].includes(n.type) && textOf(n) === label)[0];
       if (!target) { errors.push(`no button labelled "${label}"`); break; }
       const handler = target.props?.onClick;
       if (typeof handler !== 'function') { errors.push(`"${label}" has no onClick`); break; }

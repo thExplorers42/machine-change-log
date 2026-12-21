@@ -1,4 +1,4 @@
-# Devpost submission text: Machine Change Log
+# Devpost submission text: Robot Log
 
 > The short, paste-ready version for the Devpost form (story, pitch, bonus write-ups, images) is
 > [SUBMIT-PACK.md](SUBMIT-PACK.md). This file is the long form it was cut from.
@@ -9,11 +9,11 @@ says *[image: …]*). Placeholders in angle brackets are filled in at submission
 
 | Field | Value |
 |---|---|
-| Project name | Machine Change Log |
+| Project name | Robot Log |
 | Elevator pitch (200 characters) | Track changes, for robots. The backup a plant already takes becomes a Jira Service Management change record, and every safety change goes to the safety engineer for sign-off. |
 | Category | Apps for Specialized Industries |
 | Bonus prize | Best app with Atlassian MCP, and Best Agents (write-ups for both below) |
-| Install link | [Install Machine Change Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira) |
+| Install link | [Install Robot Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira) |
 | Demo video | `<YouTube link>` |
 | Repository | `<repository link>` |
 | Built with | atlassian-forge, jira-service-management, rovo, atlassian-mcp, forge-ui-kit, forge-storage, forge-queues, forge-web-triggers, jira-workflow-validators, node.js, javascript |
@@ -25,11 +25,11 @@ says *[image: …]*). Placeholders in angle brackets are filled in at submission
 | 1 | `diagrams/user-flow.png` | The journey: the nightly backup becomes a Jira Service Management record, and people decide. |
 | 2 | `screens/01-machines.png` | Machines: every robot against its signed-off configuration, the morning after Robot B's night backup. |
 | 3 | `screens/04-safety-panel.png` | The safety record: each difference, why it matters and its published source. It waits for the safety engineer. |
-| 4 | `screens/05-rovo-review-note.png` | Rovo's Machine Change Reviewer drafts the review note. It posts only after the person confirms. |
+| 4 | `screens/05-rovo-review-note.png` | Rovo's Robot Log Reviewer drafts the review note. It posts only after the person confirms. |
 | 5 | `screens/07-program-decision.png` | A program change: accept it with a reason, ask for a restore, or send it for safety sign-off. |
 | 6 | `screens/09-restore-kit.png` | Declined: the signed-off files come back attached as a restore kit. |
 | 7 | `screens/10-restored.png` | The next backup matches sign-off, so the record closes itself as Restored. Nobody ticks a box. |
-| 8 | `screens/12-robot-b-timeline.png` | Robot B's timeline: the whole story, with who decided what and why. |
+| 8 | `screens/12-robot-b-timeline.png` | Robot B's history: the whole story, with who decided what and why. |
 | 9 | `screens/13-backup-address.png` | One line added to the backup script the plant already runs (the address is a placeholder here). |
 | 10 | `diagrams/architecture.png` | How it is built: Forge web trigger, queue and comparison engine, JSM approvals, a Rovo agent and MCP tools. |
 
@@ -62,7 +62,7 @@ morning. But almost every plant already backs its robots up every night. **That 
 What if the backup was the record?**
 
 Version-control tools for automation already back up robot and PLC projects and compare versions, in a system of
-their own. Machine Change Log adds no new system: it turns the backup the plant already takes into change control in
+their own. Robot Log adds no new system: it turns the backup the plant already takes into change control in
 the Jira Service Management the company already runs, with the rule and source for every safety call, the safety
 engineer's approval, and a restore that the next backup verifies.
 
@@ -70,7 +70,7 @@ engineer's approval, and a restore that the next backup verifies.
 
 *[image: diagrams/user-flow.png]*
 
-Machine Change Log turns the robot backups a plant already takes into change records in Jira Service Management,
+Robot Log turns the robot backups a plant already takes into change records in Jira Service Management,
 and leaves every decision to people.
 
 1. **One added line.** The plant's nightly backup script sends the robot's files to the app's backup address (or
@@ -90,7 +90,7 @@ and leaves every decision to people.
    backup matches sign-off again, the app says so on the record and closes it as **Restored**. Nobody ticks a box.
 6. **History that answers questions.** Approved changes move the signed-off configuration forward and join the
    machine's safety configuration history. The **Machines** page shows every robot against its sign-off. The Rovo
-   agent *Machine Change Reviewer* answers "what changed on Robot B since sign-off?" and drafts review notes; an
+   agent *Robot Log Reviewer* answers "what changed on Robot B since sign-off?" and drafts review notes; an
    integrator's own AI client can ask the same through MCP.
 
 *[image: screens/01-machines.png]* The Machines page after Robot B's night backup.
@@ -105,15 +105,14 @@ No AI decides anything about safety. A difference is a safety difference because
 rule with a published source (a section of the Universal Robots PolyScope 5 handbook or manual, or of the
 regulation). Rovo answers questions and drafts paperwork.
 
-**The data is real.** The sample cell uses the `/programs` folders of two real UR5e robots from Team O2AC's World
+**The data is real.** The example robots use the `/programs` folders of two real UR5e robots from Team O2AC's World
 Robot Summit 2020 solution (MIT licence): 14 programs, 79 earlier versions saved by the robot, and 6 installation
 files with their safety configurations, plus Universal Robots' own factory-default installation (Apache-2.0). Only
-the cell names and the order and times in which the sample backups arrive are made up, and the app labels them as
-sample data.
+the cell names and the order and times in which the example backups arrive are made up.
 
 ## How we built it (the technology requirement)
 
-Machine Change Log is a Forge app (Node.js 24, UI Kit) for Jira Service Management, with a Rovo agent and Atlassian
+Robot Log is a Forge app (Node.js 24, UI Kit) for Jira Service Management, with a Rovo agent and Atlassian
 MCP tools. Everything runs on Forge, and the app makes no calls outside Atlassian, so it is eligible for
 **Runs on Atlassian**.
 
@@ -123,13 +122,13 @@ MCP tools. Everything runs on Forge, and the app makes no calls outside Atlassia
 |---|---|
 | `webtrigger` | The backup address. Takes a zip, tar.gz or single files (base64, up to 3 MB) with a per-site token, compares at once and answers in one plain line. Static responses keep it Runs on Atlassian eligible. |
 | `consumer` + Forge queue | Compares backups one machine at a time, in arrival order, and opens or updates records. Idempotent, because delivery is at least once. |
-| `jira:adminPage` (×2) | Setup in one button (service project, request type, workflow with an approval step and a validator, backup address), token, sample cell, safety approvers, overdue threshold. Also the app's *Get started* page. |
-| `jira:projectPage` | **Machines**: every robot against its sign-off, with differences now, a timeline and the safety configuration history per machine. Shown only in the app's own project. |
+| `jira:adminPage` (×2) | Setup in one button (service project, request type, workflow with an approval step and a validator, backup address), token, backups per day, example robots, safety approvers, overdue threshold. Also the app's *Get started* page. |
+| `jira:projectPage` | **Machines**: every robot against its sign-off, with a drawn history (UI Kit Frame), differences, activity and sign-off history per machine. Shown only in the app's own project. |
 | `jira:issuePanel` | **Machine change** on each record: where it stands, the differences, why they matter, the decision. Shown only on the app's records. |
 | `jira:workflowValidator` | "Accepted into baseline" needs a recorded reason; safety records can only be accepted through the approval. |
 | `trigger` (issue updated) | Reacts to status changes, so a board drag, the approval panel and the panel's buttons all have the same effect. |
 | `scheduledTrigger` | Flags robots whose backups stopped arriving. |
-| `rovo:agent`, `rovo:skill`, `action` ×6 | The agent *Machine Change Reviewer*, the reusable skill *review-machine-change*, five read actions and one write action. |
+| `rovo:agent`, `rovo:skill`, `action` ×6 | The agent *Robot Log Reviewer*, the reusable skill *review-machine-change*, five read actions and one write action. |
 | `rovo:mcp` | The five read actions as Atlassian MCP tools. |
 
 Under the modules:
@@ -155,7 +154,7 @@ Under the modules:
 
 **The use case is across companies.** The integrator who built a robot cell is called back months later. Before
 touching anything, they want to know what changed since handover. Today they ask for a backup and diff folders.
-With Machine Change Log, a site admin of the plant enables the app's MCP tools once, and the integrator's own AI
+With Robot Log, a site admin of the plant enables the app's MCP tools once, and the integrator's own AI
 client (Claude, Cursor or any MCP client) asks the plant's change log directly, under an Atlassian account the plant
 controls, with that account's permissions. What the integrator needs is an account on the plant's site that can
 browse the Machine changes project; the plant grants that access and can revoke it at any time.
@@ -180,12 +179,12 @@ browse the Machine changes project; the plant grants that access and can revoke 
   called, no Rovo agent in context, module get-machine-status (context keys: cloudId,moduleKey,userAccess)`.
 
 **Judges:** the MCP tools are off by default on each site. An admin enables them at **admin.atlassian.com › Apps ›
-Sites › your site › Connected apps › Machine Change Log › View app details › Tools › Enable tools › Enable**. The endpoint is
+Sites › your site › Connected apps › Robot Log › View app details › Tools › Enable tools › Enable**. The endpoint is
 `https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3`.
 
 ## Bonus: Best Agents
 
-**Machine Change Reviewer** is a Rovo agent for the people who review robot changes. It does the paperwork and
+**Robot Log Reviewer** is a Rovo agent for the people who review robot changes. It does the paperwork and
 never makes the decision.
 
 - **Grounded in tools, not guesses.** Six `action` modules: five read actions (`list-machines`,
@@ -265,11 +264,11 @@ never makes the decision.
 
 1. Install from the install link above on a Jira Cloud site with Jira Service Management (Rovo is needed for the
    agent).
-2. **Settings (⚙) › Marketplace apps › Machine Change Log** (in the sidebar's Apps list) **› Set up Machine Change
-   Log**, then **Sample cell › Add sample cell**.
-3. **Send sample backup 1 of 3** and open the two new records in the **Machine changes** project. Decline the safety
-   record, then **Send sample backup 2 of 3**: the record closes itself as *Restored*.
-4. Ask the Rovo agent *Machine Change Reviewer* "Which machines differ from their signed-off configuration?", or use
+2. **Settings (⚙) › Marketplace apps › Robot Log** (in the sidebar's Apps list) **› Set up Robot
+   Log**, then **Example data › Add example robots**.
+3. **Send backup 1 of 3** and open the two new records in the **Machine changes** project. Decline the safety
+   record, then **Send backup 2 of 3**: the record closes itself as *Restored*.
+4. Ask the Rovo agent *Robot Log Reviewer* "Which machines differ from their signed-off configuration?", or use
    **Ask Rovo to draft a review note** on a record.
 5. MCP: enable the tools as described above, then connect any MCP client to the endpoint.
 
@@ -278,7 +277,7 @@ Full steps: `submission/JUDGE-INSTALL.md` in the repository.
 ## Disclosures
 
 - **Data:** the robot files are real (O2AC UR5e robots, MIT; Universal Robots factory default, Apache-2.0). The
-  cell names, people and the times of the sample backups are made up, and labelled as sample data in the app.
+  cell names, people and the times of the example backups are made up.
 - **AI assistance:** built with an AI coding agent (Claude Code), directed by the team. Design decisions and their
   reasons are in `DECISIONS.md`.
 - **Video:** the narration is an AI voice (Azure AI Foundry text-to-speech), and the music and interface sounds were

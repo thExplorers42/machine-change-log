@@ -76,6 +76,37 @@ function table(node, key) {
   );
 }
 
+const DOT = { visited: 'var(--ds-icon-brand)', current: 'var(--ds-icon-brand)', unvisited: 'var(--ds-background-neutral)', disabled: 'var(--ds-background-neutral)' };
+function Progress({ items = [] }) {
+  return (
+    <div style={{ display: 'flex' }}>
+      {items.map((it, i) => (
+        <div key={it.id} style={{ flex: 1, textAlign: 'center', position: 'relative', font: 'var(--ds-font-body)', fontWeight: it.status === 'current' ? 600 : 400, color: it.status === 'unvisited' || it.status === 'disabled' ? 'var(--ds-text-subtlest)' : 'var(--ds-text)' }}>
+          <div style={{ marginBottom: 20 }}>{it.label}</div>
+          {i < items.length - 1 ? <div style={{ position: 'absolute', left: '50%', right: '-50%', bottom: 3, height: 2, borderRadius: 2, background: items[i + 1].status === 'visited' || items[i + 1].status === 'current' ? DOT.visited : DOT.unvisited }} /> : null}
+          <div style={{ width: 8, height: 8, borderRadius: 4, margin: '0 auto', position: 'relative', background: DOT[it.status] || DOT.unvisited }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+function StackBars({ title, subtitle, data = [], xAccessor, yAccessor, colorAccessor, height = 260, colorPalette = [] }) {
+  const xs = [...new Set(data.map((d) => d[xAccessor]))]; const keys = [...new Set(data.map((d) => d[colorAccessor]))];
+  const colour = (k) => { const c = colorPalette.find((q) => q.key === k)?.value; return c ? `var(--ds-${c.replace(/^color\./, '').replace(/\./g, '-').toLowerCase()})` : 'var(--ds-chart-brand)'; };
+  const sum = (x) => data.filter((d) => d[xAccessor] === x).reduce((n, d) => n + d[yAccessor], 0);
+  const max = Math.max(1, ...xs.map(sum)); const h = height - 110;
+  return (
+    <div>
+      <div style={{ font: 'var(--ds-font-heading-small)' }}>{title}</div><div style={{ color: 'var(--ds-text-subtle)', marginBottom: 12 }}>{subtitle}</div>
+      <div style={{ display: 'flex', alignItems: 'flex-end', height: h, borderBottom: '1px solid var(--ds-border)', gap: 8 }}>
+        {xs.map((x) => <div key={x} style={{ flex: 1, display: 'flex', flexDirection: 'column-reverse' }}>{keys.map((k) => { const v = data.filter((d) => d[xAccessor] === x && d[colorAccessor] === k).reduce((n, d) => n + d[yAccessor], 0); return v ? <div key={k} style={{ height: (v / max) * (h - 8), background: colour(k), borderTop: '1px solid var(--ds-surface)' }} /> : null; })}</div>)}
+      </div>
+      <div style={{ display: 'flex', gap: 8, font: 'var(--ds-font-body-small)', color: 'var(--ds-text-subtle)', marginTop: 6 }}>{xs.map((x) => <div key={x} style={{ flex: 1, textAlign: 'center' }}>{String(x)}</div>)}</div>
+      <div style={{ display: 'flex', gap: 16, marginTop: 10 }}>{keys.map((k) => <span key={k}><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: colour(k), marginRight: 6 }} />{k}</span>)}</div>
+    </div>
+  );
+}
+
 function draw(node, key) {
   if (!node) return null;
   if (node.type === 'String') return node.props.text;
@@ -148,6 +179,12 @@ function draw(node, key) {
       </div>
     );
     case 'LinkButton': return <Button key={key} appearance={p.appearance} spacing={p.spacing} onClick={noop}>{kids}</Button>;
+    case 'ButtonGroup': return <Inline key={key} space="space.050">{kids}</Inline>;
+    case 'Icon': return <span key={key} aria-label={p.label} style={{ color: 'var(--ds-icon-subtle)' }}>{p.glyph === 'arrow-right' ? '→' : ''}</span>;
+    case 'Breadcrumbs': return <Inline key={key} space="space.100">{(node.children || []).map((c, i) => <React.Fragment key={i}>{i ? <span>/</span> : null}<span style={{ color: 'var(--ds-text-subtle)' }}>{c.props?.text}</span></React.Fragment>)}</Inline>;
+    case 'ProgressTracker': return <Progress key={key} {...p} />;
+    case 'StackBarChart': return <StackBars key={key} {...p} />;
+    case 'Frame': return <iframe key={key} title="history" srcDoc={window.__FRAME__} style={{ border: 0, width: '100%', height: p.height }} />;
     case 'Tooltip': return <React.Fragment key={key}>{kids}</React.Fragment>;
     default:
       return <span key={key} style={{ outline: '2px dashed red' }} title={`unmapped ${node.type}`}>{`[${node.type}] ${textOf(node)}`}</span>;

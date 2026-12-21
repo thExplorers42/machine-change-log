@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# For filming: sends one sample backup to the backup address the way a plant's backup script does, with the
-# one-line command shown on the settings page (tar | base64 | curl). The files are the sample cell's real UR5e files.
+# For filming: sends one example backup to the backup address the way a plant's backup script does, with the
+# one-line command shown on the settings page (tar | base64 | curl). The files are the example robots' real UR5e files.
 #
 # Usage: MCL_SECRETS=<private dir> scripts/film-backup.sh <step> [folder]
 #   step 1 = Robot B's night backup, 2 = Robot B after the restore, 3 = Robot A after the gripper change.

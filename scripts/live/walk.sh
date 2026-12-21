@@ -3,46 +3,33 @@
 # typed text in the real Jira UI of the shared Safari window, as a judge would do it. One short run per step:
 #   ../tools/with-browser scripts/live/walk.sh <out-dir> <step> [args]
 # Steps:
-#   setup <secrets-dir>      Settings: Set up Machine Change Log, then read the backup address and the token
+#   setup <secrets-dir>      Settings: Set up Robot Log, then read the backup address and the token
 #                            (Show token) straight into <secrets-dir>; nothing secret is printed or captured.
-#   sample                   Settings: Add sample cell
-#   send <n>                 Settings: Send sample backup <n> of 3
-#   sla                      The SLA settings page the setup banner links to
+#   sample                   Settings, Example data: Add example robots
+#   send <n>                 Settings, Example data: Send backup <n> of 3
+#   sla                      The project's SLA settings page
 #   validator <key>          Status menu: Accept into baseline without a reason (the workflow must refuse)
 #   accept <key> <reason>    Machine change panel: type the reason, press Accept into baseline
 #   decline <key>            Approval panel: Decline
 #   portal-approve <key> <portal-id>   Customer portal: Approve
-#   history <machine>        Machines page: the machine's Safety configuration history
-#   remove-slas              Project settings > SLAs: delete the two default SLAs (the setup banner suggests it)
-#   remove-sample            Settings: Remove sample cell
+#   history <machine>        Machines page: the machine's Sign-off history
+#   remove-slas              Project settings > SLAs: delete the two default SLAs
+#   remove-sample            Settings, Example data: Remove example robots
 # Screenshots are masked with mask.js and stay in <out-dir> (inside the git-ignored .dev/).
-T="$(cd "$(dirname "$0")/../../../tools" && pwd)"; HERE="$(cd "$(dirname "$0")" && pwd)"
 out="$1"; step="$2"; shift 2; mkdir -p "$out"
-APP=9c4d3b00-b07c-45c7-ae09-b188f42527d3; ENV="${MCL_ENV:-660d4df4-ccc4-40d3-9f86-5b99f7a52305}"
-SETTINGS="/jira/settings/apps/$APP/$ENV"; MACHINES="/jira/servicedesk/projects/MCL/apps/$APP/$ENV"
-
-go() { "$T/look" "$1" "$out/raw-$2.png" "${3:-16}" >/dev/null 2>&1; [ $? -eq 3 ] && { echo "human check"; exit 3; }; return 0; }
-snap() { sleep 1; echo "  mask: $("$T/js" -f "$HERE/mask.js")"; sleep 1; "$T/shot" "$out/$1.png" >/dev/null 2>&1 || echo "  (no screenshot: $1)"; }
-click() {  # click <exact text of a button, link or menu item>
-  "$T/js" "(() => { const b = [...document.querySelectorAll('button,a,[role=button],[role=menuitem],[role=option]')].filter(x => x.textContent.trim() === '$1').pop(); if (!b) return 'not found: $1'; b.scrollIntoView({ block: 'center' }); b.click(); return 'clicked $1'; })()"
-}
-has() { "$T/js" "document.body.innerText.includes('$1')"; }
-wait_text() {  # wait_text <seconds> <text>
-  local t=0; while [ "$t" -lt "$1" ]; do [ "$(has "$2")" = true ] && return 0; sleep 3; t=$((t + 3)); done; return 1
-}
-run_js() { local f="$out/.step.js"; cat > "$f"; "$T/js" -f "$f"; rm -f "$f"; }
+source "$(dirname "$0")/lib.sh"
 
 case "$step" in
 setup)
   sec="$1"; [ -d "$sec" ] || { echo "no secrets dir"; exit 1; }
   go "$SETTINGS" settings
   if [ "$(has 'was deleted')" = true ]; then echo "  warning shown: $("$T/js" "(document.body.innerText.match(/The project \\w+ was deleted/) || ['?'])[0]")"; fi
-  echo "  setup card: $(has 'Set up Machine Change Log')"
+  echo "  setup card: $(has 'Set up Robot Log')"
   snap w01-setup-card
-  echo "  $(click 'Set up Machine Change Log')"
-  if wait_text 150 'Change records go to the service project'; then echo "  set up"; else
+  echo "  $(click 'Set up Robot Log')"
+  if wait_text 150 'Change records open in'; then echo "  set up"; else
     echo "  setup did not finish: $("$T/js" "(document.body.innerText.match(/Setup stopped[^\\n]*/) || ['no error shown'])[0]")"; snap w02-setup-failed; exit 1; fi
-  echo "  SLA note: $(has 'two default SLAs')"
+  skip_tour
   # The backup address and the token go straight into private files; only their lengths are printed. The address is
   # read before mask.js runs, because the mask replaces it with a placeholder in the page.
   run_js > "$sec/url-backup-intake-page" <<'JS'
@@ -60,15 +47,17 @@ JS
   ;;
 sample)
   go "$SETTINGS" settings
-  echo "  $(click 'Add sample cell')"
-  wait_text 120 'Send sample backup 1 of 3' && echo "  sample cell added" || echo "  (no next-backup button)"
+  skip_tour; echo "  $(tab 'Example data')"; sleep 2
+  echo "  $(click 'Add example robots')"
+  wait_text 120 'Send backup 1 of 3' && echo "  sample cell added" || echo "  (no next-backup button)"
   echo "  message: $(has 'Robot A and Robot B were added')"
   snap w03-sample-cell
   ;;
 send)
   n="$1"; go "$SETTINGS" settings
-  echo "  $(click "Send sample backup $n of 3")"
-  if [ "$n" -lt 3 ]; then next="Send sample backup $((n + 1)) of 3"; else next='All 3 sample backups were sent'; fi
+  skip_tour; echo "  $(tab 'Example data')"; sleep 2
+  echo "  $(click "Send backup $n of 3")"
+  if [ "$n" -lt 3 ]; then next="Send backup $((n + 1)) of 3"; else next='All example backups were sent'; fi
   wait_text 120 "$next" && echo "  sent" || echo "  (no sign that it was sent)"
   echo "  message: $("$T/js" "(document.body.innerText.match(/Sent: [^\\n]*/) || ['none'])[0].slice(0, 200)")"
   snap "w04-sent-$n"
@@ -129,15 +118,15 @@ portal-approve)
   snap "w10-portal-approved-$key"
   ;;
 history)
-  m="$1"; go "$MACHINES" machines
+  m="$1"; go "$MACHINES" machines; skip_tour
   echo "  $(click "$m")"; sleep 6
-  echo "  $("$T/js" "(() => { const t = [...document.querySelectorAll('[role=tab]')].find(x => x.textContent.trim() === 'Safety configuration history'); if (!t) return 'no history tab'; t.click(); return 'history tab'; })()")"
+  echo "  $(tab 'Sign-off history')"
   sleep 4
-  echo "  versions: $("$T/js" "(() => { const t = document.querySelector('[role=tabpanel]'); return t ? t.innerText.replace(/\\s+/g, ' ').slice(0, 400) : 'no panel'; })()")"
+  echo "  versions: $("$T/js" "(() => { const t = [...document.querySelectorAll('[role=tabpanel]')].find(x => x.offsetParent); return t ? t.innerText.replace(/\\s+/g, ' ').slice(0, 400) : 'no panel'; })()")"
   snap "w11-history-$(echo "$m" | tr ' A-Z' '-a-z')"
   ;;
 remove-slas)
-  # What the setup banner suggests: Machine Change Log does not use the two default SLAs of a new service project.
+  # Robot Log does not use the two default SLAs of a new service project.
   go "/jira/servicedesk/projects/MCL/settings/sla" sla 22
   for _ in 1 2; do
     echo "  menu: $("$T/js" "(() => { const b = document.querySelector('[data-testid*=\"summary-with-actions.dropdown\"]'); if (!b) return 'no SLA left'; b.click(); return 'opened'; })()")"
@@ -153,8 +142,9 @@ remove-slas)
   ;;
 remove-sample)
   go "$SETTINGS" settings
-  echo "  $(click 'Remove sample cell')"
-  wait_text 90 'Add sample cell' && echo "  removed" || echo "  (sample cell still there)"
+  skip_tour; echo "  $(tab 'Example data')"; sleep 2
+  echo "  $(click 'Remove example robots')"
+  wait_text 90 'Add example robots' && echo "  removed" || echo "  (sample cell still there)"
   echo "  message: $("$T/js" "(document.body.innerText.match(/Removed [^\\n]*/) || ['none'])[0]")"
   snap w12-sample-removed
   ;;

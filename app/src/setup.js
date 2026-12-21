@@ -65,7 +65,7 @@ async function ensureIssueType() {
   if (existing) return existing.id;
   const created = await jira('POST', route`/rest/api/3/issuetype`, {
     name: ISSUE_TYPE_NAME,
-    description: 'A robot backup differs from the signed-off configuration (Machine Change Log).',
+    description: 'A robot backup differs from the signed-off configuration (Robot Log).',
     hierarchyLevel: 0,
   });
   return created.id;
@@ -94,7 +94,7 @@ async function ensureProject(cfg, { projectKey, projectName, leadAccountId }) {
     projectTemplateKey: TEMPLATE,
     leadAccountId,
     assigneeType: 'UNASSIGNED',
-    description: 'Change records opened by Machine Change Log when a robot backup differs from its signed-off configuration.',
+    description: 'Change records opened by Robot Log when a robot backup differs from its signed-off configuration.',
   });
   let created;
   try {
@@ -136,7 +136,7 @@ async function ensureIssueTypeInProject(projectId, issueTypeId) {
     return scheme.id;
   }
   const created = await jira('POST', route`/rest/api/3/issuetypescheme`, {
-    name: `Machine Change Log issue types (${projectId})`,
+    name: `Robot Log issue types (${projectId})`,
     issueTypeIds: [String(issueTypeId), ...typeIds],
     defaultIssueTypeId: String(issueTypeId),
   });
@@ -161,7 +161,7 @@ function workflowPayload(name, statuses, resolutionId, validatorKey) {
     statuses: Object.entries(STATUS_DEFS).map(([k, d]) => ({ id: s[k], statusReference: s[k], name: d.name, statusCategory: d.category })),
     workflows: [{
       name,
-      description: 'Machine Change Log: decide on differences between a machine backup and its signed-off configuration.',
+      description: 'Robot Log: decide on differences between a machine backup and its signed-off configuration.',
       startPointLayout: { x: -160, y: 0 },
       statuses: [
         { statusReference: s.underReview, layout: { x: 0, y: 0 }, properties: {} },
@@ -226,7 +226,7 @@ async function ensureWorkflowScheme(projectId, schemeName, workflowName) {
   if (scheme && scheme.defaultWorkflow === workflowName) return scheme.id;
   const created = await jira('POST', route`/rest/api/3/workflowscheme`, {
     name: schemeName,
-    description: 'Machine Change Log workflow for every issue type in the project.',
+    description: 'Robot Log workflow for every issue type in the project.',
     defaultWorkflow: workflowName,
   });
   await jira('PUT', route`/rest/api/3/workflowscheme/project`, { workflowSchemeId: String(created.id), projectId: String(projectId) });
@@ -251,7 +251,7 @@ async function ensureRequestType(serviceDeskId, issueTypeId) {
     issueTypeId: String(issueTypeId),
     name: 'Machine change',
     description: 'A robot backup differs from its signed-off configuration.',
-    helpText: 'Opened by Machine Change Log. Each record lists what differs, why it matters and who decides.',
+    helpText: 'Opened by Robot Log. Each record lists what differs, why it matters and who decides.',
   }, { headers: experimental });
   return created.id;
 }
@@ -296,17 +296,17 @@ export async function runSetup({ projectKey = 'MCL', projectName = 'Machine chan
     await saveConfig(cfg);
   }
   const project = await step(`Service project ${key} ready`, () => ensureProject(cfg, { projectKey: key, projectName, leadAccountId: accountId }));
-  if (project.reused) steps.push(`Reused project ${project.key}, which Machine Change Log set up before`);
+  if (project.reused) steps.push(`Reused project ${project.key}, which Robot Log set up before`);
   cfg.projectId = project.id;
   cfg.projectKey = project.key;
   await saveConfig(cfg);
   cfg.serviceDeskId = await step('Service desk found', () => findServiceDesk(project.id));
   await step('Issue type added to the project', () => ensureIssueTypeInProject(project.id, cfg.issueTypeId));
-  cfg.workflowName = `Machine Change Log (${project.key})`;
+  cfg.workflowName = `Robot Log (${project.key})`;
   cfg.workflowId = await step('Workflow with safety approval ready', () => ensureWorkflow(cfg.workflowName, cfg.statuses, cfg.fields.approvers));
-  cfg.workflowSchemeId = await step('Workflow assigned to the project', () => ensureWorkflowScheme(project.id, `Machine Change Log (${project.key})`, cfg.workflowName));
+  cfg.workflowSchemeId = await step('Workflow assigned to the project', () => ensureWorkflowScheme(project.id, `Robot Log (${project.key})`, cfg.workflowName));
   cfg.requestTypeId = await step('Request type "Machine change" ready', () => ensureRequestType(cfg.serviceDeskId, cfg.issueTypeId));
-  await step('Project marked for Machine Change Log', () => jira('PUT', route`/rest/api/3/project/${project.key}/properties/mcl-project`, { version: 1 }));
+  await step('Project marked for Robot Log', () => jira('PUT', route`/rest/api/3/project/${project.key}/properties/mcl-project`, { version: 1 }));
   cfg.transitions = TRANSITIONS;
   if (!cfg.approvers?.length && accountId) cfg.approvers = [accountId];
   cfg.overdueDays = cfg.overdueDays || 2;

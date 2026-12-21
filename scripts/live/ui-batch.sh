@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run with ../tools/with-browser: ui-batch.sh <other-issue-key> <other-project-key> <out-prefix>
 # One locked pass over the checks left from the UI pass:
-#   1. another app's work item and project show nothing from Machine Change Log;
+#   1. another app's work item and project show nothing from Robot Log;
 #   2. the Machines page and its upload dialog at 800 px wide;
 #   3. the settings page at 800 px wide.
 T="$(cd "$(dirname "$0")/../../../tools" && pwd)"
@@ -10,7 +10,7 @@ APP=9c4d3b00-b07c-45c7-ae09-b188f42527d3; ENV=4e70527d-81d1-419b-a799-dbc0e84b7b
 snap() { "$T/shot" "$1" >/dev/null 2>&1 || echo "  (no screenshot: $(basename "$1"))"; }
 go() { "$T/look" "$1" "$2" "${3:-14}" >/dev/null 2>&1; local rc=$?; [ $rc -eq 3 ] && { echo "human check"; exit 3; }; return 0; }
 width() { "$T/js" "window.resizeTo($1, 900); window.innerWidth" >/dev/null; sleep 2; }
-mention='(() => { const t = document.body.innerText; const labels = [...document.querySelectorAll("button,[role=button],a")].map(b => (b.getAttribute("aria-label") || b.textContent || "").trim()); return JSON.stringify({ text: /Machine change|Machine Change Log/.test(t), control: labels.some(l => /Machine change|Machine Change Log/.test(l)), machinesLink: labels.includes("Machines") }); })()'
+mention='(() => { const t = document.body.innerText; const labels = [...document.querySelectorAll("button,[role=button],a")].map(b => (b.getAttribute("aria-label") || b.textContent || "").trim()); return JSON.stringify({ text: /Machine change|Robot Log/.test(t), control: labels.some(l => /Machine change|Robot Log/.test(l)), machinesLink: labels.includes("Machines") }); })()'
 
 go "/browse/$other" "$p-1-other-issue.png" 15
 echo "1 $other: $("$T/js" "$mention")"

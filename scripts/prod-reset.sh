@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Puts the PRODUCTION install on the demo site back in the film's starting state, the way an admin would, without the
 # development test harness (production has none) and without uninstalling (which would turn the site's MCP tools off):
-#   1. Settings › Remove sample cell (shared browser),
+#   1. Settings › Remove example robots (shared browser),
 #   2. scripts/clean-site.sh deletes the Machine changes project, its workflow and schemes (Jira REST, as the admin),
-#   3. Settings now says "The project MCL was deleted": Set up Machine Change Log again (a new project, so the first
+#   3. Settings now says "The project MCL was deleted": Set up Robot Log again (a new project, so the first
 #      record is MCL-1 again; the backup address and token stay the same),
-#   4. Settings › Add sample cell: Robot A and Robot B match sign-off, no records.
-#   5. Project settings › SLAs: delete the two default SLAs, as the setup banner suggests (skip with --keep-slas).
+#   4. Settings › Add example robots: Robot A and Robot B match sign-off, no records.
+#   5. Project settings › SLAs: delete the two default SLAs (skip with --keep-slas).
 # About 5 minutes. Screenshots of each step go to .dev/prod/reset-<time>/ (git-ignored).
 #
 # Usage: MCL_SECRETS=<private dir for production> scripts/prod-reset.sh [--keep-slas] [KEY]
@@ -19,12 +19,12 @@ KEY="${1:-MCL}"
 OUT="$HERE/../.dev/prod/reset-$(date -u +%Y%m%dT%H%M%S)"; mkdir -p "$OUT"
 B="$HERE/../../tools/with-browser"; W="$HERE/live/walk.sh"
 
-echo "== 1. Remove sample cell"
+echo "== 1. Remove example robots"
 "$B" "$W" "$OUT" remove-sample
 echo "== 2. Delete the project"
 "$HERE/clean-site.sh" --yes "$KEY" | grep -E '^(deleted|FAILED|no project|skipped)' || true
 sleep 5
-echo "== 3. Set up again, 4. add the sample cell"
+echo "== 3. Set up again, 4. add the example robots"
 cat > "$OUT/flow.sh" <<EOF
 bash "$W" "$OUT" setup "$MCL_SECRETS" || exit \$?
 bash "$W" "$OUT" sample

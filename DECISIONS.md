@@ -191,3 +191,12 @@ Each decision: what, why, what it costs. Newest last.
     flows at the same moment, so the walk stopped before any click; on the user's 17:05 UTC deadline the guide marks
     upload, token rotation, the panel's Request restore and Send for safety sign-off, and two Rovo starters as not
     re-checked on production. Screenshots are reused production captures with names blurred.
+51. **UI upgrade: one glance per screen, standard Atlassian patterns.** Status counts lead the Machines page, the robot's
+    history is drawn (UI Kit Frame, no new permission), old and new values stand side by side, settings are in tabs.
+    Explanations moved into a first-run tour, kept per person in Forge storage. Design notes: UI-UPGRADE.md.
+52. **Where the example data comes from is said in the docs, not in the records.** Records and activity read like a plant's
+    own. DATA.md and the README say what is real and what is made up; the app keeps one line with the files' licence.
+53. **The app is now called Robot Log** (was Machine Change Log), at the user's request, before submission. Changed: app
+    titles, the Rovo agent (Robot Log Reviewer), the MCP server name, texts, docs and the registered app name. Kept: app
+    id, repository, project key MCL, module keys and storage keys, so no reinstall and no new consent. `clean-site.sh`
+    recognises workflows and schemes with either name.

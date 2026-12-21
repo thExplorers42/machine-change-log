@@ -1,8 +1,8 @@
 %%{init: {"flowchart": {"wrappingWidth": 250}}}%%
 flowchart TD
     change["Night shift changes a robot at the teach pendant. Nothing is written down"]
-    backup["The nightly backup script also sends the robot files to Machine Change Log"]
-    compare["Machine Change Log compares them with the configuration signed off at handover"]
+    backup["The nightly backup script also sends the robot files to Robot Log"]
+    compare["Robot Log compares them with the configuration signed off at handover"]
     record["It opens a record in Jira Service Management: each difference, why it matters, who decides"]
     safety["Safety change: the safety engineer approves or declines"]
     program["Program change: the cell owner accepts it with a reason"]

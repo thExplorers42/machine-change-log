@@ -1,15 +1,15 @@
 ---
 name: machine-change-log
-description: Answer questions about a plant's robots from its Machine Change Log (a Jira app) through MCP. Use when someone asks what changed on a robot since sign-off or since the site acceptance test (SAT), whether a robot still matches its signed-off configuration, who approved a safety change, or what to check before a service visit.
+description: Answer questions about a plant's robots from its Robot Log (a Jira app) through MCP. Use when someone asks what changed on a robot since sign-off or since the site acceptance test (SAT), whether a robot still matches its signed-off configuration, who approved a safety change, or what to check before a service visit.
 license: MIT
 metadata:
   mcp-server: https://mcp.atlassian.com/forge/<app id>
   tools: list-machines get-machine-status get-change-record get-safety-history search-changes
 ---
 
-# Machine Change Log over MCP
+# Robot Log over MCP
 
-Machine Change Log compares every backup of a Universal Robots cobot with the configuration that was signed off
+Robot Log compares every backup of a Universal Robots cobot with the configuration that was signed off
 at handover, and keeps the differences and the decisions on them as Jira Service Management records. This skill
 is for an AI client outside the plant, for example a robot integrator's own assistant, connected to the plant's
 Jira site through the Atlassian MCP server. The tools only read. Every decision stays with the plant's people.
@@ -17,7 +17,7 @@ Jira site through the Atlassian MCP server. The tools only read. Every decision 
 ## Connect
 
 1. A site admin of the plant's Jira enables the app's tools: admin.atlassian.com → Apps → Sites → (site) →
-   Connected apps → Machine Change Log → View app details → Tools ("Expose tools to MCP-compatible apps") →
+   Connected apps → Robot Log → View app details → Tools ("Expose tools to MCP-compatible apps") →
    Enable tools → Enable.
 2. Add `https://mcp.atlassian.com/forge/<app id>` as a remote MCP server in your client and sign in with an
    Atlassian account that can see the plant's Machine changes project. The tools answer only if that account can

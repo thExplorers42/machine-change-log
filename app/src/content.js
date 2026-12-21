@@ -35,7 +35,7 @@ export function recordDescription({ machine, unit, changes, snapshot }) {
   return doc(
     panel(unit === 'safety' ? 'warning' : 'info', p(verdictLine(unit, changes))),
     p(strong('Machine: '), machineLine(machine)),
-    p(strong('Found in: '), `the backup received ${fmtTime(snapshot.receivedAt)}`, snapshot.source === 'sample' ? ' (sample data)' : ''),
+    p(strong('Found in: '), `the backup received ${fmtTime(snapshot.receivedAt)}`),
     heading(3, unit === 'safety' ? 'Safety differences' : 'Differences'),
     table(['Setting', 'Signed off', 'Found'], main.slice(0, MAX_ROWS).map(row)),
     main.length > MAX_ROWS ? p(`And ${main.length - MAX_ROWS} more in the Machine change panel.`) : null,
@@ -83,5 +83,5 @@ export const restoreRequiredComment = (machine, files) => doc(
 );
 
 export const noApproverComment = () => doc(
-  p('No safety approver is configured, so this record waits in Under review. A Jira admin can add approvers in Machine Change Log settings.'),
+  p('No safety approver is configured, so this record waits in Under review. A Jira admin can add approvers in Robot Log settings.'),
 );

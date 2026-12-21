@@ -1,15 +1,16 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import ForgeReconcilerModule, {
   Box, Stack, Inline, Heading, Text, Strong, Button, LoadingButton, DynamicTable, Link, Lozenge, SectionMessage, EmptyState,
   Tabs, Tab, TabList, TabPanel, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, FilePicker, Select, Label,
-  Code, Pressable, xcss,
+  Code, Pressable, Frame, Breadcrumbs, BreadcrumbsItem, LinkButton, xcss,
 } from '@forge/react';
 
 // @forge/react is CommonJS; this works whichever way the bundler resolves the default import.
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
-import { call, StateLozenge, CATEGORY, fmtDate, fmtDay, ago, Loading, ErrorMessage, summarySentence, Muted, withoutPrefix } from './common.jsx';
+import { events } from '@forge/bridge';
+import { call, StateLozenge, fmtDate, fmtDay, ago, Loading, ErrorMessage, summarySentence, Muted, withoutPrefix, DiffList, useTour, TourModal } from './common.jsx';
 
-const card = xcss({ padding: 'space.200', borderRadius: 'border.radius.200', backgroundColor: 'elevation.surface.sunken' });
+const frameCard = xcss({ padding: 'space.200', borderRadius: '8px', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid' });
 // UI Kit buttons have no link style, so the machine name is a Pressable that reads like a link.
 const nameLink = xcss({ backgroundColor: 'color.background.neutral.subtle', padding: 'space.0', ':hover': { textDecoration: 'underline' } });
 const CHUNK = 350000;
@@ -20,20 +21,52 @@ const TYPE_LABEL = {
   'machine-added': 'Machine added',
 };
 
-const RECORD_STATUS = { 'waiting-approval': 'waiting for approval', 'under-review': 'under review', 'restore-required': 'restore required' };
+// What each open record waits for, as the next step.
+const NEXT_STEP = { 'waiting-approval': 'Approve or decline', 'under-review': 'Review', 'restore-required': 'Put back' };
+const recordsInOrder = (records) => [...(records || [])].sort((a, b) => (b.unit === 'safety') - (a.unit === 'safety'));
 
-function recordLinks(records) {
-  if (!records?.length) return <Muted>None</Muted>;
-  const sorted = [...records].sort((a, b) => (a.unit === 'safety' ? -1 : 0) - (b.unit === 'safety' ? -1 : 0));
+const TOUR = [
+  { title: 'Every robot against its sign-off', text: 'Each robot backup is compared with the configuration you signed off. The counts at the top show how many robots match and how many need someone.' },
+  { title: 'Open what needs a decision', text: 'When a robot differs, a change record opens in this project. The Next step column links straight to it: safety changes wait for approval, program changes for review.' },
+  { title: 'See what happened to a robot', text: 'Choose a robot to see its history as a picture: how far each backup was from sign-off, and what was decided.' },
+];
+
+const DOT = {
+  matches: 'color.background.success.bold', 'needs-review': 'color.background.warning.bold', 'needs-signoff': 'color.background.information.bold', 'restore-required': 'color.background.danger.bold',
+};
+const COUNTS = [['matches', 'Match sign-off'], ['needs-review', 'Need review'], ['needs-signoff', 'Need safety sign-off'], ['restore-required', 'Must be put back']];
+const tile = (selected) => xcss({
+  width: '184px', padding: 'space.150', borderRadius: '8px', borderWidth: 'border.width', borderStyle: 'solid',
+  borderColor: selected ? 'color.border.selected' : 'color.border', backgroundColor: selected ? 'color.background.selected' : 'elevation.surface',
+  ':hover': { backgroundColor: selected ? 'color.background.selected.hovered' : 'elevation.surface.hovered' },
+});
+const stateDot = (state) => xcss({ width: '10px', height: '10px', borderRadius: '5px', backgroundColor: DOT[state] });
+
+function StateCounts({ machines, filter, onFilter }) {
   return (
-    <Stack space="space.050">
-      {sorted.map((r) => (
-        <Inline key={r.key} space="space.075" alignBlock="baseline" shouldWrap>
-          <Link href={`/browse/${r.key}`}>{r.key}</Link>
-          <Muted>{r.unit === 'safety' ? 'safety' : 'program'}{RECORD_STATUS[r.status] ? `, ${RECORD_STATUS[r.status]}` : ''}</Muted>
-        </Inline>
-      ))}
-    </Stack>
+    <Inline space="space.150" rowSpace="space.150" shouldWrap>
+      {COUNTS.map(([state, label]) => {
+        const n = machines.filter((m) => m.state === state).length;
+        return (
+          <Pressable key={state} xcss={tile(filter === state)} onClick={() => onFilter(filter === state ? null : state)}>
+            <Stack space="space.050" alignInline="start">
+              <Heading as="h3" size="large" color={n ? 'color.text' : 'color.text.subtlest'}>{String(n)}</Heading>
+              <Inline space="space.075" alignBlock="center"><Box xcss={stateDot(state)} /><Text color="color.text.subtle">{label}</Text></Inline>
+            </Stack>
+          </Pressable>
+        );
+      })}
+    </Inline>
+  );
+}
+
+function Differences({ drift }) {
+  if (!drift.safety && !drift.behaviour) return <Muted>None</Muted>;
+  return (
+    <Inline space="space.050" rowSpace="space.050" shouldWrap>
+      {drift.safety ? <Lozenge appearance="removed">{`${drift.safety} safety`}</Lozenge> : null}
+      {drift.behaviour ? <Lozenge appearance="moved">{`${drift.behaviour} program`}</Lozenge> : null}
+    </Inline>
   );
 }
 
@@ -41,11 +74,11 @@ function MachineTable({ machines, onOpen }) {
   // Five columns, so the table still reads at 1024 px with the sidebar open, or with Rovo beside it.
   const head = {
     cells: [
-      { key: 'machine', content: 'Machine', isSortable: true, width: 30 },
-      { key: 'checksum', content: 'Safety checksum', width: 21 },
-      { key: 'backup', content: 'Last backup', width: 13 },
-      { key: 'state', content: 'State', width: 18 },
-      { key: 'records', content: 'Open records', width: 18 },
+      { key: 'machine', content: 'Machine', isSortable: true, width: 28 },
+      { key: 'state', content: 'State', isSortable: true, width: 20 },
+      { key: 'differences', content: 'Differences', width: 18 },
+      { key: 'next', content: 'Next step', width: 20 },
+      { key: 'backup', content: 'Last backup', width: 14 },
     ],
   };
   const rows = machines.map((m) => ({
@@ -54,31 +87,23 @@ function MachineTable({ machines, onOpen }) {
       // DynamicTable sorts by the cell key, so it carries the name.
       { key: m.name, content: (
         <Stack space="space.025" alignInline="start">
-          <Inline space="space.075" alignBlock="center" shouldWrap>
-            <Pressable xcss={nameLink} onClick={() => onOpen(m.id)}><Text color="color.link">{m.name}</Text></Pressable>
-            {m.sample ? <Lozenge>Sample</Lozenge> : null}
-          </Inline>
-          {m.cell ? <Muted>{m.cell}</Muted> : null}
-          <Muted>{[m.model, m.serial ? `serial ${m.serial}` : null].filter(Boolean).join(' · ') || '—'}</Muted>
+          <Pressable xcss={nameLink} onClick={() => onOpen(m.id)}><Text color="color.link" weight="medium">{m.name}</Text></Pressable>
+          <Muted>{m.cell || [m.model, m.serial].filter(Boolean).join(' · ') || '—'}</Muted>
         </Stack>
       ) },
-      { key: 'checksum', content: m.checksum ? (
-        <Stack space="space.050" alignInline="start">
-          <Code>{m.checksum}</Code>
-          {m.latestChecksum && m.latestChecksum !== m.checksum
-            ? <Inline space="space.050" alignBlock="center" shouldWrap><Text color="color.text.danger">found</Text><Code>{m.latestChecksum}</Code></Inline>
-            : null}
-          <Muted>signed off {fmtDay(m.signedOffAt)}</Muted>
+      { key: m.stateLabel, content: <StateLozenge state={m.state} label={m.stateLabel} /> },
+      { key: 'differences', content: <Differences drift={m.drift} /> },
+      { key: 'next', content: m.openRecords.length ? (
+        <Stack space="space.050">
+          {recordsInOrder(m.openRecords).map((r) => <Text key={r.key}><Link href={`/browse/${r.key}`}>{`${NEXT_STEP[r.status] || 'Open'} ${r.key}`}</Link></Text>)}
         </Stack>
       ) : <Muted>—</Muted> },
       { key: 'backup', content: (
         <Stack space="space.025">
           <Text>{ago(m.lastBackupAt)}</Text>
-          {m.overdue ? <Lozenge appearance="moved">Backup overdue</Lozenge> : null}
+          {m.overdue ? <Lozenge appearance="moved">Overdue</Lozenge> : null}
         </Stack>
       ) },
-      { key: 'state', content: <StateLozenge state={m.state} label={m.stateLabel} /> },
-      { key: 'records', content: recordLinks(m.openRecords) },
     ],
   }));
   return <DynamicTable head={head} rows={rows} rowsPerPage={20} />;
@@ -109,8 +134,7 @@ function UploadModal({ machines, onClose, onDone }) {
       <ModalHeader><ModalTitle>Upload a robot backup</ModalTitle></ModalHeader>
       <ModalBody>
         <Stack space="space.200">
-          <Text>Upload a zip or tar.gz of the robot's programs folder, or a single .urp or .installation file. It is compared with the signed-off configuration.</Text>
-          <FilePicker label="Backup file" description="Up to 3 MB" onChange={(f) => setFiles(f || [])} />
+                    <FilePicker label="Backup file" description="A zip or tar.gz of the robot's programs folder, or one .urp or .installation file. Up to 3 MB." onChange={(f) => setFiles(f || [])} />
           <Stack space="space.050">
             <Label labelFor="machine">Machine</Label>
             <Select inputId="machine" options={options} value={machineId} onChange={setMachineId} placeholder="Identify by robot serial number" />
@@ -126,20 +150,20 @@ function UploadModal({ machines, onClose, onDone }) {
   );
 }
 
-function ChangeTable({ changes }) {
-  const head = { cells: [{ key: 'c', content: 'Category' }, { key: 's', content: 'Setting' }, { key: 'b', content: 'Signed off' }, { key: 'f', content: 'Found' }] };
-  const rows = changes.map((c, i) => ({
-    key: `${c.id}-${i}`,
-    cells: [
-      { key: 'c', content: <Lozenge appearance={CATEGORY[c.category].appearance}>{CATEGORY[c.category].label}</Lozenge> },
-      { key: 's', content: <Stack space="space.025"><Text>{c.label}</Text><Muted>{c.file}</Muted></Stack> },
-      { key: 'b', content: <Text>{c.before}</Text> },
-      { key: 'f', content: <Text>{c.after}</Text> },
-    ],
-  }));
-  if (!rows.length) return <Text>The latest backup matches the signed-off configuration.</Text>;
-  return <DynamicTable head={head} rows={rows} rowsPerPage={25} />;
+// The drawn history runs in a Frame (static/history). It asks for its data when it is ready.
+function History({ events: list }) {
+  const latest = useRef(list);
+  latest.current = list;
+  useEffect(() => {
+    const send = () => events.emit('mcl-history-data', { events: latest.current });
+    const sub = events.on('mcl-history-ready', send);
+    send();
+    return () => { sub.then((s) => s.unsubscribe()); };
+  }, [list]);
+  return <Frame resource="history" height="236px" width="100%" />;
 }
+
+const Fact = ({ label, children }) => <Stack space="space.025"><Text size="small" color="color.text.subtle">{label}</Text><Text>{children}</Text></Stack>;
 
 function MachineDetail({ id, onBack }) {
   const [data, setData] = useState(null);
@@ -167,31 +191,36 @@ function MachineDetail({ id, onBack }) {
       { key: 'rec', content: h.issueKey ? <Link href={`/browse/${h.issueKey}`}>{h.issueKey}</Link> : <Muted>—</Muted> },
     ],
   }));
+  const open = recordsInOrder(m.openRecords);
   return (
     <Stack space="space.200">
-      <Inline><Button appearance="subtle" iconBefore="arrow-left" onClick={onBack}>Machines</Button></Inline>
-      <Inline space="space.150" alignBlock="center">
-        <Heading as="h2" size="medium">{m.name}</Heading>
-        <StateLozenge state={m.state} label={m.stateLabel} />
-        {m.overdue ? <Lozenge appearance="moved">Backup overdue</Lozenge> : null}
-      </Inline>
-      <Box xcss={card}>
-        <Inline space="space.400" shouldWrap>
-          <Stack space="space.025"><Muted>Robot</Muted><Text>{[m.model, m.serial].filter(Boolean).join(' · ')}</Text></Stack>
-          <Stack space="space.025"><Muted>Cell</Muted><Text>{m.cell || '—'}</Text></Stack>
-          <Stack space="space.025"><Muted>Signed off</Muted><Text>{fmtDate(m.signedOffAt)}{m.signedOffBy ? ` by ${m.signedOffBy}` : ''}</Text></Stack>
-          <Stack space="space.025"><Muted>Signed-off safety checksum</Muted><Text>{m.checksum || '—'}</Text></Stack>
-          <Stack space="space.025"><Muted>Last backup</Muted><Text>{fmtDate(m.lastBackupAt)}</Text></Stack>
+      <Breadcrumbs><BreadcrumbsItem text="Machines" onClick={onBack} /><BreadcrumbsItem text={m.name} /></Breadcrumbs>
+      <Inline spread="space-between" alignBlock="center" space="space.200" shouldWrap>
+        <Inline space="space.150" alignBlock="center">
+          <Heading as="h2" size="medium">{m.name}</Heading>
+          <StateLozenge state={m.state} label={m.stateLabel} />
+          {m.overdue ? <Lozenge appearance="moved">Backup overdue</Lozenge> : null}
         </Inline>
-      </Box>
+        <Inline space="space.100">
+          {open.map((r, i) => <LinkButton key={r.key} href={`/browse/${r.key}`} appearance={i ? 'default' : 'primary'}>{`${NEXT_STEP[r.status] || 'Open'} ${r.key}`}</LinkButton>)}
+        </Inline>
+      </Inline>
+      <Inline space="space.400" rowSpace="space.100" shouldWrap>
+        <Fact label="Robot">{[m.model, m.serial].filter(Boolean).join(' · ') || '—'}</Fact>
+        <Fact label="Cell">{m.cell || '—'}</Fact>
+        <Fact label="Signed off">{`${fmtDay(m.signedOffAt)}${m.signedOffBy ? ` by ${m.signedOffBy}` : ''}`}</Fact>
+        <Fact label="Safety checksum">{m.checksum || '—'}</Fact>
+        <Fact label="Last backup">{ago(m.lastBackupAt)}</Fact>
+      </Inline>
+      <Box xcss={frameCard}><History events={data.events} /></Box>
       <Tabs id="machine-tabs">
         <TabList>
-          <Tab>Differences now</Tab>
-          <Tab>Timeline</Tab>
-          <Tab>Safety configuration history</Tab>
+          <Tab>Differences</Tab>
+          <Tab>Activity</Tab>
+          <Tab>Sign-off history</Tab>
         </TabList>
         <TabPanel>
-          <Box paddingBlock="space.200"><ChangeTable changes={data.drift} /></Box>
+          <Box paddingBlock="space.200">{data.drift.length ? <DiffList changes={data.drift} /> : <EmptyState header="No differences" description="The latest backup matches the signed-off configuration." headingLevel={3} width="narrow" />}</Box>
         </TabPanel>
         <TabPanel>
           <Box paddingBlock="space.200">
@@ -201,7 +230,6 @@ function MachineDetail({ id, onBack }) {
         <TabPanel>
           <Box paddingBlock="space.200">
             <Stack space="space.150">
-              <Text>Every safety configuration this machine has been signed off with, newest first. Kept as evidence of safety software and configuration changes.</Text>
               <DynamicTable head={{ cells: [{ key: 'at', content: 'Signed off' }, { key: 'crc', content: 'Safety checksum' }, { key: 'sw', content: 'Software' }, { key: 'by', content: 'Approved by' }, { key: 'rec', content: 'Record' }] }} rows={historyRows} />
             </Stack>
           </Box>
@@ -217,6 +245,8 @@ function App() {
   const [open, setOpen] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [filter, setFilter] = useState(null);
+  const tour = useTour('machines');
   const load = useCallback(() => call('overview').then((d) => { setData(d); setError(null); }).catch((e) => setError(e.message)), []);
   useEffect(() => { load(); }, [load]);
 
@@ -235,14 +265,17 @@ function App() {
   if (!data) return <Loading />;
   if (open) return <MachineDetail id={open} onBack={() => { setOpen(null); load(); }} />;
   if (!data.ready) {
-    return <EmptyState header="Machine Change Log is not set up" description="A Jira admin can set it up in Settings > Marketplace apps > Machine Change Log." />;
+    return <EmptyState header="Set up Robot Log" description="A Jira admin sets it up in Settings > Marketplace apps > Robot Log." />;
   }
+  const { machines } = data;
+  const shown = filter ? machines.filter((m) => m.state === filter) : machines;
   return (
-    <Stack space="space.200">
+    <Stack space="space.300">
       {/* Jira shows the page title ("Machines"); the first line answers whether every robot matches its sign-off. */}
       <Inline spread="space-between" alignBlock="center" space="space.200" shouldWrap>
-        <Text>{data.machines.length ? summarySentence(data.machines) : ''}</Text>
+        <Text>{machines.length ? summarySentence(machines) : ''}</Text>
         <Inline space="space.100">
+          <Button appearance="subtle" onClick={tour.start}>Take the tour</Button>
           <Button appearance="subtle" iconBefore="refresh" onClick={load}>Refresh</Button>
           <Button appearance="primary" onClick={() => setUploading(true)}>Upload a backup</Button>
         </Inline>
@@ -252,15 +285,20 @@ function App() {
           <Text>{notice.text}</Text>
         </SectionMessage>
       ) : null}
-      {data.machines.length ? <MachineTable machines={data.machines} onOpen={setOpen} /> : (
+      {machines.length ? <StateCounts machines={machines} filter={filter} onFilter={setFilter} /> : null}
+      {!machines.length ? (
         <EmptyState
           header="No machines yet"
-          description="A machine appears when its first backup arrives, from your backup script or with Upload a backup. That first backup becomes its signed-off configuration. To try the app first, a Jira admin can add a sample cell with two real UR5e robots in Settings > Marketplace apps > Machine Change Log."
+          description="A machine appears here when its first backup arrives. That backup becomes its signed-off configuration."
+          primaryAction={<Button appearance="primary" onClick={() => setUploading(true)}>Upload a backup</Button>}
         />
+      ) : shown.length ? <MachineTable machines={shown} onOpen={setOpen} /> : (
+        <EmptyState header="No machines in this state" headingLevel={3} width="narrow" primaryAction={<Button onClick={() => setFilter(null)}>Show all machines</Button>} />
       )}
       <ModalTransition>
         {uploading ? <UploadModal machines={data.machines} onClose={() => setUploading(false)} onDone={afterUpload} /> : null}
       </ModalTransition>
+      <ModalTransition>{tour.open ? <TourModal steps={TOUR} onClose={tour.close} /> : null}</ModalTransition>
     </Stack>
   );
 }

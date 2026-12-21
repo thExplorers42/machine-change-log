@@ -1,0 +1,23 @@
+/* Atlassian design tokens arrive through view.theme.enable(); the fallbacks are the light theme's values. */
+html, body { margin: 0; background: transparent; }
+body { font-family: var(--ds-font-family-body, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif); overflow: hidden; }
+#root { width: 100%; height: 236px; }
+svg { display: block; }
+text { fill: var(--ds-text, #292a2e); font-size: 12px; }
+.sub { fill: var(--ds-text-subtlest, #6b6e76); font-size: 11px; }
+.lane { fill: var(--ds-text-subtle, #505258); font-size: 12px; font-weight: 600; }
+.num { font-weight: 600; font-size: 13px; }
+.axis { stroke: var(--ds-border, #dddee1); stroke-width: 1; }
+.guide { stroke: var(--ds-border, #dddee1); stroke-width: 1; stroke-dasharray: 2 4; }
+.track { fill: var(--ds-background-neutral, #0515240f); }
+.safety { fill: var(--ds-background-accent-red-subtle, #fd9891); }
+.program { fill: var(--ds-background-accent-orange-subtle, #fca700); }
+.open { fill: var(--ds-background-accent-blue-subtler, #cfe1fd); }
+.restore { fill: var(--ds-background-accent-red-subtler, #ffd5d2); }
+.ok { fill: var(--ds-background-success-bold, #6a9a23); }
+.signed { fill: var(--ds-background-brand-bold, #1868db); }
+.tick { stroke: var(--ds-icon-inverse, #ffffff); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.on-open { fill: var(--ds-text-accent-blue-bolder, #123263); font-weight: 600; }
+a text { fill: var(--ds-link, #1868db); font-weight: 600; }
+a:hover text, a:focus text { text-decoration: underline; }
+a:focus { outline: none; }

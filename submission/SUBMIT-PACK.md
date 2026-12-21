@@ -1,4 +1,4 @@
-# Submit pack: Machine Change Log
+# Submit pack: Robot Log
 
 Paste-ready text for the Devpost form, YouTube and GitHub, prepared on 21 December 2026 against the production install
 (version 2.3.0). Nothing in this file has been published. Steps marked **HUMAN** need a person; everything else is
@@ -6,18 +6,18 @@ ready. The long form this was cut from is [DEVPOST.md](DEVPOST.md); the judge gu
 
 | Field | Value |
 |---|---|
-| Project name | Machine Change Log |
+| Project name | Robot Log |
 | Elevator pitch | **Robot B changed overnight. Jira already knows.** |
 | Category | Apps for Specialized Industries |
 | Bonus prizes | Best app with Atlassian MCP (lead), Best Agents |
 | Repository | `github.com/thexplorers42/machine-change-log`, **PUSH-READY: yes** (section 7) |
-| Install link | **DONE:** [Install Machine Change Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira) (section 5) |
+| Install link | **DONE:** [Install Robot Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira) (section 5) |
 | Video | 3:15 film ready on disk, **not uploaded** (section 6) |
 | Deadline | 2026-12-22 20:00 UTC. Aim to submit by 19:30. |
 
 ## 1. Name and elevator pitch
 
-**Name:** Machine Change Log
+**Name:** Robot Log
 
 | # | Elevator pitch | Words | Why |
 |---|---|---|---|
@@ -45,7 +45,7 @@ with licensing can't be installed from a sharing link).
 ### Bonus write-up: Best app with Atlassian MCP (paste)
 
 > **An integrator asks the plant's change log from their own AI client.** The integrator who built a robot cell is
-> called back months later and needs to know what changed since handover. Machine Change Log's `rovo:mcp` module
+> called back months later and needs to know what changed since handover. Robot Log's `rovo:mcp` module
 > exposes five read tools on the Atlassian MCP server: `list-machines`, `get-machine-status`, `get-change-record`,
 > `get-safety-history` and `search-changes`. They are the same actions the Rovo agent uses, and each checks that the
 > signed-in user can browse the plant's service project. The one write action stays off MCP: outside clients read,
@@ -55,12 +55,12 @@ with licensing can't be installed from a sharing link).
 > `Action search-changes called, no Rovo agent in context, module search-changes (context keys: cloudId,moduleKey,userAccess)`.
 >
 > **Judges: the app's MCP tools are off by default. A site admin switches them on at admin.atlassian.com › Apps › Sites ›
-> your site › Connected apps › Machine Change Log › View app details › Tools › Enable tools › Enable.** Endpoint:
+> your site › Connected apps › Robot Log › View app details › Tools › Enable tools › Enable.** Endpoint:
 > `https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3`
 
 ### Bonus write-up: Best Agents (paste)
 
-> **Machine Change Reviewer** is a Rovo agent for the people who review robot changes. It does the paperwork and never
+> **Robot Log Reviewer** is a Rovo agent for the people who review robot changes. It does the paperwork and never
 > makes the decision. It works through six `action` modules: five read actions, and `add-review-note`, which posts an
 > internal comment as the user only after they confirm on Rovo's own confirmation card. The reusable `rovo:skill`
 > *review-machine-change* packages the review procedure, so other agents on the site can load it, and the actions are
@@ -83,9 +83,9 @@ come to about 440 words (What it does about 100); the required statements after 
 Robots get changed at the teach pendant at any hour, and nobody writes it down. On the Universal Robots forum, an integrator [wrote](https://forum.universal-robots.com/t/how-do-other-integrators-handle-handing-over-ur-programs-and-passwords-after-sat/43248) in 2026: PolyScope 5 "does not provide a reliable audit trail".
 
 ## What it does
-![User flow. The night shift changes a robot at the teach pendant and nothing is written down. The nightly backup script also sends the robot's files to Machine Change Log, which compares them with the configuration signed off at handover and opens a record in Jira Service Management: each difference, why it matters, who decides. A safety change goes to the safety engineer, who approves or declines; a program change goes to the cell owner, who accepts it with a reason. If declined, the next backup proves the robot was put back and closes the record. If approved or accepted, the signed-off configuration and the safety history move forward.](devpost/diagram-user-flow.png)
+![User flow. The night shift changes a robot at the teach pendant and nothing is written down. The nightly backup script also sends the robot's files to Robot Log, which compares them with the configuration signed off at handover and opens a record in Jira Service Management: each difference, why it matters, who decides. A safety change goes to the safety engineer, who approves or declines; a program change goes to the cell owner, who accepts it with a reason. If declined, the next backup proves the robot was put back and closes the record. If approved or accepted, the signed-off configuration and the safety history move forward.](devpost/diagram-user-flow.png)
 
-Machine Change Log turns the backup a plant already takes into change control in Jira Service Management.
+Robot Log turns the backup a plant already takes into change control in Jira Service Management.
 
 - **One added line** in the nightly backup script. The reply, in 2 to 4 seconds: matches sign-off, or not.
 - **A real comparison** of Universal Robots program and safety files. Each difference: signed off → found, why it matters, its source.
@@ -97,7 +97,7 @@ Machine Change Log turns the backup a plant already takes into change control in
 
 ![The safety record MCL-1 waits for safety sign-off with six safety differences in default.installation: emergency-stop inputs A and B and reduced-mode inputs A and B changed from configurable inputs 0 to 3 to Not assigned, the reduced-mode tool speed limit rose from 0.25 to 0.75 m/s, and the safety checksum changed. Each difference says why it matters and cites the Universal Robots PolyScope 5 handbook. Jira Service Management's approval panel shows Approve and Decline.](devpost/gallery-2-safety-record.png)
 
-![Rovo's Machine Change Reviewer drafts a review note for MCL-1 that lists each change exactly as the record has it. It posts nothing until the person confirms.](devpost/gallery-3-rovo-review-note.png)
+![Rovo's Robot Log Reviewer drafts a review note for MCL-1 that lists each change exactly as the record has it. It posts nothing until the person confirms.](devpost/gallery-3-rovo-review-note.png)
 
 ![After the decline, a later backup showed Robot B back at its signed-off configuration, so the record closed itself as Restored. Nobody ticked a box.](devpost/gallery-4-restored.png)
 
@@ -106,7 +106,7 @@ Machine Change Log turns the backup a plant already takes into change control in
 ## How we built it
 A Forge app (Node.js 24, UI Kit) on Jira Service Management: web trigger, queue and comparison engine, records with native approvals, plus a Rovo agent, six actions and five MCP tools. No calls leave Atlassian.
 
-![Architecture. The plant's backup script sends files to the backup address, a Forge web trigger with a token. The Machines page, the record panel and the backup address feed a queue and comparison engine with Universal Robots file parsers and safety rules with sources, backed by Forge storage. A Jira link opens and closes records in Jira Service Management, with a workflow validator and a status trigger. Six actions, five read and one that adds a review note, serve both the Rovo agent Machine Change Reviewer and the Atlassian MCP server, which the integrator's own AI client calls.](devpost/diagram-architecture.png)
+![Architecture. The plant's backup script sends files to the backup address, a Forge web trigger with a token. The Machines page, the record panel and the backup address feed a queue and comparison engine with Universal Robots file parsers and safety rules with sources, backed by Forge storage. A Jira link opens and closes records in Jira Service Management, with a workflow validator and a status trigger. Six actions, five read and one that adds a review note, serve both the Rovo agent Robot Log Reviewer and the Atlassian MCP server, which the integrator's own AI client calls.](devpost/diagram-architecture.png)
 
 ## Challenges we ran into
 - **Real files are messier than examples.** On the real O2AC programs, a value diff "found" a speed change that was really a MoveL replaced by a MoveJ. Comparing program trees by structure fixed it.
@@ -124,29 +124,29 @@ A Forge app (Node.js 24, UI Kit) on Jira Service Management: web trigger, queue 
 Dated sign-off reports for audits under the EU Machinery Regulation, which from 20 January 2027 requires new machinery to "collect evidence" of changes to its software or configuration; then more robot brands.
 
 ## Try it
-- Install link: [Install Machine Change Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira)
+- Install link: [Install Robot Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira)
 - Judge guide, about 15 minutes, no robot needed: https://github.com/thexplorers42/machine-change-log/blob/main/submission/JUDGE-INSTALL.md
 - Code: https://github.com/thexplorers42/machine-change-log
 - Open MCP skill for outside agents: https://github.com/thexplorers42/machine-change-log/blob/main/mcp-skill/SKILL.md
 
 ## How it meets the Forge requirement
-Machine Change Log is a Forge app ([manifest](https://github.com/thexplorers42/machine-change-log/blob/main/app/manifest.yml)) for Jira Service Management, with Rovo and Atlassian MCP. Its modules: `jira:projectPage` (Machines), `jira:issuePanel` (Machine change), `jira:adminPage` ×2 (setup and settings), `jira:workflowValidator`, `webtrigger` (the backup address), `consumer` with a Forge queue, `trigger` (issue updated), `scheduledTrigger`, `rovo:agent`, `rovo:skill`, `action` ×6 and `rovo:mcp`. Records are Jira Service Management requests with its native approval step. Data stays in Forge storage and Jira, and the app calls nothing outside Atlassian, so it is eligible for Runs on Atlassian. We built it from scratch in December 2026; the commit history shows every step.
+Robot Log is a Forge app ([manifest](https://github.com/thexplorers42/machine-change-log/blob/main/app/manifest.yml)) for Jira Service Management, with Rovo and Atlassian MCP. Its modules: `jira:projectPage` (Machines), `jira:issuePanel` (Machine change), `jira:adminPage` ×2 (setup and settings), `jira:workflowValidator`, `webtrigger` (the backup address), `consumer` with a Forge queue, `trigger` (issue updated), `scheduledTrigger`, `rovo:agent`, `rovo:skill`, `action` ×6 and `rovo:mcp`. Records are Jira Service Management requests with its native approval step. Data stays in Forge storage and Jira, and the app calls nothing outside Atlassian, so it is eligible for Runs on Atlassian. We built it from scratch in December 2026; the commit history shows every step.
 
 ## Testing note
-Testing needs a Jira Cloud site with Jira Service Management and Rovo. We tested on a Forge demo site (`forge site provision`). A free Cloud developer site has no Rovo: everything except the agent works there. Setup is one click (Settings › Marketplace apps › Machine Change Log › Set up), then **Add sample cell**, so no robot is needed. The MCP tools stay off until a site admin enables them (admin.atlassian.com › Apps › Sites › your site › Connected apps › Machine Change Log › View app details › Tools › Enable tools).
+Testing needs a Jira Cloud site with Jira Service Management and Rovo. We tested on a Forge demo site (`forge site provision`). A free Cloud developer site has no Rovo: everything except the agent works there. Setup is one click (Settings › Marketplace apps › Robot Log › Set up), then **Add example robots**, so no robot is needed. The MCP tools stay off until a site admin enables them (admin.atlassian.com › Apps › Sites › your site › Connected apps › Robot Log › View app details › Tools › Enable tools).
 
 ## AI assistance and data
-Built with an AI coding agent (Claude Code), directed by the team; design decisions and their reasons are in DECISIONS.md. In the app, no AI makes a safety call: rules with published sources classify each difference, and Rovo only drafts notes that a person confirms. The demo film's narration is an AI voice (Azure AI Foundry text-to-speech), and its music was synthesised in code. The robot files are real (Team O2AC, MIT licence; Universal Robots factory default, Apache-2.0). The cell names and the timing of the sample backups are made up, and the app labels them as sample data.
+Built with an AI coding agent (Claude Code), directed by the team; design decisions and their reasons are in DECISIONS.md. In the app, no AI makes a safety call: rules with published sources classify each difference, and Rovo only drafts notes that a person confirms. The demo film's narration is an AI voice (Azure AI Foundry text-to-speech), and its music was synthesised in code. The robot files are real (Team O2AC, MIT licence; Universal Robots factory default, Apache-2.0). The cell names and the timing of the example backups are made up.
 ```
 
 **Judge instructions** (for the install or testing question on the form, if there is one):
 
 ```text
-Install link: [Install Machine Change Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira)
+Install link: [Install Robot Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira)
 Full guide (about 15 minutes, no robot needed): https://github.com/thexplorers42/machine-change-log/blob/main/submission/JUDGE-INSTALL.md
 Needs a Jira Cloud site with Jira Service Management and Rovo (we used a Forge demo site from `forge site provision`; a free Cloud developer site has no Rovo, and everything except the agent works there).
-After install: Settings › Marketplace apps › Machine Change Log › Set up Machine Change Log, then Sample cell › Add sample cell, then Send sample backup 1 of 3.
-MCP: the tools are off by default. A site admin enables them at admin.atlassian.com › Apps › Sites › your site › Connected apps › Machine Change Log › View app details › Tools › Enable tools › Enable. Endpoint: https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3
+After install: Settings › Marketplace apps › Robot Log › Set up Robot Log, then Example data › Add example robots, then Send backup 1 of 3.
+MCP: the tools are off by default. A site admin enables them at admin.atlassian.com › Apps › Sites › your site › Connected apps › Robot Log › View app details › Tools › Enable tools › Enable. Endpoint: https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3
 ```
 
 ## 4. Built-with tags
@@ -159,12 +159,12 @@ All of them are in `app/manifest.yml` or `app/package.json`. Type each one and p
 
 ## 5. Judge install link (DONE)
 
-**DONE:** the production install link is [Install Machine Change Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira), pasted into `JUDGE-INSTALL.md` step 1, `README.md` and the install row
+**DONE:** the production install link is [Install Robot Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira), pasted into `JUDGE-INSTALL.md` step 1, `README.md` and the install row
 in `DEVPOST.md`. How it was made:
 
 1. Open the app's distribution page:
    <https://developer.atlassian.com/console/myapps/9c4d3b00-b07c-45c7-ae09-b188f42527d3/manage/distribution>
-   (or developer.atlassian.com › Developer console › Machine Change Log › Distribution).
+   (or developer.atlassian.com › Developer console › Robot Log › Distribution).
 2. **Edit**, set the distribution status to **Sharing**, and answer the vendor, privacy and security questions. The facts
    for the answers:
    - **Personal data:** the app stores Atlassian account IDs and display names of the people who upload a backup or
@@ -175,7 +175,7 @@ in `DEVPOST.md`. How it was made:
      `manage:jira-project`, `read:servicedesk-request`, `write:servicedesk-request`, `manage:servicedesk-customer`,
      `read:requesttype:jira-service-management`, `write:requesttype:jira-service-management`, `storage:app`.
 3. Save. Under **Installation link**, choose environment **Production** and product **Jira**, then copy the link.
-4. Open it once in a private window to check it shows Atlassian's install screen for Machine Change Log.
+4. Open it once in a private window to check it shows Atlassian's install screen for Robot Log.
 5. Paste it into the Devpost "Try it out" links, the story's **Try it** list, the judge instructions above,
    `submission/JUDGE-INSTALL.md` step 1, `README.md` section "1. Install" and the install row of `submission/DEVPOST.md`.
    Commit and push to `main`.
@@ -198,13 +198,13 @@ in `DEVPOST.md`. How it was made:
 **TITLE**
 
 ```text
-Machine Change Log · What changed on Robot B last night?
+Robot Log · What changed on Robot B last night?
 ```
 
 **DESCRIPTION**
 
 ```text
-Seven in the morning, the night shift's note says "Robot B kept stopping. Fixed it." Machine Change Log turns the backups a plant already takes into change records in Jira Service Management: what changed since sign-off, in which file, by which rule, with safety changes sent to the safety engineer for approval. Rovo drafts the review note, Jira's workflow asks for a reason, and the next backup proves a restore and closes the record by itself. Built on Forge, with a Rovo agent and tools on the Atlassian MCP server.
+Seven in the morning, the night shift's note says "Robot B kept stopping. Fixed it." Robot Log turns the backups a plant already takes into change records in Jira Service Management: what changed since sign-off, in which file, by which rule, with safety changes sent to the safety engineer for approval. Rovo drafts the review note, Jira's workflow asks for a reason, and the next backup proves a restore and closes the record by itself. Built on Forge, with a Rovo agent and tools on the Atlassian MCP server.
 
 Code and judge guide: https://github.com/thexplorers42/machine-change-log
 Built for Codegeist 2026 on Atlassian Forge.
@@ -249,7 +249,7 @@ One known nit: the architecture card near the end uses the earlier diagram, whos
 - **Sets up from scratch.** The README's "1. Install" goes from `git clone https://github.com/thexplorers42/machine-change-log`
   through `npm install`, `forge register`, `forge deploy` and `forge install`; the scripts read credentials from an env
   file outside the repository (`MCL_ENV_FILE`). No absolute local paths in tracked files.
-- **MIT `LICENSE`** (Copyright (c) 2026 the Machine Change Log contributors), matching `app/package.json`.
+- **MIT `LICENSE`** (Copyright (c) 2026 the Robot Log contributors), matching `app/package.json`.
 - **Still green:** 22 of 22 unit tests pass after the rewrite (`cd app && npm test`).
 
 **History rewrite (done locally, nothing pushed):**

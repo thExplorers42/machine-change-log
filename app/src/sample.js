@@ -43,7 +43,7 @@ export async function resetSample() {
     for (const ref of Object.values(m.openRecords || {})) {
       if (!ref?.key) continue;
       try {
-        await addComment(ref.key, doc(p('The sample cell was reset, so Machine Change Log no longer tracks this record. You can close or delete it.')), { internal: true });
+        await addComment(ref.key, doc(p('This machine was removed from Robot Log, so this record is no longer tracked. You can close or delete it.')), { internal: true });
         await jira('DELETE', route`/rest/api/3/issue/${ref.key}/properties/mcl-record`);
       } catch (e) { console.warn(`Could not untrack ${ref.key}: ${e.message}`); }
       await deleteLarge(`record:${ref.key}`);

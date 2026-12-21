@@ -8,10 +8,10 @@ flowchart TB
     end
     subgraph atlassian["Atlassian"]
         jsm["Jira Service Management: records, approvals, customer portal"]
-        rovo["Rovo agent: Machine Change Reviewer"]
+        rovo["Rovo agent: Robot Log Reviewer"]
         mcp["Atlassian MCP server"]
     end
-    subgraph forge["Machine Change Log on Forge"]
+    subgraph forge["Robot Log on Forge"]
         intake["Backup address: web trigger with a token"]
         ui["Machines page and record panel"]
         hooks["Jira link: opens and closes records, workflow validator, status trigger"]

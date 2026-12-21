@@ -9,7 +9,7 @@ export class NotSetUpError extends Error {}
 // For actions that only make sense once setup has run.
 export const readyConfig = async () => {
   const cfg = await getConfig();
-  if (!cfg?.ready) throw new NotSetUpError('Machine Change Log is not set up yet. A Jira admin can set it up in Settings > Marketplace apps > Machine Change Log.');
+  if (!cfg?.ready) throw new NotSetUpError('Robot Log is not set up yet. A Jira admin can set it up in Settings > Marketplace apps > Robot Log.');
   return cfg;
 };
 
@@ -110,6 +110,12 @@ export async function logEvent(machineId, type, fields = {}) {
 export async function listEvents(machineId) {
   const rows = await queryPrefix(machineId ? `event:${machineId}:` : 'event:', 5000);
   return rows.map((r) => r.value).sort((a, b) => b.at.localeCompare(a.at));
+}
+
+// ---- first-run tour: which screens' tours a person has seen or skipped, by account id ----
+export const getToursSeen = async (accountId) => (await kvs.get(`tour:${accountId}`)) || {};
+export async function markTourSeen(accountId, screen) {
+  await kvs.set(`tour:${accountId}`, { ...(await getToursSeen(accountId)), [screen]: new Date().toISOString() });
 }
 
 // ---- secrets ----

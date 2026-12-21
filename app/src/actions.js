@@ -6,8 +6,8 @@ import { findMachine } from './machines.js';
 import { doc, p, fromMarkdown } from './adf.js';
 import { stateFilter, eventTypeFilter } from './state-filter.js';
 
-const DENIED = { error: 'You do not have access to the Machine Change Log service project on this site.' };
-const NOT_SET_UP = { error: 'Machine Change Log is not set up on this site yet.' };
+const DENIED = { error: 'You do not have access to the Robot Log service project on this site.' };
+const NOT_SET_UP = { error: 'Robot Log is not set up on this site yet.' };
 
 async function access() {
   const cfg = await getConfig();
@@ -56,7 +56,7 @@ async function changeRecord(payload) {
   const key = issueKeyFrom(payload);
   if (!key) return { error: 'Give the record key, for example MCL-12.' };
   const r = await recordDetail(key);
-  if (!r) return { error: `${key} is not a Machine Change Log record.` };
+  if (!r) return { error: `${key} is not a Robot Log record.` };
   return {
     key: r.issueKey, title: r.summary, status: r.status.name, type: r.unit === 'safety' ? 'safety change (needs safety sign-off)' : 'change for owner review',
     machine: r.machine && { name: r.machine.name, model: r.machine.model, serial: r.machine.serial, cell: r.machine.cell },
@@ -93,7 +93,7 @@ async function addReviewNote(payload) {
   const note = String(payload?.note || '').trim();
   if (!key || !note) return { error: 'Give the record key and the note text.' };
   const r = await recordDetail(key);
-  if (!r) return { error: `${key} is not a Machine Change Log record.` };
+  if (!r) return { error: `${key} is not a Robot Log record.` };
   await addComment(key, doc(p('Review note (drafted with Rovo, posted by the user):'), ...fromMarkdown(note)), { internal: true, asUser: true });
   return { ok: true, message: `Internal review note added to ${key}.` };
 }

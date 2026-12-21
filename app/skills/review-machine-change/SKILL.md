@@ -1,6 +1,6 @@
 ---
 name: review-machine-change
-description: Review a robot change record from Machine Change Log and draft a review note. Use when someone asks to review, summarise or write up a robot configuration or program change (a Jira request labelled machine-change), or asks what to check before deciding on one.
+description: Review a robot change record from Robot Log and draft a review note. Use when someone asks to review, summarise or write up a robot configuration or program change (a Jira request labelled machine-change), or asks what to check before deciding on one.
 allowed-tools: get-change-record get-machine-status get-safety-history add-review-note
 license: MIT
 metadata:

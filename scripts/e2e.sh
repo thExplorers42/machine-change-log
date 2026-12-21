@@ -63,7 +63,7 @@ r="$(H setup "$(jq -nc --arg k "$KEY" --arg a "$ME" '{projectKey: $k, accountId:
 check "setup finished" "$(jq -r '.cfg.ready' <<< "$r" 2>/dev/null)" "true"
 check "setup used project $KEY" "$(jq -r '.cfg.projectKey' <<< "$r" 2>/dev/null)" "$KEY"
 H set-token "$(jq -nc --arg t "$TOKEN" '{token: $t}')" > /dev/null
-WF="$(J POST /rest/api/3/workflows "$(jq -nc --arg n "Machine Change Log ($KEY)" '{workflowNames: [$n]}')")"
+WF="$(J POST /rest/api/3/workflows "$(jq -nc --arg n "Robot Log ($KEY)" '{workflowNames: [$n]}')")"
 check "workflow has the decision validator" "$(jq -r '[.workflows[0].transitions[] | select(.id == "11") | .validators[].ruleKey] | join(",")' <<< "$WF")" "forge:expression-validator"
 check "workflow has the approval step" "$(jq -r '[.workflows[0].statuses[] | select(.approvalConfiguration != null)] | length' <<< "$WF")" "1"
 

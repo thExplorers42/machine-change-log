@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fromMarkdown } from '../src/adf.js';
 
-// The note Machine Change Reviewer drafted for a safety record on the demo site (2026-12-21), shortened.
+// The note Robot Log Reviewer drafted for a safety record on the demo site (2026-12-21), shortened.
 const ROVO_NOTE = `**What changed**
 * Safety checksum: 4170629268 → 2748684593
 * Emergency stop input (channel A): Configurable input 0 → Not assigned

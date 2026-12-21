@@ -1,4 +1,4 @@
-# Story brief: Machine Change Log
+# Story brief: Robot Log
 
 **Project in one line** (checked against the code and README): every robot backup a plant already takes is compared
 with the configuration signed off at handover; any difference becomes a Jira Service Management record, and safety

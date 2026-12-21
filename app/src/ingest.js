@@ -242,7 +242,7 @@ export async function reconcile(machineId, snapId) {
     await saveMachine(machine);
     await logEvent(machineId, 'signed-off', {
       at: snapshot.receivedAt, by: snapshot.by || null, checksum: snapshot.checksum, software: snapshot.software, snapshotId: snapId,
-      summary: snapshot.source === 'sample' ? 'Sample data: this backup is the signed-off configuration.' : 'First backup: it became the signed-off configuration.',
+      summary: 'First backup: it became the signed-off configuration.',
       files: Object.keys(snapshot.files).length,
     });
     return;
@@ -310,9 +310,10 @@ export async function reconcile(machineId, snapId) {
   await saveMachine(machine);
   const parts = [];
   if (machine.drift.safety) parts.push(`${machine.drift.safety} safety difference${machine.drift.safety === 1 ? '' : 's'}`);
-  if (machine.drift.behaviour) parts.push(`${machine.drift.behaviour} behaviour difference${machine.drift.behaviour === 1 ? '' : 's'}`);
+  if (machine.drift.behaviour) parts.push(`${machine.drift.behaviour} program difference${machine.drift.behaviour === 1 ? '' : 's'}`);
   await logEvent(machineId, 'backup', {
     at: snapshot.receivedAt, snapshotId: snapId, source: snapshot.source, checksum: snapshot.checksum, software: snapshot.software,
+    drift: { safety: machine.drift.safety, behaviour: machine.drift.behaviour },
     summary: parts.length ? `Backup differs from sign-off: ${parts.join(', ')}.` : 'Backup matches the signed-off configuration.',
   });
   console.log(`Backup ${snapId} of ${machineId} done in ${secs(Date.now() - started)} s, ${secs(Date.now() - Date.parse(snapshot.receivedAt))} s after it arrived`);
