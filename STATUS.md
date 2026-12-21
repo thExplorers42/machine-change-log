@@ -1,6 +1,9 @@
 # STATUS.md
 
-**Phase:** done, final review addressed (DONE.md, updated 2026-12-21 ~11:15 UTC). Running on Claude-yog.
+**Phase:** DONE (2026-12-21 ~17:00 UTC). USAGE-E2E.md written and linked from the README, from steps checked on the
+production install; the steps not re-checked there are marked in it (stopped early on the user's request, 17:05 UTC
+deadline). The demo site is in its starting state (both robots match sign-off, no MCL records, overdue threshold
+2 days); no browser lock held. Earlier phase: done, final review addressed (DONE.md, ~11:15 UTC).
 
 **Production is what the demo site runs now.** Development was uninstalled; production **2.3.0** (Runs on
 Atlassian eligible, no variables) is installed and Up-to-date, set up through the UI on a clean project (DECISIONS 44).

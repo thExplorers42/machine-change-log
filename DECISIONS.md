@@ -184,3 +184,10 @@ Each decision: what, why, what it costs. Newest last.
     this record". Annex III of Regulation (EU) 2023/1230 applies from 20 January 2027 to new machinery and falls on
     its manufacturer (EVIDENCE.md). The text now says that new machinery must collect evidence of changes to its
     software and configuration from that date, and that plants and integrators will be asked for that evidence.
+50. **USAGE-E2E.md from checked steps only, marked where not re-checked.** The usage guide was checked on the production
+    install (2.3.0) on 21 December 2026: the settings page, sign-off Save, the Machines page and a machine's detail, the
+    backup address refusals and MCP `list-machines` in this pass, and the journey (sample backups, Rovo note, validator,
+    decline, accept, portal approval, history) earlier the same day. The shared browser was busy and once used by two
+    flows at the same moment, so the walk stopped before any click; on the user's 17:05 UTC deadline the guide marks
+    upload, token rotation, the panel's Request restore and Send for safety sign-off, and two Rovo starters as not
+    re-checked on production. Screenshots are reused production captures with names blurred.
