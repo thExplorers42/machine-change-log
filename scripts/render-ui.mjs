@@ -3,13 +3,14 @@
 // browser, from real resolver output captured on the demo site (E2E_CAPTURE=.dev/ui/captures scripts/e2e.sh).
 // It catches runtime errors, prints each screen as an outline, and saves the component tree to
 // .dev/ui/<screen>-<case>.json for tools/ui-preview/shoot.mjs to draw with Atlaskit components.
-// Adapted from the robotaxi-reports renderer (same author).
+// Adapted from the robotaxi-reports renderer in this workspace.
 //
 //   node scripts/render-ui.mjs                      # render every case
 //   node scripts/render-ui.mjs panel:safety-waiting --print
 //   node scripts/render-ui.mjs machines:night --click "Robot B" --print
 import fs from 'node:fs';
 import path from 'node:path';
+import { RULES } from '../app/src/engine/rules.js';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
@@ -29,6 +30,8 @@ const cap = (name) => {
   const data = JSON.parse(text);
   // Never draw the real backup address: screenshots may be shared.
   if (data && typeof data === 'object' && 'url' in data && data.url) data.url = 'https://4f1c9a2e-example.webtrigger.atlassian.app/public/backup-intake';
+  // The record panel looks rule texts up when it loads (views.recordDetail), so draw today's texts.
+  if (Array.isArray(data?.rules)) data.rules = data.rules.map((r) => ({ ...r, ...RULES[r.id] }));
   return data;
 };
 

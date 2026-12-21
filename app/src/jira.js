@@ -4,13 +4,16 @@ import { asApp, asUser as asUserApi, route } from '@forge/api';
 export class JiraError extends Error {
   constructor(status, body, what) {
     let detail = '';
+    let fields = [];
     try {
       const j = JSON.parse(body);
       detail = [...(j.errorMessages || []), ...Object.values(j.errors || {})].join(' ') || j.message || '';
+      fields = Object.keys(j.errors || {});
     } catch { detail = String(body || '').slice(0, 300); }
     super(`${what} failed (${status})${detail ? `: ${detail}` : ''}`);
     this.status = status;
     this.detail = detail;
+    this.fields = fields; // which request fields Jira rejected, e.g. ['projectName']
   }
 }
 

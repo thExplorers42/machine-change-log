@@ -1,7 +1,7 @@
 // Resolvers for the Machines page, the Machine change panel and the settings page.
 import ResolverModule from '@forge/resolver';
 import { route, webTrigger } from '@forge/api';
-import { getConfig, saveConfig, getToken, getMachine, saveMachine, listEvents, listMachines, putUploadChunk, takeUpload, getSnapshot } from './store.js';
+import { getConfig, readyConfig, NotSetUpError, saveConfig, getToken, getMachine, saveMachine, listEvents, listMachines, putUploadChunk, takeUpload, getSnapshot } from './store.js';
 import { jira, setIssueProperty, transition, canBrowseProject } from './jira.js';
 import { runSetup, setupStatus, rotateToken, SetupError } from './setup.js';
 import { overview, machineDetail, recordDetail } from './views.js';
@@ -34,7 +34,7 @@ const guarded = (check, fn) => async (req) => {
     return await fn(req);
   } catch (e) {
     console.error(`Resolver error: ${e.stack || e.message}`);
-    if (e instanceof SetupError || e instanceof IntakeError) return fail(e.message);
+    if (e instanceof SetupError || e instanceof IntakeError || e instanceof NotSetUpError) return fail(e.message);
     return fail(e.detail || e.message || 'Something went wrong.');
   }
 };
@@ -73,7 +73,7 @@ resolver.define('backup-status', guarded(canRead, async ({ payload }) => {
 
 // ---------- decisions on a record (performed as the user, so Jira permissions and history apply) ----------
 resolver.define('decide', guarded(canRead, async ({ payload, context }) => {
-  const cfg = await getConfig();
+  const cfg = await readyConfig();
   const { issueKey, decision } = payload;
   const reason = String(payload.reason || '').trim().slice(0, 2000);
   const accountId = context.accountId;
@@ -136,7 +136,7 @@ resolver.define('run-setup', guarded(isAdmin, async ({ payload, context }) => ru
 resolver.define('reveal-token', guarded(isAdmin, async () => ({ token: await getToken() })));
 resolver.define('rotate-token', guarded(isAdmin, async () => ({ token: await rotateToken() })));
 resolver.define('save-settings', guarded(isAdmin, async ({ payload }) => {
-  const cfg = await getConfig();
+  const cfg = await readyConfig();
   if (Array.isArray(payload.approvers)) cfg.approvers = payload.approvers.filter((a) => /^[\w:-]{10,128}$/.test(a)).slice(0, 10);
   if (payload.overdueDays) cfg.overdueDays = Math.min(30, Math.max(1, Number(payload.overdueDays) || 2));
   await saveConfig(cfg);

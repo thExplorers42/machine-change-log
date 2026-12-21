@@ -74,8 +74,8 @@ export const RULES = {
   'UR-FEATURES': {
     category: CATEGORY.BEHAVIOUR,
     title: 'Features',
-    why: 'Waypoints taught relative to a feature move with it. Changing a feature moves every waypoint that uses it.',
-    source: 'Universal Robots PolyScope 5 Software Handbook (SW 5.26), 5.16 Features',
+    why: 'Program movements can be taught relative to a feature, such as a table or a machine. Changing the feature moves every movement taught relative to it.',
+    source: 'Universal Robots PolyScope 5 Software Handbook (SW 5.26), 5.16 Features (Using a Feature)',
   },
   'UR-STARTUP': {
     category: CATEGORY.BEHAVIOUR,
@@ -92,8 +92,8 @@ export const RULES = {
   'UR-MOTION-SPEED': {
     category: CATEGORY.BEHAVIOUR,
     title: 'Motion speed',
-    why: 'The program moves at a different speed or acceleration than signed off. Faster motion changes stopping distances and impact energy; slower motion changes cycle time.',
-    source: 'Universal Robots PolyScope 5 Software Handbook (SW 5.26), 4.7.1 Move',
+    why: 'The program moves at a different speed or acceleration than signed off. A faster robot needs more time and distance to stop, which is why the safety limits on stopping time and distance also cap robot speed. Slower motion changes cycle time.',
+    source: 'Universal Robots PolyScope 5 Software Handbook (SW 5.26), 4.7.1 Move and 2.6.1 Robot Limits',
   },
   'UR-WAYPOINT-MOVED': {
     category: CATEGORY.BEHAVIOUR,

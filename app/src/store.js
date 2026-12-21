@@ -5,6 +5,13 @@ const CHUNK = 180_000;
 
 export const getConfig = async () => (await kvs.get('config')) || null;
 export const saveConfig = (config) => kvs.set('config', config);
+export class NotSetUpError extends Error {}
+// For actions that only make sense once setup has run.
+export const readyConfig = async () => {
+  const cfg = await getConfig();
+  if (!cfg?.ready) throw new NotSetUpError('Machine Change Log is not set up yet. A Jira admin can set it up in Jira settings → Apps → Machine Change Log.');
+  return cfg;
+};
 
 export async function queryPrefix(prefix, max = 2000) {
   const out = [];

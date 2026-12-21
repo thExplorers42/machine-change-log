@@ -117,7 +117,7 @@ function draw(node, key) {
     case 'Badge': return <Badge key={key} appearance={p.appearance}>{textOf(node)}</Badge>;
     case 'Code': return <Code key={key}>{textOf(node)}</Code>;
     case 'CodeBlock': return <CodeBlock key={key} text={p.text || ''} language={p.language || 'text'} showLineNumbers={p.showLineNumbers !== false} />;
-    case 'Tabs': return <Tabs key={key} id={p.id || 'tabs'}>{kids}</Tabs>;
+    case 'Tabs': return <Tabs key={key} id={p.id || 'tabs'} defaultSelected={window.__TAB__ || 0}>{kids}</Tabs>;
     case 'TabList': return <TabList key={key}>{kids}</TabList>;
     case 'Tab': return <Tab key={key}>{kids}</Tab>;
     case 'TabPanel': return <TabPanel key={key}><div style={{ paddingTop: 12, width: '100%' }}>{kids}</div></TabPanel>;

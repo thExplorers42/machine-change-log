@@ -60,3 +60,17 @@ Each decision: what, why, what it costs. Newest last.
     records can only be accepted through the approval.
 23. **Sample story: Robot A's installation pair runs in reverse** (free_default → wrs2020.10), so the demo has one
     safety change an engineer would approve: lighter payload plus an added safeguard reset input. See DATA.md.
+24. **Setup reuses a project only if this app set it up before** (it carries the `mcl-project` property), for example
+    after an uninstall and reinstall. Any other project with the chosen key is left alone and setup asks for another
+    key. If the project name "Machine changes" is taken, the new project is called "Machine changes (KEY)". Both cases
+    were found by the fresh-install test (2026-12-21).
+25. **Gzip is read with Node's zlib, capped at 40 MB unpacked.** fflate's gunzip trusts the size in the last 4 bytes of
+    the file. tar on macOS pads its output with zeros when it writes to a pipe, so the documented one-line command
+    (`tar -czf - … | base64 | curl …`) arrived as an empty archive. zlib reads the stream itself, and the cap also
+    stops gzip bombs. Both are covered by tests.
+26. **Rule texts are quoted from the sources, not paraphrased beyond them.** EVIDENCE.md lists each rule with its
+    section, page and quote. Two texts were narrowed to what the handbook says (motion speed, features).
+27. **Screenshots without a signed-in browser.** `scripts/shoot-ui.sh` draws every screen from captured resolver output
+    with Atlaskit components. `scripts/shoot-ui.sh live` uses the agent browser's profile once it is signed in; it
+    copies the profile if the browser is open, so it never disturbs another session. Real names, the site address
+    and backup addresses are masked in both.

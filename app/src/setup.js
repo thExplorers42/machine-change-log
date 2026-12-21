@@ -69,26 +69,38 @@ async function ensureIssueType() {
   return created.id;
 }
 
+const orNull = (e) => { if (e.status === 404) return null; throw e; };
+
+// Creates the service project. An existing project is reused only if this app set it up before
+// (it carries the mcl-project property), for example after the app was uninstalled and installed again.
 async function ensureProject(cfg, { projectKey, projectName, leadAccountId }) {
   if (cfg.projectId) {
-    try {
-      const p = await jira('GET', route`/rest/api/3/project/${cfg.projectId}`);
-      return { id: p.id, key: p.key };
-    } catch (e) { if (e.status !== 404) throw e; }
+    const p = await jira('GET', route`/rest/api/3/project/${cfg.projectId}`).catch(orNull);
+    if (p) return { id: String(p.id), key: p.key };
   }
-  try {
-    const existing = await jira('GET', route`/rest/api/3/project/${projectKey}`);
+  const existing = await jira('GET', route`/rest/api/3/project/${projectKey}`).catch(orNull);
+  if (existing) {
+    const ours = await jira('GET', route`/rest/api/3/project/${existing.key}/properties/mcl-project`).catch(orNull);
+    if (ours) return { id: String(existing.id), key: existing.key, reused: true };
     throw new SetupError(`A project with key ${existing.key} already exists. Choose another key.`);
-  } catch (e) { if (e instanceof SetupError || e.status !== 404) throw e; }
-  const created = await jira('POST', route`/rest/api/3/project`, {
+  }
+  const create = (name) => jira('POST', route`/rest/api/3/project`, {
     key: projectKey,
-    name: projectName,
+    name,
     projectTypeKey: 'service_desk',
     projectTemplateKey: TEMPLATE,
     leadAccountId,
     assigneeType: 'UNASSIGNED',
     description: 'Change records opened by Machine Change Log when a robot backup differs from its signed-off configuration.',
   });
+  let created;
+  try {
+    created = await create(projectName);
+  } catch (e) {
+    // Project names are unique on a site: if the name is taken, add the key ("Machine changes (MCL2)").
+    if (e.status !== 400 || !e.fields?.includes('projectName')) throw e;
+    created = await create(`${projectName} (${projectKey})`);
+  }
   return { id: String(created.id), key: created.key };
 }
 
@@ -266,6 +278,7 @@ export async function runSetup({ projectKey = 'MCL', projectName = 'Machine chan
   cfg.statuses = await step('Statuses ready', ensureStatuses);
   cfg.issueTypeId = await step('Issue type "Machine change" ready', ensureIssueType);
   const project = await step(`Service project ${key} ready`, () => ensureProject(cfg, { projectKey: key, projectName, leadAccountId: accountId }));
+  if (project.reused) steps.push(`Reused project ${project.key}, which Machine Change Log set up before`);
   cfg.projectId = project.id;
   cfg.projectKey = project.key;
   await saveConfig(cfg);

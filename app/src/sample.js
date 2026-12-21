@@ -1,6 +1,6 @@
 // Sample cell: adds the two sample robots and sends the staged backups (see sample-story.js).
 import { route } from '@forge/api';
-import { getConfig, saveConfig, saveMachine, getMachine, listMachines, deleteMachine, deleteByPrefix, deleteLarge } from './store.js';
+import { getConfig, readyConfig, saveConfig, saveMachine, getMachine, listMachines, deleteMachine, deleteByPrefix, deleteLarge } from './store.js';
 import { jira, addComment } from './jira.js';
 import { doc, p } from './adf.js';
 import { receiveBackup } from './ingest.js';
@@ -9,6 +9,7 @@ import { MACHINES, STEPS, ROBOT_A_SIGNED, ROBOT_B_SIGNED, zip } from './sample-s
 export { MACHINES, STEPS };
 
 export async function addSampleCell(by) {
+  await readyConfig();
   const results = [];
   for (const m of MACHINES) {
     if (!(await getMachine(m.id))) {
@@ -24,7 +25,7 @@ export async function addSampleCell(by) {
 }
 
 export async function sendNextSample(by) {
-  const cfg = await getConfig();
+  const cfg = await readyConfig();
   const i = cfg.sampleStep || 0;
   if (i >= STEPS.length) return { done: true };
   const step = STEPS[i];
@@ -52,8 +53,7 @@ export async function resetSample() {
     await deleteMachine(m.id);
   }
   const cfg = await getConfig();
-  cfg.sampleStep = 0;
-  await saveConfig(cfg);
+  if (cfg) { cfg.sampleStep = 0; await saveConfig(cfg); }
   return { removed: machines.map((m) => m.name) };
 }
 

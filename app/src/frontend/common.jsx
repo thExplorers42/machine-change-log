@@ -57,6 +57,14 @@ export const ErrorMessage = ({ error }) =>
 
 export const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 
+// Where the screen already names the machine, "Robot B: program pulley_v3 changed" reads "Program pulley_v3 changed".
+export const withoutPrefix = (text, name) => {
+  const t = String(text || '');
+  if (!name || !t.startsWith(`${name}: `)) return t;
+  const rest = t.slice(name.length + 2);
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+};
+
 export function summarySentence(machines) {
   const n = machines.length;
   if (!n) return 'No machines yet.';

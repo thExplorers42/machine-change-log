@@ -1,7 +1,20 @@
 // Turns an upload (zip, tar, tar.gz, a single gzip or plain file) into a list of files.
-import { unzipSync, gunzipSync, strFromU8 } from 'fflate';
+import { gunzipSync as zlibGunzip } from 'node:zlib';
+import { unzipSync, strFromU8 } from 'fflate';
 
 export const LIMITS = { maxUploadBytes: 3 * 1024 * 1024, maxUnpackedBytes: 40 * 1024 * 1024, maxFiles: 3000 };
+
+// Gzip is read with Node's zlib, capped at the unpacked limit. fflate's gunzip trusts the size stored in the last
+// 4 bytes: tar on macOS pads its output with zeros when it writes to a pipe (tar -czf - … | base64 | curl), that
+// size then reads as 0, and fflate silently returns nothing.
+export function gunzip(bytes) {
+  try {
+    return new Uint8Array(zlibGunzip(bytes, { maxOutputLength: LIMITS.maxUnpackedBytes }));
+  } catch (e) {
+    if (e?.code === 'ERR_BUFFER_TOO_LARGE' || e instanceof RangeError) throw new Error('The archive unpacks to more than 40 MB.');
+    throw e;
+  }
+}
 
 export const isGzip = (b) => b.length > 2 && b[0] === 0x1f && b[1] === 0x8b;
 export const isZip = (b) => b.length > 3 && b[0] === 0x50 && b[1] === 0x4b && (b[2] === 3 || b[2] === 5);
@@ -60,7 +73,7 @@ export function unpackUpload(bytes, fileName = 'upload') {
     });
     files = Object.entries(out).map(([path, b]) => ({ path, bytes: b }));
   } else if (isGzip(bytes)) {
-    const inner = gunzipSync(bytes);
+    const inner = gunzip(bytes);
     files = isTar(inner) ? untar(inner) : [{ path: fileName, bytes }];
   } else if (isTar(bytes)) {
     files = untar(bytes);
@@ -90,6 +103,6 @@ function stripCommonDir(files) {
 
 // UR program and installation files are gzip-compressed XML; plain XML is accepted too.
 export function fileText(bytes) {
-  const raw = isGzip(bytes) ? gunzipSync(bytes) : bytes;
+  const raw = isGzip(bytes) ? gunzip(bytes) : bytes;
   return strFromU8(raw);
 }

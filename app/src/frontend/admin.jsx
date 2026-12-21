@@ -6,7 +6,7 @@ import ForgeReconcilerModule, {
 
 // @forge/react is CommonJS; this works whichever way the bundler resolves the default import.
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
-import { call, Loading, ErrorMessage, fmtDate, Muted } from './common.jsx';
+import { call, Loading, ErrorMessage, fmtDate, Muted, withoutPrefix } from './common.jsx';
 
 const card = xcss({ padding: 'space.300', borderRadius: 'border.radius.200', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid' });
 const Section = ({ title, children }) => (
@@ -51,7 +51,7 @@ function BackupAddress({ url }) {
   const [busy, setBusy] = useState(false);
   const shown = token || '<token>';
   const sh = `tar -czf - -C /path/to/robot/programs . | base64 | \\\n  curl -sS -X POST -H "X-MCL-Token: ${shown}" --data-binary @- \\\n  "${url}?name=backup.tar.gz"`;
-  const ps = `$b = [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\\backups\\robot-b.zip"))\nInvoke-RestMethod -Method Post -Uri "${url}?name=robot-b.zip" -Headers @{ "X-MCL-Token" = "${shown}" } -Body $b`;
+  const ps = `$b = [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\\backups\\robot-b.zip"))\nInvoke-RestMethod -Method Post -Body $b \`\n  -Headers @{ "X-MCL-Token" = "${shown}" } \`\n  -Uri "${url}?name=robot-b.zip"`;
   const reveal = async () => { setBusy(true); try { setToken((await call('reveal-token')).token); } finally { setBusy(false); } };
   const rotate = async () => { setBusy(true); try { setToken((await call('rotate-token')).token); } finally { setBusy(false); } };
   return (
@@ -142,7 +142,8 @@ function Activity() {
   if (!events) return <Loading />;
   const rows = events.map((e, i) => ({ key: `${e.at}-${i}`, cells: [
     { key: 'at', content: <Text>{fmtDate(e.at)}</Text> }, { key: 'm', content: <Text>{e.machineName || e.machineId}</Text> },
-    { key: 's', content: <Text>{e.summary || e.type}</Text> },
+    // The Machine column already names the machine: "Robot B: program pulley_v3 changed" reads "program pulley_v3 changed".
+    { key: 's', content: <Text>{withoutPrefix(e.summary || e.type, e.machineName)}</Text> },
     { key: 'r', content: e.issueKey ? <Link href={`/browse/${e.issueKey}`}>{e.issueKey}</Link> : <Muted>—</Muted> },
   ] }));
   return (

@@ -7,7 +7,7 @@ import ForgeReconcilerModule, {
 
 // @forge/react is CommonJS; this works whichever way the bundler resolves the default import.
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
-import { call, StateLozenge, CATEGORY, fmtDate, ago, Loading, ErrorMessage, summarySentence, Muted } from './common.jsx';
+import { call, StateLozenge, CATEGORY, fmtDate, ago, Loading, ErrorMessage, summarySentence, Muted, withoutPrefix } from './common.jsx';
 
 const card = xcss({ padding: 'space.200', borderRadius: 'border.radius.200', backgroundColor: 'elevation.surface.sunken' });
 const CHUNK = 350000;
@@ -140,7 +140,7 @@ function MachineDetail({ id, onBack }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => { call('machine', { id }).then(setData).catch((e) => setError(e.message)); }, [id]);
-  if (error) return <Stack space="space.200"><Button appearance="link" spacing="none" onClick={onBack}>← Machines</Button><ErrorMessage error={error} /></Stack>;
+  if (error) return <Stack space="space.200"><Inline><Button appearance="link" spacing="none" onClick={onBack}>← Machines</Button></Inline><ErrorMessage error={error} /></Stack>;
   if (!data) return <Loading />;
   const m = data.machine;
   const timelineRows = data.events.map((e, i) => ({
@@ -148,7 +148,7 @@ function MachineDetail({ id, onBack }) {
     cells: [
       { key: 'at', content: <Text>{fmtDate(e.at)}</Text> },
       { key: 'type', content: <Text><Strong>{TYPE_LABEL[e.type] || e.type}</Strong></Text> },
-      { key: 'what', content: <Stack space="space.025"><Text>{e.summary || ''}</Text>{e.reason ? <Muted>Reason: {e.reason}</Muted> : null}</Stack> },
+      { key: 'what', content: <Stack space="space.025"><Text>{withoutPrefix(e.summary, m.name)}</Text>{e.reason ? <Muted>Reason: {e.reason}</Muted> : null}</Stack> },
       { key: 'rec', content: e.issueKey ? <Link href={`/browse/${e.issueKey}`}>{e.issueKey}</Link> : <Muted>—</Muted> },
     ],
   }));
@@ -164,7 +164,7 @@ function MachineDetail({ id, onBack }) {
   }));
   return (
     <Stack space="space.200">
-      <Button appearance="link" spacing="none" onClick={onBack}>← Machines</Button>
+      <Inline><Button appearance="link" spacing="none" onClick={onBack}>← Machines</Button></Inline>
       <Inline space="space.150" alignBlock="center">
         <Heading as="h2" size="medium">{m.name}</Heading>
         <StateLozenge state={m.state} label={m.stateLabel} />

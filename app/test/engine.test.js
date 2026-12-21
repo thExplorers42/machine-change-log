@@ -103,10 +103,37 @@ test('zip and tar.gz uploads unpack, junk files skipped, .oldN files ignored', (
   assert.deepEqual(unpackUpload(urp, 'pulley_v3.urp').map((f) => f.path), ['pulley_v3.urp']);
 });
 
+test('tar.gz written to a pipe (padded with zeros to a 10 KB block) unpacks', () => {
+  const inst = read('o2ac/b_bot/default.installation');
+  const urp = read('o2ac/b_bot/pulley_v3.urp');
+  const gz = gzipSync(makeTar({ './programs/default.installation': inst, './programs/pulley_v3.urp': urp }));
+  const padded = new Uint8Array(Math.ceil(gz.length / 10240) * 10240);
+  padded.set(gz);
+  assert.ok(padded.length > gz.length);
+  assert.deepEqual(unpackUpload(padded, 'backup.tar.gz').map((f) => f.path).sort(), ['default.installation', 'pulley_v3.urp']);
+});
+
+test('a gzip that unpacks to more than the limit is refused', () => {
+  const bomb = gzipSync(new Uint8Array(41 * 1024 * 1024), { level: 9 });
+  assert.ok(bomb.length < 3 * 1024 * 1024);
+  assert.throws(() => unpackUpload(bomb, 'bomb.gz'), /more than 40 MB/);
+});
+
 test('a file that is not a robot file is reported, not crashed on', () => {
   const s = buildSnapshot([{ path: 'broken.urp', bytes: strToU8('<html>no</html>') }]);
   assert.equal(s.problems.length, 1);
   assert.match(s.problems[0].message, /not a Universal Robots program/);
+});
+
+test('a renamed waypoint at the same position is information only', () => {
+  const bytes = read('o2ac/b_bot/pulley_v3.old8');
+  const text = new TextDecoder().decode(gunzip(bytes));
+  const renamed = text.replace('<Waypoint type="Fixed" name="pass_tray"', '<Waypoint type="Fixed" name="tray_pass_point"');
+  assert.notEqual(renamed, text);
+  const a = buildSnapshot([{ path: 'pulley_v3.urp', bytes }]);
+  const b = buildSnapshot([{ path: 'pulley_v3.urp', bytes: gzipSync(strToU8(renamed), { mtime: 0 }) }]);
+  const changes = diff(a, b);
+  assert.deepEqual(changes.map((c) => `${c.rule} ${c.category}: ${c.before} -> ${c.after}`), ['UR-RENAME info: pass_tray -> tray_pass_point']);
 });
 
 test('missing checksum never downgrades safety differences to information', () => {

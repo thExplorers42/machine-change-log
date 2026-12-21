@@ -277,7 +277,7 @@ export async function reconcile(machineId, snapId) {
   await saveMachine(machine);
   const parts = [];
   if (machine.drift.safety) parts.push(`${machine.drift.safety} safety difference${machine.drift.safety === 1 ? '' : 's'}`);
-  if (machine.drift.behaviour) parts.push(`${machine.drift.behaviour} other difference${machine.drift.behaviour === 1 ? '' : 's'}`);
+  if (machine.drift.behaviour) parts.push(`${machine.drift.behaviour} behaviour difference${machine.drift.behaviour === 1 ? '' : 's'}`);
   await logEvent(machineId, 'backup', {
     at: snapshot.receivedAt, snapshotId: snapId, source: snapshot.source, checksum: snapshot.checksum, software: snapshot.software,
     summary: parts.length ? `Backup differs from sign-off: ${parts.join(', ')}.` : 'Backup matches the signed-off configuration.',

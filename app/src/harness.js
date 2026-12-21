@@ -5,7 +5,7 @@
 // that key. Results go to the function log (forge logs), never into the HTTP response.
 import { timingSafeEqual, randomUUID } from 'node:crypto';
 import { runSetup, setupStatus } from './setup.js';
-import { getConfig, saveConfig, setToken, listEvents } from './store.js';
+import { readyConfig, saveConfig, setToken, listEvents } from './store.js';
 import { addSampleCell, sendNextSample, resetSample } from './sample.js';
 import { overview, machineDetail, recordDetail } from './views.js';
 import { READ_ACTIONS } from './actions.js';
@@ -31,7 +31,7 @@ const OPS = {
     return { ok: true };
   },
   settings: async (b) => {
-    const cfg = await getConfig();
+    const cfg = await readyConfig();
     if (Array.isArray(b.approvers)) cfg.approvers = b.approvers.slice(0, 10);
     if (b.overdueDays) cfg.overdueDays = Math.min(30, Math.max(1, Number(b.overdueDays)));
     await saveConfig(cfg);
