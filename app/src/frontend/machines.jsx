@@ -241,7 +241,7 @@ function App() {
           <Button appearance="primary" onClick={() => setUploading(true)}>Upload a backup</Button>
         </Inline>
       </Inline>
-      <Text>{summarySentence(data.machines)}</Text>
+      {data.machines.length ? <Text>{summarySentence(data.machines)}</Text> : null}
       {notice ? (
         <SectionMessage appearance="information" title={notice.title}>
           <Text>{notice.text}</Text>
