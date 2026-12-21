@@ -7,7 +7,7 @@ import ForgeReconcilerModule, {
 // @forge/react is CommonJS; this works whichever way the bundler resolves the default import.
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
 import { rovo, view } from '@forge/bridge';
-import { call, CATEGORY, fmtDate, Loading, ErrorMessage, plural, Muted } from './common.jsx';
+import { call, CATEGORY, Loading, ErrorMessage, plural, Muted } from './common.jsx';
 
 const box = xcss({ padding: 'space.150', borderRadius: 'border.radius.200', backgroundColor: 'elevation.surface.sunken' });
 const GROUPS = [['safety', 'Safety differences'], ['behaviour', 'Behaviour differences'], ['info', 'Information only']];
@@ -144,21 +144,21 @@ function App() {
     type: 'forge', agentKey: 'machine-change-reviewer', agentName: 'Machine Change Reviewer',
     prompt: `Draft a review note for ${rec.issueKey}.`,
   });
+  // The description above already states what was found; the panel leads with where the record stands now.
+  const underReview = rec.status.key === 'underReview';
   return (
     <Stack space="space.200">
-      <SectionMessage appearance={rec.unit === 'safety' ? 'warning' : 'information'} title={verdict}>
-        <Text>
-          {rec.machine ? `${[rec.machine.model, rec.machine.serial].filter(Boolean).join(' · ')}${rec.machine.cell ? ` · ${rec.machine.cell}` : ''}. ` : ''}
-          Opened {fmtDate(rec.openedAt)}.
-        </Text>
-      </SectionMessage>
-      {rec.status.key !== 'underReview' ? <Decision rec={rec} onDone={refresh} /> : null}
+      {underReview ? (
+        <SectionMessage appearance={rec.unit === 'safety' ? 'warning' : 'information'} title="Decision needed">
+          <Text>{verdict} Review the differences, then decide below.</Text>
+        </SectionMessage>
+      ) : <Decision rec={rec} onDone={refresh} />}
       <Changes changes={rec.changes} />
       <Why rules={rec.rules} />
-      {rec.status.key === 'underReview' ? <Decision rec={rec} onDone={refresh} /> : null}
+      {underReview ? <Decision rec={rec} onDone={refresh} /> : null}
       <Inline space="space.100">
         {open ? <Button onClick={askRovo}>Ask Rovo to draft a review note</Button> : null}
-        <Button appearance="subtle" onClick={refresh}>Refresh</Button>
+        <Button appearance="subtle" iconBefore="refresh" onClick={refresh}>Refresh</Button>
       </Inline>
     </Stack>
   );

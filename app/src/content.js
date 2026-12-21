@@ -20,10 +20,7 @@ export function recordTitle(machine, unit, changes) {
 
 export function verdictLine(unit, changes) {
   const n = changes.filter((c) => c.category !== 'info').length;
-  if (unit === 'safety') {
-    const top = changes.filter((c) => c.category === 'safety' && c.rule !== 'UR-SAFETY-CHECKSUM').slice(0, 2).map((c) => `${c.label.charAt(0).toLowerCase()}${c.label.slice(1)} ${c.before} → ${c.after}`);
-    return `The safety configuration differs from sign-off (${n} difference${n === 1 ? '' : 's'}${top.length ? `, including ${top.join('; ')}` : ''}). Safety sign-off is needed.`;
-  }
+  if (unit === 'safety') return `The safety configuration differs from sign-off in ${n} place${n === 1 ? '' : 's'}. Safety sign-off is needed.`;
   const up = changes.filter((c) => c.direction === 'up' && c.rule === 'UR-MOTION-SPEED').length;
   return `The robot differs from sign-off in ${n} place${n === 1 ? '' : 's'}${up ? `, ${up} of them faster than signed off` : ''}. The cell owner decides whether to accept or restore.`;
 }

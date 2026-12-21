@@ -1,0 +1,9 @@
+# Rovo agent proof: Machine Change Reviewer in Rovo chat (Jira, demo site), 2026-12-21
+# Questions asked in Rovo chat as the signed-in site user:
+#   1. "Which machines differ from sign-off?"  -> answer: no machines differ; Robot A and Robot B match sign-off (last backups listed)
+#   2. "Show the safety configuration history of Robot A." -> answer: two entries, the accepted one via approval of MCL2-3 and the initial sample sign-off
+# forge logs -e development --since 15m (action lines; payload context keys only, no values):
+INFO    2026-12-21T06:21:53.134Z 7443c0f7-582a-4a9b-a320-514046f8fb21 Action list-machines called (context: agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T06:21:55.313Z 5b86e2e3-3537-4c35-87a5-72dac6695f47 Action list-machines called (context: agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T06:21:56.582Z f8c8e0c8-419c-442c-b347-e5945e8016fa Action list-machines called (context: agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T06:22:57.101Z aa51e033-1c5b-4666-b098-944189fafa28 Action get-safety-history called (context: agentId,accountId,cloudId,moduleKey,userAccess)

@@ -74,3 +74,27 @@ Each decision: what, why, what it costs. Newest last.
     with Atlaskit components. `scripts/shoot-ui.sh live` uses the agent browser's profile once it is signed in; it
     copies the profile if the browser is open, so it never disturbs another session. Real names, the site address
     and backup addresses are masked in both.
+28. **Real-host UI check in the signed-in Safari window (2026-12-21) changed five things.** The local renderer had
+    hidden them:
+    - Jira already prints the module title on the Machines page and the admin page, so the app's own headings
+      ("Machines", "Machine Change Log") are gone; the first line on the Machines page is the summary sentence.
+    - UI Kit's `Button` has no link style (`appearance="link"` falls back to a grey button), so machine names are a
+      `Pressable` with link-coloured text, and "back" is a subtle button with an arrow icon.
+    - The admin page was only reachable from Manage apps (Configure and Get started pages never show in the sidebar).
+      A second `jira:adminPage` entry with the same screen puts it under Jira settings → Apps, which is also what the
+      "not set up" message tells people.
+    - New projects use the blank service project template (`company-managed-blank-service-project`). The facilities
+      template added a "Questions for facilities" queue and work types such as "Request a move", and JSM has no API
+      to remove queues. The blank template gives All open, Assigned to me, Unassigned and Resolved.
+    - The machines page stays a `jira:projectPage`, not a JSM queue page: queue pages cannot have display
+      conditions, so they show in every service project on the site (four other apps' pages show up in MCL2 that way).
+29. **New records show the "Machine change" panel without a click.** Jira shows an app's issue panel only after
+    someone adds it from the toolbar. Adding it by hand on the demo site wrote two issue properties
+    (`ari:cloud:ecosystem::extension/<app>/<env>/static/change-panel` = `[{id, added, collapsed:false}]` and
+    `issue.content.panel.customised.flag`); the app now writes the same two when it opens a record. This is observed
+    behaviour, not a documented API: if Jira ignores the properties, the panel is still one click away and the
+    description carries the full record.
+30. **The record panel leads with where the record stands; the description holds what was found.** The panel sits
+    below the description and attachments, so its old verdict box repeated the description. It now opens with the
+    live state (Decision needed, Waiting for safety sign-off, Restore required, Accepted, Restored), then the
+    differences with their sources. The description's verdict is one short sentence; the table follows it.

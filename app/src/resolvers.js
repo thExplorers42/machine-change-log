@@ -1,6 +1,6 @@
 // Resolvers for the Machines page, the Machine change panel and the settings page.
 import ResolverModule from '@forge/resolver';
-import { route, webTrigger } from '@forge/api';
+import { route, webTrigger, getAppContext } from '@forge/api';
 import { getConfig, readyConfig, NotSetUpError, saveConfig, getToken, getMachine, saveMachine, listEvents, listMachines, putUploadChunk, takeUpload, getSnapshot } from './store.js';
 import { jira, setIssueProperty, transition, canBrowseProject } from './jira.js';
 import { runSetup, setupStatus, rotateToken, SetupError } from './setup.js';
@@ -121,13 +121,20 @@ resolver.define('update-machine', guarded(isAdmin, async ({ payload }) => {
 }));
 
 // ---------- admin ----------
+// The Machines page (jira:projectPage) of the service project, for a direct link from the settings page.
+function machinesPath(projectKey) {
+  try {
+    const ctx = getAppContext();
+    return `/jira/servicedesk/projects/${projectKey}/apps/${ctx.appAri.appId}/${ctx.environmentAri.environmentId}`;
+  } catch { return null; }
+}
 const setupStatusView = async () => {
   const { ready, cfg, hasToken } = await setupStatus();
   let url = null;
   if (ready) { try { url = await webTrigger.getUrl('backup-intake'); } catch (e) { console.warn(e.message); } }
   return {
     ready, hasToken, projectKey: cfg.projectKey || null, approvers: cfg.approvers || [], overdueDays: cfg.overdueDays || 2,
-    url, nextSample: ready ? nextStepInfo(cfg) : null, setupAt: cfg.setupAt || null,
+    url, nextSample: ready ? nextStepInfo(cfg) : null, setupAt: cfg.setupAt || null, machinesPath: ready ? machinesPath(cfg.projectKey) : null,
     sampleMachines: ready ? (await listMachines()).filter((m) => m.sample).length : 0, sampleSteps: STEPS.length,
   };
 };

@@ -9,7 +9,7 @@ import {
   getConfig, getMachine, saveMachine, putBlob, putModel, getBlob, saveSnapshot, getSnapshot, snapshotId, loadModels,
   getRecord, saveRecord, logEvent,
 } from './store.js';
-import { jira, setIssueProperty, getIssueProperty, addComment, transition, attachFiles, getApprovals } from './jira.js';
+import { jira, setIssueProperty, showIssuePanel, getIssueProperty, addComment, transition, attachFiles, getApprovals } from './jira.js';
 import { findMachine, slug, computeState, snapshotChecksum } from './machines.js';
 import {
   recordTitle, recordDescription, changesSinceComment, restoreVerifiedComment, revertedComment, matchesWhileWaitingComment,
@@ -135,6 +135,7 @@ async function createRecord(cfg, machine, unit, changes, snapshot) {
   const created = await jira('POST', route`/rest/api/3/issue`, { fields });
   const issueKey = created.key;
   await setIssueProperty(issueKey, 'mcl-record', { machineId: machine.id, unit, version: 1 });
+  try { await showIssuePanel(issueKey, 'change-panel'); } catch (e) { console.warn(`Could not show the panel on ${issueKey}: ${e.message}`); }
   const files = {};
   for (const c of changes) files[c.file] = { baseline: machine.baseline.files[c.file]?.hash || null, found: snapshot.files[c.file]?.hash || null };
   await saveRecord({ issueKey, machineId: machine.id, unit, files, changes, openedAt: new Date().toISOString(), snapshotId: snapshot.id, status: 'under-review' });

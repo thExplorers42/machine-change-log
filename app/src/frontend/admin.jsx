@@ -136,6 +136,13 @@ function Approvers({ status, onChange }) {
   );
 }
 
+// A record's event carries the record title ("Robot B: program pulley_v3 changed"); here it reads as a sentence.
+function whatHappened(e) {
+  const text = withoutPrefix(e.summary || e.type, e.machineName);
+  if (e.type !== 'record-opened') return text;
+  return `Record opened: ${text.charAt(0).toLowerCase()}${text.slice(1)}${/[.!?]$/.test(text) ? '' : '.'}`;
+}
+
 function Activity() {
   const [events, setEvents] = useState(null);
   useEffect(() => { call('activity').then((r) => setEvents(r.events)).catch(() => setEvents([])); }, []);
@@ -143,12 +150,14 @@ function Activity() {
   const rows = events.map((e, i) => ({ key: `${e.at}-${i}`, cells: [
     { key: 'at', content: <Text>{fmtDate(e.at)}</Text> }, { key: 'm', content: <Text>{e.machineName || e.machineId}</Text> },
     // The Machine column already names the machine: "Robot B: program pulley_v3 changed" reads "program pulley_v3 changed".
-    { key: 's', content: <Text>{withoutPrefix(e.summary || e.type, e.machineName)}</Text> },
+    { key: 's', content: <Text>{whatHappened(e)}</Text> },
     { key: 'r', content: e.issueKey ? <Link href={`/browse/${e.issueKey}`}>{e.issueKey}</Link> : <Muted>—</Muted> },
   ] }));
   return (
     <Section title="Recent activity">
-      <DynamicTable head={{ cells: [{ key: 'at', content: 'When' }, { key: 'm', content: 'Machine' }, { key: 's', content: 'What happened' }, { key: 'r', content: 'Record' }] }} rows={rows} rowsPerPage={10} emptyView={<Text>Nothing yet.</Text>} />
+      {rows.length ? (
+        <DynamicTable head={{ cells: [{ key: 'at', content: 'When' }, { key: 'm', content: 'Machine' }, { key: 's', content: 'What happened' }, { key: 'r', content: 'Record' }] }} rows={rows} rowsPerPage={10} />
+      ) : <Muted>Nothing yet. Each backup that arrives is listed here.</Muted>}
     </Section>
   );
 }
@@ -162,14 +171,11 @@ function App() {
   if (!status) return <Loading />;
   return (
     <Stack space="space.300">
-      <Stack space="space.100">
-        <Heading as="h2" size="medium">Machine Change Log</Heading>
-        <Text>Every robot backup is compared with the configuration that was signed off. Differences become change records in Jira Service Management, with safety sign-off where it is needed.</Text>
-      </Stack>
+      <Text>Every robot backup is compared with the configuration that was signed off. Differences become change records in Jira Service Management, with safety sign-off where it is needed.</Text>
       {!status.ready ? <SetupCard onDone={load} /> : (
         <Stack space="space.300">
           <SectionMessage appearance="success" title="Set up">
-            <Text>Change records go to the service project <Link href={`/jira/servicedesk/projects/${status.projectKey}`}>{status.projectKey}</Link>. The Machines page is in the project sidebar.</Text>
+            <Text>Change records go to the service project <Link href={`/jira/servicedesk/projects/${status.projectKey}`}>{status.projectKey}</Link>. {status.machinesPath ? <Link href={status.machinesPath}>Machines</Link> : 'Machines'}, in the project sidebar, shows each robot against its sign-off.</Text>
           </SectionMessage>
           <BackupAddress url={status.url} />
           <Approvers status={status} onChange={load} />

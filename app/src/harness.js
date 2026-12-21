@@ -5,7 +5,7 @@
 // that key. Results go to the function log (forge logs), never into the HTTP response.
 import { timingSafeEqual, randomUUID } from 'node:crypto';
 import { runSetup, setupStatus } from './setup.js';
-import { readyConfig, saveConfig, setToken, listEvents } from './store.js';
+import { readyConfig, saveConfig, setToken, listEvents, deleteEverything } from './store.js';
 import { addSampleCell, sendNextSample, resetSample } from './sample.js';
 import { overview, machineDetail, recordDetail } from './views.js';
 import { READ_ACTIONS } from './actions.js';
@@ -40,6 +40,11 @@ const OPS = {
   'add-sample': (b) => addSampleCell(b.accountId),
   'next-sample': (b) => sendNextSample(b.accountId),
   'reset-sample': () => resetSample(),
+  // Forgets setup, machines, records and the token (Jira projects and work items are left alone).
+  'wipe-storage': async (b) => {
+    if (b.confirm !== 'wipe') throw new Error('send confirm: "wipe"');
+    return { deleted: await deleteEverything() };
+  },
   overview: () => overview(),
   machine: (b) => machineDetail(b.id),
   record: (b) => recordDetail(b.key),

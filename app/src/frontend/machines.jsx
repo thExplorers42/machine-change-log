@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import ForgeReconcilerModule, {
   Box, Stack, Inline, Heading, Text, Strong, Button, LoadingButton, DynamicTable, Link, Lozenge, SectionMessage, EmptyState,
   Tabs, Tab, TabList, TabPanel, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, FilePicker, Select, Label,
-  Code, xcss,
+  Code, Pressable, xcss,
 } from '@forge/react';
 
 // @forge/react is CommonJS; this works whichever way the bundler resolves the default import.
@@ -10,6 +10,8 @@ const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
 import { call, StateLozenge, CATEGORY, fmtDate, ago, Loading, ErrorMessage, summarySentence, Muted, withoutPrefix } from './common.jsx';
 
 const card = xcss({ padding: 'space.200', borderRadius: 'border.radius.200', backgroundColor: 'elevation.surface.sunken' });
+// UI Kit buttons have no link style, so the machine name is a Pressable that reads like a link.
+const nameLink = xcss({ backgroundColor: 'color.background.neutral.subtle', padding: 'space.0', ':hover': { textDecoration: 'underline' } });
 const CHUNK = 350000;
 
 const TYPE_LABEL = {
@@ -38,13 +40,14 @@ function recordLinks(records) {
 function MachineTable({ machines, onOpen }) {
   const head = {
     cells: [
-      { key: 'machine', content: 'Machine', isSortable: true },
-      { key: 'robot', content: 'Robot' },
-      { key: 'signed', content: 'Signed off' },
-      { key: 'checksum', content: 'Safety checksum' },
-      { key: 'backup', content: 'Last backup' },
-      { key: 'state', content: 'State' },
-      { key: 'records', content: 'Open records' },
+      // Widths in percent keep the machine name on one line when the page is narrow (for example with Rovo open).
+      { key: 'machine', content: 'Machine', isSortable: true, width: 24 },
+      { key: 'robot', content: 'Robot', width: 16 },
+      { key: 'signed', content: 'Signed off', width: 10 },
+      { key: 'checksum', content: 'Safety checksum', width: 12 },
+      { key: 'backup', content: 'Last backup', width: 10 },
+      { key: 'state', content: 'State', width: 13 },
+      { key: 'records', content: 'Open records', width: 15 },
     ],
   };
   const rows = machines.map((m) => ({
@@ -53,7 +56,7 @@ function MachineTable({ machines, onOpen }) {
       { key: 'machine', content: (
         <Stack space="space.025" alignInline="start">
           <Inline space="space.075" alignBlock="center">
-            <Button appearance="link" spacing="none" onClick={() => onOpen(m.id)}>{m.name}</Button>
+            <Pressable xcss={nameLink} onClick={() => onOpen(m.id)}><Text color="color.link">{m.name}</Text></Pressable>
             {m.sample ? <Lozenge>Sample</Lozenge> : null}
           </Inline>
           <Muted>{m.cell || '—'}</Muted>
@@ -133,14 +136,15 @@ function ChangeTable({ changes }) {
       { key: 'f', content: <Text>{c.after}</Text> },
     ],
   }));
-  return <DynamicTable head={head} rows={rows} rowsPerPage={25} emptyView={<Text>The latest backup matches the signed-off configuration.</Text>} />;
+  if (!rows.length) return <Text>The latest backup matches the signed-off configuration.</Text>;
+  return <DynamicTable head={head} rows={rows} rowsPerPage={25} />;
 }
 
 function MachineDetail({ id, onBack }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => { call('machine', { id }).then(setData).catch((e) => setError(e.message)); }, [id]);
-  if (error) return <Stack space="space.200"><Inline><Button appearance="link" spacing="none" onClick={onBack}>← Machines</Button></Inline><ErrorMessage error={error} /></Stack>;
+  if (error) return <Stack space="space.200"><Inline><Button appearance="subtle" iconBefore="arrow-left" onClick={onBack}>Machines</Button></Inline><ErrorMessage error={error} /></Stack>;
   if (!data) return <Loading />;
   const m = data.machine;
   const timelineRows = data.events.map((e, i) => ({
@@ -164,7 +168,7 @@ function MachineDetail({ id, onBack }) {
   }));
   return (
     <Stack space="space.200">
-      <Inline><Button appearance="link" spacing="none" onClick={onBack}>← Machines</Button></Inline>
+      <Inline><Button appearance="subtle" iconBefore="arrow-left" onClick={onBack}>Machines</Button></Inline>
       <Inline space="space.150" alignBlock="center">
         <Heading as="h2" size="medium">{m.name}</Heading>
         <StateLozenge state={m.state} label={m.stateLabel} />
@@ -234,14 +238,14 @@ function App() {
   }
   return (
     <Stack space="space.200">
-      <Inline spread="space-between" alignBlock="center">
-        <Heading as="h2" size="medium">Machines</Heading>
+      {/* Jira shows the page title ("Machines"); the first line answers whether every robot matches its sign-off. */}
+      <Inline spread="space-between" alignBlock="center" space="space.200" shouldWrap>
+        <Text>{data.machines.length ? summarySentence(data.machines) : ''}</Text>
         <Inline space="space.100">
-          <Button onClick={load}>Refresh</Button>
+          <Button appearance="subtle" iconBefore="refresh" onClick={load}>Refresh</Button>
           <Button appearance="primary" onClick={() => setUploading(true)}>Upload a backup</Button>
         </Inline>
       </Inline>
-      {data.machines.length ? <Text>{summarySentence(data.machines)}</Text> : null}
       {notice ? (
         <SectionMessage appearance="information" title={notice.title}>
           <Text>{notice.text}</Text>

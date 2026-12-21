@@ -1,0 +1,17 @@
+stateDiagram-v2
+    direction LR
+    state "Under review" as review
+    state "Waiting for approval" as waiting
+    state "Accepted into baseline" as accepted
+    state "Restore required" as restore
+    state "Restored" as restored
+    [*] --> review: a backup differs from sign-off
+    review --> waiting: safety changes go here at once
+    review --> accepted: owner accepts with a reason
+    review --> restore: owner requests a restore
+    review --> restored: the next backup matches again
+    waiting --> accepted: safety engineer approves
+    waiting --> restore: safety engineer declines
+    restore --> restored: the next backup matches sign-off
+    accepted --> [*]
+    restored --> [*]

@@ -1,0 +1,249 @@
+# Machine Change Log
+
+**Track changes, for robots. Every robot backup a plant already takes is compared with the configuration that was signed off at handover. Any difference becomes a Jira Service Management record, and safety changes go to the safety engineer for sign-off.**
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 250}}}%%
+flowchart TD
+    change["Night shift changes a robot at the teach pendant. Nothing is written down"]
+    backup["The nightly backup script also sends the robot files to Machine Change Log"]
+    compare["Machine Change Log compares them with the configuration signed off at handover"]
+    record["It opens a record in Jira Service Management: each difference, why it matters, who decides"]
+    safety["Safety change: the safety engineer approves or declines"]
+    program["Program change: the cell owner accepts it with a reason"]
+    restore["Declined: the next backup proves the robot was put back and closes the record"]
+    baseline["The signed-off configuration and the safety history move forward"]
+    change --> backup --> compare --> record
+    record --> safety
+    record --> program
+    safety -- "declined" --> restore
+    safety -- "approved" --> baseline
+    program -- "accepted" --> baseline
+
+    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
+    classDef existing fill:#F1F2F4,stroke:#8C8F97,color:#172B4D
+    class compare,record,restore,baseline app
+    class change,safety,program person
+    class backup existing
+```
+
+*Blue: what Machine Change Log does. Yellow: what a person does. Grey: what the plant already has.*
+
+Nobody fills in a form. The backup the plant already takes is the record: Machine Change Log reads the robot's own files, works out what changed since sign-off, and writes it up in Jira in plain words, with the rule and the source for every safety call. People do only what a machine cannot: decide whether the change is acceptable, and say why.
+
+- **Category:** Apps for Specialized Industries (manufacturing).
+- **Bonus prizes:** Best Agents (the Rovo agent *Machine Change Reviewer*, six reusable actions and a reusable skill) and Best app with Atlassian MCP (`rovo:mcp` with five read tools, plus an open [SKILL.md](mcp-skill/SKILL.md) for outside agents).
+- **Demo video:** link added when published. Script: [submission/DEMO-SCRIPT.md](submission/DEMO-SCRIPT.md).
+- Built for Universal Robots e-Series cobots (PolyScope 5) and tested on real backups from two UR5e robots.
+
+## Why
+
+After an integrator hands a robot cell over (the site acceptance test, SAT), the plant owns its configuration. From then on, nobody records who changed what.
+
+- "PolyScope 5 does not provide a reliable audit trail showing who accessed the robot or what changes were made." A Universal Robots integrator, [UR forum, 2026](https://forum.universal-robots.com/t/how-do-other-integrators-handle-handing-over-ur-programs-and-passwords-after-sat/43248).
+- "We take a backup and I personally use the Diff Folders extension in vscode to quickly compare two /programs folders." Same thread. Integrators also ask customers to sign liability waivers before they hand over the safety password.
+- A night-shift fix (a faster move, a different installation file to get past a nuisance stop) is invisible the next morning. If it touched safety, the risk assessment no longer matches the robot.
+- **The law now asks for this record.** The EU Machinery Regulation (EU) 2023/1230 applies from **20 January 2027**. Annex III 1.1.9 says machinery "shall collect evidence of a legitimate or illegitimate intervention in the software or a modification of the software installed ... or its configuration", and 1.2.1(f) asks for a tracing log of safety software versions kept for five years. Sources and quotes: [EVIDENCE.md](EVIDENCE.md).
+
+Who this is for, with their day step by step: [USER.md](USER.md). The app does not claim compliance. It keeps the record and leaves every decision to people.
+
+## What it does
+
+| Step | Who | What happens |
+|---|---|---|
+| Set up | Jira admin, once | One button creates the service project **Machine changes** with request type **Machine change**, a workflow with a safety approval step and a decision validator, and a backup address for the plant's backup script. |
+| Backup | The plant's backup script, or an upload on the Machines page | One added line sends the robot's files. The reply says at once whether the machine matches sign-off. The first backup of a robot becomes its signed-off configuration. |
+| Compare | Machine Change Log | Reads Universal Robots program files (`.urp`) and installation files (`.installation`). Program trees are aligned by structure, so a raised speed, a moved waypoint, a replaced move and a renamed waypoint are each reported as what they are. |
+| Record | Machine Change Log | Each difference becomes "setting: signed off → found", with why it matters and the rule and source behind it. Safety differences open a safety record that goes straight to approval; program differences open a record for the cell owner. The found files are attached. |
+| Decide | Safety engineer, cell owner | The safety engineer approves or declines with Jira Service Management's own approvals (in Jira, the portal or by email). The cell owner accepts a program change with a reason, or asks for a restore. Accepting without a reason is blocked by the workflow. |
+| Restore | Machine Change Log | Declining attaches the signed-off files as a restore kit. When a later backup matches sign-off again, the app says so on the record and closes it as **Restored**. Nobody ticks a box. |
+| History | Anyone | Approved changes move the signed-off configuration forward and join the machine's safety history. The **Machines** page shows every robot against its sign-off. Ask the Rovo agent, or from your own AI client through MCP: "What changed on Robot B since sign-off?" |
+
+No AI decides anything about safety. A difference is a safety difference because of which setting changed, by a rule with a published source. Rovo only answers questions and drafts review notes.
+
+## Try it (judges)
+
+Needs a Jira Cloud site with Jira Service Management, and Rovo for the agent. Full steps with screenshots: [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md).
+
+### 1. Install
+
+From the install link on the Devpost page, or from source:
+
+```sh
+git clone <this repository> && cd machine-change-log/app
+npm install
+forge register                  # gives the app your own id
+forge deploy -e production
+forge install -e production --product jira --site <your-site>.atlassian.net
+```
+
+### 2. Set up (about half a minute)
+
+In Jira, open **Settings (gear) → Apps → Machine Change Log** (Jira also offers it as the app's *Get started* page after install).
+
+1. **Set up Machine Change Log.** Keep the project key `MCL` or choose another. You become the default safety approver (change it under **Sign-off**).
+2. **Sample cell → Add sample cell.** Adds Robot A and Robot B, two real UR5e robots from the public O2AC dataset (MIT licence). Their first backups are their signed-off configuration.
+
+### 3. The main journey (about three minutes)
+
+1. **Send sample backup 1 of 3** (the night shift). Robot B's backup arrives with its emergency-stop inputs unassigned and a program sped up. Two records open in the **Machine changes** project: a safety record waiting for your approval and a program record under review.
+2. Open the safety record. The description lists each difference; the **Machine change** panel shows where the record stands and why each difference matters.
+3. **Decline** the approval. The record moves to **Restore required** and gets the signed-off installation file attached as a restore kit.
+4. **Send sample backup 2 of 3** (the robot is put back). The record closes itself as **Restored**.
+5. Open the program record, write a reason in the panel and choose **Accept into baseline**. Try moving it to *Accepted into baseline* from the status button without a reason first: the workflow refuses.
+6. **Send sample backup 3 of 3** (a new gripper on Robot A). **Approve** the safety record. Robot A's signed-off configuration moves forward, and its safety history on the **Machines** page shows both versions and who approved them.
+
+### 4. Rovo agent
+
+Open Rovo chat, choose **Machine Change Reviewer** and ask "Which machines differ from their signed-off configuration?" or "Show the safety configuration history of Robot A". On an open record, use **Ask Rovo to draft a review note** in the panel; the agent posts the note as an internal comment only after you confirm.
+
+### 5. MCP tools
+
+A site admin turns the tools on once: **admin.atlassian.com → Apps → Sites → your site → Connected apps → Machine Change Log → Enable tools**. Then add `https://mcp.atlassian.com/forge/<app id>` as a remote MCP server in an MCP client (for example Claude: Settings → Connectors → Add custom connector), sign in, allow access, and ask "Which machines differ from sign-off?". Tools: `list-machines`, `get-machine-status`, `get-change-record`, `get-safety-history`, `search-changes`.
+
+### Send a real backup (optional)
+
+**Settings → Apps → Machine Change Log → Backup address** shows the address and a token, with a ready-made line for Linux and macOS and one for Windows PowerShell:
+
+```sh
+tar -czf - -C /path/to/robot/programs . | base64 | \
+  curl -sS -X POST -H "X-MCL-Token: <token>" --data-binary @- \
+  "<backup address>?name=backup.tar.gz"
+```
+
+Any Universal Robots e-Series backup works, for example one saved from URSim. The robot is recognised by the serial number inside its programs.
+
+## How it works
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 200, "nodeSpacing": 30, "rankSpacing": 55}}}%%
+flowchart TB
+    subgraph outside["People and outside parties"]
+        script["Plant backup script"]
+        owner["Controls engineer"]
+        approver["Safety engineer"]
+        client["Integrator's own AI client"]
+    end
+    subgraph atlassian["Atlassian"]
+        jsm["Jira Service Management: records, approvals, portal, email"]
+        rovo["Rovo agent: Machine Change Reviewer"]
+        mcp["Atlassian MCP server"]
+    end
+    subgraph forge["Machine Change Log on Forge"]
+        intake["Backup address: web trigger with a token"]
+        ui["Machines page and record panel"]
+        hooks["Jira link: opens and closes records, workflow validator, status trigger"]
+        engine["Queue and compare engine: UR file parsers, safety rules with sources"]
+        actions["Six actions: five read, one adds a review note"]
+        store[("Forge storage: machines, signed-off files, records")]
+    end
+    script -- "one added line" --> intake
+    owner -- "reviews, uploads" --> ui
+    owner -- "decides program changes" --> jsm
+    approver -- "approves or declines" --> jsm
+    client --> mcp
+    rovo --> actions
+    mcp --> actions
+    intake --> engine
+    ui --> engine
+    jsm <-->|"records out, decisions back"| hooks
+    hooks --> engine
+    engine <--> store
+    actions --> store
+
+    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
+    classDef atl fill:#DCFFF1,stroke:#22A06B,color:#172B4D
+    classDef existing fill:#F1F2F4,stroke:#8C8F97,color:#172B4D
+    class intake,engine,store,hooks,ui,actions app
+    class owner,approver person
+    class script,client existing
+    class jsm,rovo,mcp atl
+    style outside fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
+    style forge fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
+    style atlassian fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
+```
+
+**Where data comes from:** the robot's own backup files, sent by the plant's backup script to a web trigger (or uploaded on the Machines page). **Where a person decides:** in Jira Service Management, through its native approval (safety) or the workflow (program changes). Jira's status is the single source of truth: a board drag, an email approval and the panel's buttons all have the same effect, because the app reacts to the status change.
+
+### A record's life
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Under review" as review
+    state "Waiting for approval" as waiting
+    state "Accepted into baseline" as accepted
+    state "Restore required" as restore
+    state "Restored" as restored
+    [*] --> review: a backup differs from sign-off
+    review --> waiting: safety changes go here at once
+    review --> accepted: owner accepts with a reason
+    review --> restore: owner requests a restore
+    review --> restored: the next backup matches again
+    waiting --> accepted: safety engineer approves
+    waiting --> restore: safety engineer declines
+    restore --> restored: the next backup matches sign-off
+    accepted --> [*]
+    restored --> [*]
+```
+
+A machine has at most one open safety record and one open program record. A further backup with more drift updates the open record instead of opening another.
+
+### Forge modules
+
+| Module | What it does |
+|---|---|
+| `webtrigger` (backup address) | Receives a backup (zip, tar.gz or single files, base64, up to 3 MB) with the `X-MCL-Token` header, checks it and answers in one line. Static responses keep the app eligible for Runs on Atlassian. |
+| `consumer` + queue | Compares backups one machine at a time, in arrival order. Idempotent, because delivery is at least once. |
+| `jira:adminPage` | Setup, backup address and token, sample cell, safety approvers, backup-overdue threshold, recent activity. Also the app's *Get started* page. |
+| `jira:projectPage` (Machines) | Every robot against its sign-off, with a detail view per machine: differences now, timeline, safety configuration history. Shown only in the project the app set up. |
+| `jira:issuePanel` (Machine change) | On each record: where it stands, the differences, why they matter, the decision. Shown only on the app's records. |
+| `jira:workflowValidator` | "Accept into baseline" needs a recorded reason, and safety records can only be accepted through the approval. |
+| `trigger` (issue updated) | Reacts to status changes: approved, declined, accepted, restore requested. |
+| `scheduledTrigger` (daily) | Flags machines whose backups stopped arriving. |
+| `rovo:agent`, `rovo:skill`, `action` ×6 | *Machine Change Reviewer*, the skill *Review a machine change*, and the actions `list-machines`, `get-machine-status`, `get-change-record`, `get-safety-history`, `search-changes` (read) and `add-review-note` (writes an internal comment after the user confirms). |
+| `rovo:mcp` | The five read actions as MCP tools for outside AI clients. |
+
+Storage is Forge's key-value store; the intake token is kept as a Forge secret. All UI is UI Kit. The app makes no calls outside Atlassian and does not use Forge LLM: rules decide, and Rovo drafts. Technical decisions and their reasons: [DECISIONS.md](DECISIONS.md).
+
+### The comparison engine
+
+- **Parsers** for the real file formats: `.urp` programs are gzip-compressed XML trees (moves, waypoints, speeds, accelerations); `.installation` files hold the safety configuration as INI sections inside XML, with its checksum, payload, tool centre point and safe home position.
+- **Structural diff:** programs are aligned as trees, not as text. On the real files a naive value scan "finds" a speed change that is really a MoveL replaced by a MoveJ; the engine reports it correctly ([DATA.md](DATA.md)).
+- **Rules with sources:** each rule quotes the Universal Robots manual or the regulation it relies on ([EVIDENCE.md](EVIDENCE.md)). Safety: safety limits, joints, planes, tool, safety I/O, checksum, payload, TCP, safe home, robot software. Program: speed, waypoints, path, logic, startup. Information only: names and comments.
+
+## Data
+
+- **Real robot backups:** the `/programs` folders of two real UR5e robots from Team O2AC's World Robot Summit 2020 solution ([o2ac/o2ac-ur](https://github.com/o2ac/o2ac-ur), MIT licence): 14 programs, 122 earlier versions saved by PolyScope, and 6 installation files with their safety configurations.
+- **Universal Robots factory-default installation** from [Universal_Robots_ExternalControl_URCap](https://github.com/UniversalRobots/Universal_Robots_ExternalControl_URCap) (Apache-2.0).
+- **Synthetic, and labelled as such in the app:** the cell and line names, the order and times in which the sample backups arrive, and which installation file each sample step uses. File contents are unchanged. Details: [DATA.md](DATA.md).
+
+## Tests and proof
+
+- `cd app && npm test`: 13 unit tests of the engine on the real files.
+- `scripts/e2e.sh`: the whole journey on a live site, from setup to the last backup, through Jira REST as a person would and the backup address as a script would (41 checks). Results: [proof/](proof/).
+- Rovo agent questions answered on the demo site, with the action calls in `forge logs`: [proof/rovo-agent.txt](proof/rovo-agent.txt).
+
+## Limits
+
+- Universal Robots e-Series (PolyScope 5) only. Other brands would need their own parsers and rules.
+- The app reads backups; it does not connect to robots. Plants send what they already back up.
+- Backups come through the backup address or the Machines page, not the portal: request types created through the API cannot carry an attachment field.
+- To show the **Machine change** panel on new records without a click, the app writes the same issue property that Jira writes when someone adds the panel by hand. This is not a documented API. If Jira stops reading it, the panel is one click away on the record's toolbar.
+
+## Repository
+
+| Path | What |
+|---|---|
+| `app/` | The Forge app: `manifest.yml`, `src/` (engine, intake, setup, UI), `skills/` (Rovo skill), `test/` |
+| `mcp-skill/SKILL.md` | Open skill for outside AI agents that use the MCP tools |
+| `scripts/` | `e2e.sh` (live journey), `harness.sh` (development test harness), `reset-site.sh`, `demo-state.sh` |
+| `submission/` | Devpost text, judge install steps, demo script, diagrams |
+| `data/` | The real source files and their licences |
+| `USER.md`, `DATA.md`, `EVIDENCE.md`, `SPEC.md`, `DECISIONS.md` | Who it is for, data, rule sources, design, decisions |
+
+## AI assistance
+
+Built with an AI coding agent (Claude Code), directed by the team. Design choices and their reasons are in [DECISIONS.md](DECISIONS.md).

@@ -131,4 +131,25 @@ export async function deleteByPrefix(prefix) {
   for (const r of rows) await kvs.delete(r.key);
   return rows.length;
 }
+// Everything the app stored, including setup and the intake token: only the development test harness calls
+// this, to start the demo site over without uninstalling (which would also reset the site's MCP switch).
+export async function deleteEverything() {
+  let n = 0;
+  for (let pass = 0; pass < 5; pass += 1) {
+    const keys = [];
+    let cursor;
+    do {
+      let q = kvs.query().limit(100);
+      if (cursor) q = q.cursor(cursor);
+      const page = await q.getMany();
+      for (const r of page.results) keys.push(r.key);
+      cursor = page.nextCursor;
+    } while (cursor);
+    if (!keys.length) break;
+    for (const k of keys) await kvs.delete(k);
+    n += keys.length;
+  }
+  await kvs.deleteSecret('intake-token');
+  return n;
+}
 export { deleteLarge };

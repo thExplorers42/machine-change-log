@@ -88,7 +88,8 @@ function draw(node, key) {
     case 'Inline': return <Inline key={key} {...pick(p, ['space', 'alignBlock', 'alignInline', 'spread', 'shouldWrap', 'rowSpace', 'separator', 'grow'])}>{kids}</Inline>;
     case 'Text': return <Text key={key} {...pick(p, ['size', 'color', 'weight', 'align', 'maxLines', 'as'])}>{kids}</Text>;
     case 'Heading': return <Heading key={key} size={p.size || 'medium'} as={p.as}>{kids}</Heading>;
-    case 'Button': return <Button key={key} {...pick(p, ['appearance', 'spacing', 'isDisabled', 'isSelected', 'shouldFitContainer'])} onClick={noop}>{kids}</Button>;
+    // UI Kit's Button is the new Atlaskit button: it has no link styles, and the real host draws them as default buttons.
+    case 'Button': return <Button key={key} {...pick(p, ['spacing', 'isDisabled', 'isSelected', 'shouldFitContainer'])} appearance={/link/.test(p.appearance || '') ? 'default' : p.appearance} onClick={noop}>{kids}</Button>;
     case 'LoadingButton': return <LoadingButton key={key} {...pick(p, ['appearance', 'spacing', 'isDisabled', 'isLoading', 'isSelected', 'shouldFitContainer'])} onClick={noop}>{kids}</LoadingButton>;
     case 'Pressable': return <Pressable key={key} isDisabled={p.isDisabled} onClick={noop} xcss={p.xcss ? xcss(typeof p.xcss === 'string' ? JSON.parse(p.xcss) : p.xcss) : undefined}>{kids}</Pressable>;
     case 'Lozenge': return <Lozenge key={key} {...pick(p, ['appearance', 'isBold', 'maxWidth'])}>{kids}</Lozenge>;

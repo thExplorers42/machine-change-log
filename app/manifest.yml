@@ -50,6 +50,15 @@ modules:
         function: ui-resolver
       useAsConfig: true
       useAsGetStarted: true
+    # The same page in the Jira admin sidebar (Apps), where admins look for it later. Configure and
+    # Get started pages never appear in the sidebar.
+    - key: settings-sidebar
+      title: Machine Change Log
+      icon: resource:icons;machine.svg
+      resource: admin-ui
+      render: native
+      resolver:
+        function: ui-resolver
 
   jira:workflowValidator:
     - key: decision-validator

@@ -1,5 +1,6 @@
 // Thin wrapper over the Jira and Jira Service Management REST APIs.
-import { asApp, asUser as asUserApi, route } from '@forge/api';
+import { asApp, asUser as asUserApi, route, getAppContext } from '@forge/api';
+import { randomBytes } from 'node:crypto';
 
 export class JiraError extends Error {
   constructor(status, body, what) {
@@ -40,6 +41,17 @@ export const experimental = { 'X-ExperimentalApi': 'opt-in' };
 export async function setIssueProperty(issueKey, key, value, opts) {
   return jira('PUT', route`/rest/api/3/issue/${issueKey}/properties/${key}`, value, opts);
 }
+// Jira shows an app's issue panel on a work item only after someone adds it from the toolbar. Adding it
+// stores these two issue properties (seen on the demo site); writing the same values shows the
+// "Machine change" panel on every new record. If Jira ignores them, the panel is still one click away.
+export async function showIssuePanel(issueKey, moduleKey) {
+  const ctx = getAppContext();
+  const key = `ari:cloud:ecosystem::extension/${ctx.appAri.appId}/${ctx.environmentAri.environmentId}/static/${moduleKey}`;
+  // The key contains slashes, which route() refuses in a path; Jira accepts it percent-encoded.
+  await setIssueProperty(issueKey, encodeURIComponent(key), [{ id: randomBytes(4).toString('hex'), added: Date.now(), collapsed: false }]);
+  await setIssueProperty(issueKey, 'issue.content.panel.customised.flag', { createdOn: new Date().toISOString() });
+}
+
 export async function getIssueProperty(issueKey, key) {
   try {
     return (await jira('GET', route`/rest/api/3/issue/${issueKey}/properties/${key}`)).value;

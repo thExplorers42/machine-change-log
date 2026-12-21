@@ -96,13 +96,19 @@ async function addReviewNote(payload) {
 }
 
 // Each action first checks that the calling user can see the service project.
-const guarded = (impl) => async (payload) => (await access()) || impl(payload);
-export const actListMachines = guarded(listMachines);
-export const actMachineStatus = guarded(machineStatus);
-export const actChangeRecord = guarded(changeRecord);
-export const actSafetyHistory = guarded(safetyHistoryOf);
-export const actSearchChanges = guarded(searchChanges);
-export const actAddReviewNote = guarded(addReviewNote);
+// One log line per call, so `forge logs` shows which Rovo or MCP action ran (no inputs or personal data).
+const guarded = (name, impl) => async (payload) => {
+  const where = payload?.context?.jira?.issueKey ? ` on ${payload.context.jira.issueKey}` : '';
+  const via = payload?.context?.agentId ? 'Rovo agent' : 'no Rovo agent in context';
+  console.log(`Action ${name} called${where}, ${via} (context keys: ${Object.keys(payload?.context || {}).join(',') || 'none'})`);
+  return (await access()) || impl(payload);
+};
+export const actListMachines = guarded('list-machines', listMachines);
+export const actMachineStatus = guarded('get-machine-status', machineStatus);
+export const actChangeRecord = guarded('get-change-record', changeRecord);
+export const actSafetyHistory = guarded('get-safety-history', safetyHistoryOf);
+export const actSearchChanges = guarded('search-changes', searchChanges);
+export const actAddReviewNote = guarded('add-review-note', addReviewNote);
 
 // Read-only implementations, used by the development test harness (which has no user context).
 export const READ_ACTIONS = { 'list-machines': listMachines, 'get-machine-status': machineStatus, 'get-change-record': changeRecord, 'get-safety-history': safetyHistoryOf, 'search-changes': searchChanges };

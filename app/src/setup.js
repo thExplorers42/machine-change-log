@@ -18,7 +18,9 @@ export const TRANSITIONS = {
 };
 
 const ISSUE_TYPE_NAME = 'Machine change';
-const TEMPLATE = 'com.atlassian.servicedesk:simplified-facilities-service-desk';
+// A blank service project: generic queues (All open, Assigned to me, Unassigned, Resolved) and no template
+// work types or request types to clear up. Setup adds the Machine change work type, workflow and request type.
+const TEMPLATE = 'com.atlassian.servicedesk:company-managed-blank-service-project';
 
 export class SetupError extends Error {}
 

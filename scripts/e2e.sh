@@ -87,6 +87,9 @@ B1="$(wait_new mcl-behaviour "$BASE_N")" && ok "program record opened: $B1" || b
 wait_status "$S1" "Waiting for approval" "safety record goes to approval"
 check "safety record has the found file attached" "$(attachments_of "$S1")" "found-default.installation"
 check "program record is under review" "$(status_of "$B1")" "Under review"
+# New records carry the issue property that makes Jira show the "Machine change" panel without a click.
+PANEL_KEY="$(J GET "/rest/api/3/issue/$B1/properties" | jq -r '[.keys[].key | select(endswith("/static/change-panel"))] | length')"
+check "the Machine change panel is shown on a new record" "$PANEL_KEY" "1"
 cap overview-night overview; cap machine-b-night machine '{"id":"robot-b"}'
 cap record-s1-waiting record "{\"issueKey\":\"$S1\"}"; cap record-b1-review record "{\"issueKey\":\"$B1\"}"
 cap setup-night setup-status; cap activity-night activity
