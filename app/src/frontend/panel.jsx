@@ -18,19 +18,21 @@ function Changes({ changes }) {
       {GROUPS.map(([cat, title]) => {
         const list = changes.filter((c) => c.category === cat);
         if (!list.length) return null;
+        const files = [...new Set(list.map((c) => c.file))];
+        const oneFile = files.length === 1;
         const rows = list.map((c, i) => ({
           key: `${c.id}-${i}`,
           cells: [
-            { key: 's', content: <Stack space="space.025"><Text>{c.label}</Text><Muted>{c.file}</Muted></Stack> },
+            { key: 's', content: oneFile ? <Text>{c.label}</Text> : <Stack space="space.025"><Text>{c.label}</Text><Muted>{c.file}</Muted></Stack> },
             { key: 'b', content: <Text>{c.before}</Text> },
             { key: 'f', content: <Text>{c.direction === 'up' ? <Strong>{c.after}</Strong> : c.after}</Text> },
           ],
         }));
         return (
           <Stack space="space.100" key={cat}>
-            <Inline space="space.100" alignBlock="center">
+            <Inline space="space.100" alignBlock="center" shouldWrap>
               <Lozenge appearance={CATEGORY[cat].appearance}>{CATEGORY[cat].label}</Lozenge>
-              <Text><Strong>{title}</Strong> ({list.length})</Text>
+              <Text><Strong>{title}</Strong> ({list.length}){oneFile ? <Muted> in {files[0]}</Muted> : null}</Text>
             </Inline>
             <DynamicTable head={{ cells: [{ key: 's', content: 'Setting' }, { key: 'b', content: 'Signed off' }, { key: 'f', content: 'Found' }] }} rows={rows} rowsPerPage={15} />
           </Stack>
@@ -82,7 +84,17 @@ function Decision({ rec, onDone }) {
       </SectionMessage>
     );
   }
-  if (status === 'accepted') return <SectionMessage appearance="success" title="Accepted into the signed-off configuration"><Text>Later backups are compared with this configuration.</Text></SectionMessage>;
+  if (status === 'accepted') {
+    const approvedBy = rec.approvals.flatMap((a) => a.approvers.filter((x) => x.decision === 'approved').map((x) => x.name)).filter(Boolean);
+    return (
+      <SectionMessage appearance="success" title="Accepted into the signed-off configuration">
+        <Stack space="space.050">
+          <Text>{approvedBy.length ? `Approved by ${approvedBy.join(', ')}. ` : ''}Later backups are compared with this configuration.</Text>
+          {rec.decision?.reason ? <Text>Reason: {rec.decision.reason}</Text> : null}
+        </Stack>
+      </SectionMessage>
+    );
+  }
   if (status === 'restored') return <SectionMessage appearance="success" title="Restored"><Text>A later backup showed the machine back at its signed-off configuration.</Text></SectionMessage>;
   if (status !== 'underReview') return null;
   return (
@@ -121,9 +133,13 @@ function App() {
   if (!rec) return <Loading />;
   const main = rec.changes.filter((c) => c.category !== 'info');
   const faster = main.filter((c) => c.direction === 'up').length;
+  const name = rec.machine?.name || 'This machine';
+  const programs = [...new Set(main.map((c) => c.file))];
+  const subject = programs.length === 1 && /\.urp$/i.test(programs[0]) ? `Program ${programs[0].replace(/\.urp$/i, '')} on ${name}` : name;
   const verdict = rec.unit === 'safety'
-    ? `The safety configuration of ${rec.machine?.name || 'this machine'} differs from sign-off in ${plural(main.length, 'place')}.`
-    : `${rec.machine?.name || 'This machine'} differs from sign-off in ${plural(main.length, 'place')}${faster ? `, ${faster} of them faster or less restricted` : ''}.`;
+    ? `The safety configuration of ${name} differs from sign-off in ${plural(main.length, 'place')}.`
+    : `${subject} differs from sign-off in ${plural(main.length, 'place')}${faster ? (faster === main.length ? (main.length === 1 ? '; it is faster or less restricted' : '; all are faster or less restricted') : `; ${faster} faster or less restricted`) : ''}.`;
+  const open = ['underReview', 'waitingApproval', 'restoreRequired'].includes(rec.status.key);
   const askRovo = () => rovo.open({
     type: 'forge', agentKey: 'machine-change-reviewer', agentName: 'Machine Change Reviewer',
     prompt: `Draft a review note for ${rec.issueKey}.`,
@@ -132,15 +148,16 @@ function App() {
     <Stack space="space.200">
       <SectionMessage appearance={rec.unit === 'safety' ? 'warning' : 'information'} title={verdict}>
         <Text>
-          {rec.machine ? `${rec.machine.name} · ${[rec.machine.model, rec.machine.serial].filter(Boolean).join(' · ')}${rec.machine.cell ? ` · ${rec.machine.cell}` : ''}. ` : ''}
-          Opened {fmtDate(rec.openedAt)}. Status: {rec.status.name}.
+          {rec.machine ? `${[rec.machine.model, rec.machine.serial].filter(Boolean).join(' · ')}${rec.machine.cell ? ` · ${rec.machine.cell}` : ''}. ` : ''}
+          Opened {fmtDate(rec.openedAt)}.
         </Text>
       </SectionMessage>
-      <Decision rec={rec} onDone={refresh} />
+      {rec.status.key !== 'underReview' ? <Decision rec={rec} onDone={refresh} /> : null}
       <Changes changes={rec.changes} />
       <Why rules={rec.rules} />
+      {rec.status.key === 'underReview' ? <Decision rec={rec} onDone={refresh} /> : null}
       <Inline space="space.100">
-        <Button onClick={askRovo}>Ask Rovo to draft a review note</Button>
+        {open ? <Button onClick={askRovo}>Ask Rovo to draft a review note</Button> : null}
         <Button appearance="subtle" onClick={refresh}>Refresh</Button>
       </Inline>
     </Stack>

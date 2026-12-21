@@ -1,12 +1,12 @@
 // Resolvers for the Machines page, the Machine change panel and the settings page.
 import ResolverModule from '@forge/resolver';
 import { route, webTrigger } from '@forge/api';
-import { getConfig, saveConfig, getToken, getMachine, saveMachine, listEvents, putUploadChunk, takeUpload, getSnapshot } from './store.js';
+import { getConfig, saveConfig, getToken, getMachine, saveMachine, listEvents, listMachines, putUploadChunk, takeUpload, getSnapshot } from './store.js';
 import { jira, setIssueProperty, transition, canBrowseProject } from './jira.js';
 import { runSetup, setupStatus, rotateToken, SetupError } from './setup.js';
 import { overview, machineDetail, recordDetail } from './views.js';
 import { receiveBackup, IntakeError } from './ingest.js';
-import { addSampleCell, sendNextSample, resetSample, nextStepInfo } from './sample.js';
+import { addSampleCell, sendNextSample, resetSample, nextStepInfo, STEPS } from './sample.js';
 
 // @forge/resolver is CommonJS: with "type": "module" the default import is its exports object.
 const Resolver = ResolverModule.default ?? ResolverModule;
@@ -57,12 +57,15 @@ const INTAKE_ERRORS = {
 };
 
 // ---------- read ----------
-resolver.define('overview', guarded(canRead, async () => overview()));
-resolver.define('machine', guarded(canRead, async ({ payload }) => (await machineDetail(payload.id)) || fail('Machine not found.')));
-resolver.define('record', guarded(canRead, async ({ payload, context }) => {
-  const key = payload?.issueKey || context?.extension?.issue?.key;
-  return (await recordDetail(key)) || fail('This issue has no machine change data.');
-}));
+const READ = {
+  overview: async () => overview(),
+  machine: async ({ payload }) => (await machineDetail(payload.id)) || fail('Machine not found.'),
+  record: async ({ payload, context }) => {
+    const key = payload?.issueKey || context?.extension?.issue?.key;
+    return (await recordDetail(key)) || fail('This issue has no machine change data.');
+  },
+};
+for (const [name, fn] of Object.entries(READ)) resolver.define(name, guarded(canRead, fn));
 resolver.define('backup-status', guarded(canRead, async ({ payload }) => {
   const m = await getMachine(payload.machineId);
   return { processed: Boolean(m?.processed?.includes(payload.snapshotId)), state: m?.state || null, openRecords: m?.openRecords || {} };
@@ -118,15 +121,17 @@ resolver.define('update-machine', guarded(isAdmin, async ({ payload }) => {
 }));
 
 // ---------- admin ----------
-resolver.define('setup-status', guarded(isAdmin, async () => {
+const setupStatusView = async () => {
   const { ready, cfg, hasToken } = await setupStatus();
   let url = null;
   if (ready) { try { url = await webTrigger.getUrl('backup-intake'); } catch (e) { console.warn(e.message); } }
   return {
     ready, hasToken, projectKey: cfg.projectKey || null, approvers: cfg.approvers || [], overdueDays: cfg.overdueDays || 2,
-    url, nextSample: ready ? nextStepInfo(cfg) : null, sampleStarted: cfg.sampleStep !== undefined, setupAt: cfg.setupAt || null,
+    url, nextSample: ready ? nextStepInfo(cfg) : null, setupAt: cfg.setupAt || null,
+    sampleMachines: ready ? (await listMachines()).filter((m) => m.sample).length : 0, sampleSteps: STEPS.length,
   };
-}));
+};
+resolver.define('setup-status', guarded(isAdmin, setupStatusView));
 resolver.define('run-setup', guarded(isAdmin, async ({ payload, context }) => runSetup({ projectKey: payload?.projectKey, projectName: payload?.projectName, accountId: context.accountId })));
 resolver.define('reveal-token', guarded(isAdmin, async () => ({ token: await getToken() })));
 resolver.define('rotate-token', guarded(isAdmin, async () => ({ token: await rotateToken() })));
@@ -140,7 +145,14 @@ resolver.define('save-settings', guarded(isAdmin, async ({ payload }) => {
 resolver.define('add-sample', guarded(isAdmin, async ({ context }) => ({ results: await addSampleCell(context.accountId) })));
 resolver.define('next-sample', guarded(isAdmin, async ({ context }) => sendNextSample(context.accountId)));
 resolver.define('reset-sample', guarded(isAdmin, async () => resetSample()));
-resolver.define('activity', guarded(isAdmin, async () => ({ events: (await listEvents()).slice(0, 30) })));
+const activityView = async () => {
+  const names = Object.fromEntries((await listMachines()).map((m) => [m.id, m.name]));
+  return { events: (await listEvents()).slice(0, 30).map((e) => ({ ...e, machineName: names[e.machineId] || e.machineId })) };
+};
+resolver.define('activity', guarded(isAdmin, activityView));
 resolver.define('snapshot', guarded(canRead, async ({ payload }) => (await getSnapshot(payload.id)) || fail('Not found.')));
 
 export const handler = resolver.getDefinitions();
+
+// Read-only resolver implementations without the permission check, for the development test harness.
+export const READ_RESOLVERS = { ...READ, 'setup-status': setupStatusView, activity: activityView };

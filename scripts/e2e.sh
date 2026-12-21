@@ -42,6 +42,13 @@ wait_new() { # label, after-number
   for _ in $(seq 1 24); do k="$(find_new "$1" "$2")"; [[ -n "$k" ]] && { echo "$k"; return 0; }; sleep 5; done
   return 1
 }
+# With E2E_CAPTURE=<dir>, saves what each screen's resolver returns at each step (for scripts/render-ui.mjs).
+CAPDIR="${E2E_CAPTURE:-}"
+[[ -n "$CAPDIR" ]] && mkdir -p "$CAPDIR"
+cap() { # name, resolver, [payload json]
+  [[ -z "$CAPDIR" ]] && return 0
+  H resolver "$(jq -nc --arg n "$2" --argjson p "${3:-}" '{name: $n, payload: $p}' 2>/dev/null || jq -nc --arg n "$2" '{name: $n, payload: {}}')" > "$CAPDIR/$1.json"
+}
 approval_id() { J GET "/rest/servicedeskapi/request/$1/approval" | jq -r '.values[] | select(.finalDecision == "pending") | .id' | head -1; }
 intake() { # file, name, [machine], [token] -> "HTTP body"
   # Built with printf, not jq --arg: a 4 MB argument is too long for the shell.
@@ -62,11 +69,13 @@ check "workflow has the approval step" "$(jq -r '[.workflows[0].statuses[] | sel
 
 echo "== Sample cell"
 H reset-sample > /dev/null
+cap overview-empty overview; cap setup-empty setup-status; cap activity-empty activity
 r="$(H add-sample "$(jq -nc --arg a "$ME" '{accountId: $a}')")"
 check "both sample robots signed off" "$(jq -r '[.[].outcome] | join(",")' <<< "$r")" "first-backup,first-backup"
 sleep 8
 r="$(H overview)"
 check "both machines match sign-off" "$(jq -r '[.machines[] | select(.sample) | .state] | join(",")' <<< "$r")" "matches,matches"
+cap overview-matching overview; cap machine-b-matching machine '{"id":"robot-b"}'
 BASE="$(newest_key)"; BASE_N="${BASE##*-}"; [[ "$BASE" == "none" ]] && BASE_N=0
 
 echo "== Night backup from Robot B"
@@ -78,17 +87,22 @@ B1="$(wait_new mcl-behaviour "$BASE_N")" && ok "program record opened: $B1" || b
 wait_status "$S1" "Waiting for approval" "safety record goes to approval"
 check "safety record has the found file attached" "$(attachments_of "$S1")" "found-default.installation"
 check "program record is under review" "$(status_of "$B1")" "Under review"
+cap overview-night overview; cap machine-b-night machine '{"id":"robot-b"}'
+cap record-s1-waiting record "{\"issueKey\":\"$S1\"}"; cap record-b1-review record "{\"issueKey\":\"$B1\"}"
+cap setup-night setup-status; cap activity-night activity
 
 echo "== Safety engineer declines"
 J POST "/rest/servicedeskapi/request/$S1/approval/$(approval_id "$S1")" '{"decision":"decline"}' > /dev/null
 wait_status "$S1" "Restore required" "decline requires a restore"
 sleep 5
 contains "restore kit attached" "$(attachments_of "$S1")" "default.installation,found-default.installation"
+cap record-s1-restore record "{\"issueKey\":\"$S1\"}"
 
 echo "== Next backup: safety configuration restored"
 r="$(H next-sample "$(jq -nc --arg a "$ME" '{accountId: $a}')")"
 check "next backup differs only in the program" "$(jq -r '.result.outcome' <<< "$r")" "differs-program"
 wait_status "$S1" "Restored" "backup verifies the restore"
+sleep 3; cap record-s1-restored record "{\"issueKey\":\"$S1\"}"
 
 echo "== Owner accepts the program change"
 r="$(J POST "/rest/api/3/issue/$B1/transitions" '{"transition":{"id":"11"}}')"
@@ -96,19 +110,27 @@ contains "validator blocks accepting without a reason" "$r" "Record why this cha
 J PUT "/rest/api/3/issue/$B1/properties/mcl-decision" '{"decision":"accept","reason":"Faster pulley moves trialled on day shift; cycle time OK, no collisions."}' > /dev/null
 J POST "/rest/api/3/issue/$B1/transitions" '{"transition":{"id":"11"}}' > /dev/null
 wait_status "$B1" "Accepted into baseline" "accepting with a reason works"
+sleep 15; cap record-b1-accepted record "{\"issueKey\":\"$B1\"}"
 
 echo "== Robot A gripper change, approved"
 r="$(H next-sample "$(jq -nc --arg a "$ME" '{accountId: $a}')")"
 check "gripper backup differs in safety" "$(jq -r '.result.outcome' <<< "$r")" "differs-safety"
 S2="$(wait_new mcl-safety "${S1##*-}")" && ok "safety record opened: $S2" || bad "no second safety record"
 wait_status "$S2" "Waiting for approval" "second safety record goes to approval"
+cap record-s2-waiting record "{\"issueKey\":\"$S2\"}"
 J POST "/rest/servicedeskapi/request/$S2/approval/$(approval_id "$S2")" '{"decision":"approve"}' > /dev/null
 wait_status "$S2" "Accepted into baseline" "approval accepts the change"
-sleep 8
-r="$(H machine '{"id":"robot-a"}')"
+# The status trigger, queue and handler run after Jira shows the new status: wait for the machine to catch up.
+for _ in $(seq 1 12); do
+  r="$(H machine '{"id":"robot-a"}')"
+  [[ "$(jq -r '.machine.checksum' <<< "$r" 2>/dev/null)" == "1475618907" ]] && break
+  sleep 5
+done
 check "Robot A's signed-off checksum is the approved one" "$(jq -r '.machine.checksum' <<< "$r")" "1475618907"
 check "Robot A's safety history has 2 versions" "$(jq -r '.safetyHistory | length' <<< "$r")" "2"
 check "Robot A matches sign-off" "$(jq -r '.machine.state' <<< "$r")" "matches"
+cap record-s2-accepted record "{\"issueKey\":\"$S2\"}"; cap machine-a-final machine '{"id":"robot-a"}'
+cap overview-final overview; cap setup-final setup-status; cap activity-final activity
 
 echo "== Backup address (web trigger)"
 node "$APP/tools/sample-zip.mjs" "$WORK/zips" > /dev/null

@@ -9,6 +9,7 @@ import { getConfig, saveConfig, setToken, listEvents } from './store.js';
 import { addSampleCell, sendNextSample, resetSample } from './sample.js';
 import { overview, machineDetail, recordDetail } from './views.js';
 import { READ_ACTIONS } from './actions.js';
+import { READ_RESOLVERS } from './resolvers.js';
 
 const header = (req, name) => {
   const k = Object.keys(req.headers || {}).find((h) => h.toLowerCase() === name);
@@ -43,6 +44,12 @@ const OPS = {
   machine: (b) => machineDetail(b.id),
   record: (b) => recordDetail(b.key),
   events: async (b) => (await listEvents(b.machineId)).slice(0, b.limit || 20),
+  // What a screen's resolver returns, for rendering the screens locally (scripts/render-ui.mjs capture).
+  resolver: (b) => {
+    const fn = READ_RESOLVERS[b.name];
+    if (!fn) throw new Error(`unknown resolver ${b.name}`);
+    return fn({ payload: b.payload || {}, context: { extension: { issue: b.issueKey ? { key: b.issueKey } : undefined } } });
+  },
   action: (b) => {
     const fn = READ_ACTIONS[b.name];
     if (!fn) throw new Error(`unknown action ${b.name}`);
@@ -60,7 +67,11 @@ export async function harness(req) {
   if (!op) return { outputKey: 'bad-request' };
   try {
     const result = await op(body);
-    console.log(`HARNESS ${run} ${body.op} OK ${JSON.stringify(result ?? null)}`);
+    // Long results are logged in numbered parts (log lines have a size limit); scripts/harness.sh joins them.
+    const text = JSON.stringify(result ?? null);
+    const size = 6000;
+    const parts = Math.max(1, Math.ceil(text.length / size));
+    for (let i = 0; i < parts; i += 1) console.log(`HARNESS ${run} ${body.op} OK ${i + 1}/${parts} ${text.slice(i * size, (i + 1) * size)}`);
     return { outputKey: 'ok' };
   } catch (e) {
     console.error(`HARNESS ${run} ${body.op} FAILED ${e?.stack || e}`);

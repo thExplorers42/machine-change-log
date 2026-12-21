@@ -225,7 +225,11 @@ async function ensureRequestType(serviceDeskId, issueTypeId) {
   for (const r of list.values || []) {
     if (r.name === 'Machine change') continue;
     try { await jira('DELETE', route`/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype/${r.id}`, undefined, { headers: experimental }); }
-    catch (e) { console.warn(`Could not remove template request type ${r.name}: ${e.message}`); }
+    catch (e) {
+      // The email channel's request type cannot be removed (400); it is not shown on the portal.
+      if (e.status === 400) console.info(`Kept request type ${r.name}: Jira does not allow removing it.`);
+      else console.warn(`Could not remove template request type ${r.name}: ${e.message}`);
+    }
   }
   if (ours) return ours.id;
   const created = await jira('POST', route`/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype`, {

@@ -29,7 +29,7 @@ function SetupCard({ onDone }) {
   };
   return (
     <Section title="Set up">
-      <Text>Setup creates a Jira Service Management project for machine change records, with a workflow that sends safety changes to an approver. It also creates the address your backup script sends backups to. Nothing else on the site is changed.</Text>
+      <Text>Setup creates a Jira Service Management project for machine change records, with a workflow that sends safety changes to an approver, and the address your backup script sends backups to. It adds the issue type and workflow statuses it needs if they do not exist yet. Nothing that already exists is changed.</Text>
       <List type="unordered">
         <ListItem><Text>Service project <Strong>Machine changes</Strong> with request type <Strong>Machine change</Strong></Text></ListItem>
         <ListItem><Text>Workflow: Under review → Waiting for approval → Accepted into baseline, or Restore required → Restored</Text></ListItem>
@@ -75,29 +75,36 @@ function SampleCell({ status, onChange }) {
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useState(null);
   const [error, setError] = useState(null);
-  const act = async (name, label) => {
+  const act = async (name) => {
     setBusy(name); setError(null); setMsg(null);
     try {
       const r = await call(name);
-      if (name === 'next-sample') setMsg(r.done ? 'All sample backups have been sent.' : `${r.title}: ${r.detail}`);
-      if (name === 'add-sample') setMsg('Robot A and Robot B were added. Their first backups become the signed-off configuration.');
-      if (name === 'reset-sample') setMsg(`Removed: ${(r.removed || []).join(', ') || 'nothing'}. Change records in Jira are kept.`);
+      if (name === 'next-sample') setMsg(r.done ? 'All sample backups have been sent.' : `Sent: ${r.title}. ${r.detail} Open the Machines page or the records in ${status.projectKey} to follow it.`);
+      if (name === 'add-sample') setMsg('Robot A and Robot B were added. Their first backups are their signed-off configuration.');
+      if (name === 'reset-sample') setMsg(`Removed ${(r.removed || []).join(' and ') || 'nothing'}. Change records in Jira are kept.`);
       await onChange();
     } catch (e) { setError(e.message); }
     setBusy(null);
   };
   const next = status.nextSample;
+  const added = status.sampleMachines > 0;
   return (
     <Section title="Sample cell">
       <Text>Try the app with real backups from two UR5e robots (public O2AC dataset, MIT licence). The file contents are real; the order in which they arrive is staged.</Text>
-      <Inline space="space.100" shouldWrap>
-        <LoadingButton isLoading={busy === 'add-sample'} isDisabled={Boolean(busy)} onClick={() => act('add-sample')}>Add sample cell</LoadingButton>
-        <LoadingButton appearance="primary" isLoading={busy === 'next-sample'} isDisabled={Boolean(busy) || !next || !status.sampleStarted} onClick={() => act('next-sample')}>
-          {next ? `Send sample backup ${next.index} of ${next.total}` : 'All sample backups sent'}
-        </LoadingButton>
-        <LoadingButton appearance="subtle" isLoading={busy === 'reset-sample'} isDisabled={Boolean(busy)} onClick={() => act('reset-sample')}>Reset sample data</LoadingButton>
-      </Inline>
-      {next && status.sampleStarted ? <Muted>Next: {next.title}. {next.detail}</Muted> : null}
+      {!added ? (
+        <Stack space="space.100">
+          <Text>Adds Robot A and Robot B with their signed-off configuration. Then send three backups, one at a time: a night-shift safety change, the restore that follows, and a gripper change to approve.</Text>
+          <Inline><LoadingButton appearance="primary" isLoading={busy === 'add-sample'} isDisabled={Boolean(busy)} onClick={() => act('add-sample')}>Add sample cell</LoadingButton></Inline>
+        </Stack>
+      ) : (
+        <Stack space="space.100">
+          {next ? <Text><Strong>Next ({next.index} of {next.total}): {next.title}.</Strong> {next.detail}</Text> : <Text>All {status.sampleSteps || 3} sample backups were sent.</Text>}
+          <Inline space="space.100" shouldWrap>
+            {next ? <LoadingButton appearance="primary" isLoading={busy === 'next-sample'} isDisabled={Boolean(busy)} onClick={() => act('next-sample')}>Send sample backup {next.index} of {next.total}</LoadingButton> : null}
+            <LoadingButton appearance={next ? 'subtle' : 'default'} isLoading={busy === 'reset-sample'} isDisabled={Boolean(busy)} onClick={() => act('reset-sample')}>Remove sample cell</LoadingButton>
+          </Inline>
+        </Stack>
+      )}
       {msg ? <SectionMessage appearance="success"><Text>{msg}</Text></SectionMessage> : null}
       <ErrorMessage error={error} />
     </Section>
@@ -134,7 +141,7 @@ function Activity() {
   useEffect(() => { call('activity').then((r) => setEvents(r.events)).catch(() => setEvents([])); }, []);
   if (!events) return <Loading />;
   const rows = events.map((e, i) => ({ key: `${e.at}-${i}`, cells: [
-    { key: 'at', content: <Text>{fmtDate(e.at)}</Text> }, { key: 'm', content: <Text>{e.machineId}</Text> },
+    { key: 'at', content: <Text>{fmtDate(e.at)}</Text> }, { key: 'm', content: <Text>{e.machineName || e.machineId}</Text> },
     { key: 's', content: <Text>{e.summary || e.type}</Text> },
     { key: 'r', content: e.issueKey ? <Link href={`/browse/${e.issueKey}`}>{e.issueKey}</Link> : <Muted>—</Muted> },
   ] }));

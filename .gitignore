@@ -3,3 +3,7 @@ node_modules/
 *.log
 .DS_Store
 data/raw/
+.dev/
+tools/ui-preview/node_modules/
+tools/ui-preview/shots/
+tools/ui-preview/bundle.*

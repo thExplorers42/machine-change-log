@@ -77,5 +77,5 @@ export function summarySentence(machines) {
   return parts.join(' ');
 }
 
-export const Muted = ({ children }) => <Text color="color.text.subtlest">{children}</Text>;
+export const Muted = ({ children }) => <Text color="color.text.subtle">{children}</Text>;
 export { Stack };

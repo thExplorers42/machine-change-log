@@ -18,12 +18,20 @@ const TYPE_LABEL = {
   'machine-added': 'Machine added',
 };
 
+const RECORD_STATUS = { 'waiting-approval': 'waiting for approval', 'under-review': 'under review', 'restore-required': 'restore required' };
+
 function recordLinks(records) {
   if (!records?.length) return <Muted>None</Muted>;
+  const sorted = [...records].sort((a, b) => (a.unit === 'safety' ? -1 : 0) - (b.unit === 'safety' ? -1 : 0));
   return (
-    <Inline space="space.100">
-      {records.map((r) => <Link key={r.key} href={`/browse/${r.key}`}>{r.key}</Link>)}
-    </Inline>
+    <Stack space="space.050">
+      {sorted.map((r) => (
+        <Inline key={r.key} space="space.075" alignBlock="baseline" shouldWrap>
+          <Link href={`/browse/${r.key}`}>{r.key}</Link>
+          <Muted>{r.unit === 'safety' ? 'safety' : 'program'}{RECORD_STATUS[r.status] ? `, ${RECORD_STATUS[r.status]}` : ''}</Muted>
+        </Inline>
+      ))}
+    </Stack>
   );
 }
 
@@ -43,8 +51,11 @@ function MachineTable({ machines, onOpen }) {
     key: m.id,
     cells: [
       { key: 'machine', content: (
-        <Stack space="space.025">
-          <Button appearance="link" spacing="none" onClick={() => onOpen(m.id)}>{m.name}</Button>
+        <Stack space="space.025" alignInline="start">
+          <Inline space="space.075" alignBlock="center">
+            <Button appearance="link" spacing="none" onClick={() => onOpen(m.id)}>{m.name}</Button>
+            {m.sample ? <Lozenge>Sample</Lozenge> : null}
+          </Inline>
           <Muted>{m.cell || '—'}</Muted>
         </Stack>
       ) },
@@ -53,7 +64,7 @@ function MachineTable({ machines, onOpen }) {
       { key: 'checksum', content: m.checksum ? (
         <Stack space="space.025">
           <Code>{m.checksum}</Code>
-          {m.latestChecksum && m.latestChecksum !== m.checksum ? <Text>found <Code>{m.latestChecksum}</Code></Text> : null}
+          {m.latestChecksum && m.latestChecksum !== m.checksum ? <Text color="color.text.danger">found <Code>{m.latestChecksum}</Code></Text> : null}
         </Stack>
       ) : <Muted>—</Muted> },
       { key: 'backup', content: (
@@ -219,7 +230,7 @@ function App() {
   if (!data) return <Loading />;
   if (open) return <MachineDetail id={open} onBack={() => { setOpen(null); load(); }} />;
   if (!data.ready) {
-    return <EmptyState header="Machine Change Log is not set up" description="A Jira admin can set it up in Apps > Manage your apps > Machine Change Log." />;
+    return <EmptyState header="Machine Change Log is not set up" description="A Jira admin can set it up in Jira settings → Apps → Machine Change Log." />;
   }
   return (
     <Stack space="space.200">
@@ -239,7 +250,7 @@ function App() {
       {data.machines.length ? <MachineTable machines={data.machines} onOpen={setOpen} /> : (
         <EmptyState
           header="No machines yet"
-          description="Machines appear when their first backup arrives: from the backup script (see Settings), or with Upload a backup. A Jira admin can also add a sample cell with two real UR5e robots in Settings."
+          description="A machine appears when its first backup arrives, from your backup script or with Upload a backup. That first backup becomes its signed-off configuration. To try the app first, a Jira admin can add a sample cell with two real UR5e robots in Jira settings → Apps → Machine Change Log."
         />
       )}
       <ModalTransition>

@@ -4,7 +4,7 @@ import { getConfig, listMachines, getMachine, listEvents, getRecord, loadModels,
 import { compareSnapshots } from './engine/compare.js';
 import { RULES } from './engine/rules.js';
 import { computeState, STATE_LABEL, findMachine } from './machines.js';
-import { jira, getApprovals } from './jira.js';
+import { jira, getApprovals, getIssueProperty } from './jira.js';
 
 export function machineSummary(m, cfg) {
   const { state, overdue } = computeState(m, cfg?.overdueDays);
@@ -58,12 +58,14 @@ export async function recordDetail(issueKey) {
   const statusId = String(issue.fields.status.id);
   const statusKey = Object.keys(cfg.statuses).find((k) => String(cfg.statuses[k]) === statusId) || null;
   const approvals = await getApprovals(issueKey);
+  const decision = await getIssueProperty(issueKey, 'mcl-decision');
   const rules = [...new Set(rec.changes.map((c) => c.rule))].map((id) => ({ id, ...RULES[id] }));
   return {
     issueKey, summary: issue.fields.summary, created: issue.fields.created, unit: rec.unit,
     status: { id: statusId, key: statusKey, name: issue.fields.status.name, category: issue.fields.status.statusCategory?.key },
     machine: m ? machineSummary(m, cfg) : null,
     changes: rec.changes, rules, files: rec.files, openedAt: rec.openedAt,
+    decision: decision?.reason ? { decision: decision.decision || null, reason: decision.reason } : null,
     approvals: approvals.map((a) => ({ name: a.name, finalDecision: a.finalDecision, approvers: (a.approvers || []).map((x) => ({ name: x.approver?.displayName, decision: x.approverDecision })) })),
   };
 }

@@ -28,3 +28,35 @@ Each decision: what, why, what it costs. Newest last.
 12. **Product name "Machine Change Log"**, agent "Machine Change Reviewer", MCP server `machine-change-log`: distinct
     on the shared site and searchable on the Marketplace.
 13. **UI Kit only** (no Custom UI) for consistency with Atlassian design and less surface to test.
+
+## Build decisions (2026-12-21)
+
+14. **Approvals use `approvalConfiguration` on the workflow status**, not status properties. The workflows API rejects
+    the old `approval.*` properties (deprecated, CHANGE-1656). This replaces "configured by status properties" in 6.
+    Verified on the site: the approval is created when a record enters "Waiting for approval"; approve or decline
+    moves it on its own.
+15. **No portal attachment intake.** Request types created by the API get only a Summary field, with no attachment
+    field and no update API. Backups arrive through the backup address (web trigger) or the upload on the Machines
+    page. This replaces 5.
+16. **Web trigger with static responses and our own token.** Static outputs keep the app eligible for Runs on
+    Atlassian. The token is a header (`X-MCL-Token`), compared in constant time. HMAC-signed web triggers exist, but a
+    plant's backup script can send a header with one curl line and cannot easily sign requests.
+17. **Forge KVS only.** Parsed models, files (base64) and records are stored as JSON, in chunks when large. Files are
+    small (KB), so Object Store and custom entities were not needed. This replaces 9.
+18. **One queue with a per-machine concurrency key (limit 1).** Backups from one machine are compared in arrival order,
+    never in parallel. The consumer is idempotent (it remembers the last 30 processed backups), because delivery is
+    at least once.
+19. **Setup is additive.** It reuses global statuses and the "Machine change" issue type by name, or creates them. The
+    workflow, workflow scheme and issue type scheme belong to the project it creates. It never edits objects that
+    already exist, and it resumes where it stopped if a step fails.
+20. **The status trigger filters on the record's issue property** (`event.runtime.issue.properties['mcl-record']
+    .machineId`, a Preview feature) and puts the machine id in the payload. Filtering on labels failed live: the
+    expression errors when an issue has no labels.
+21. **A development test harness**, a web trigger that does nothing unless the `MCL_HARNESS_KEY` environment variable
+    is set (only in the development environment). It runs the admin-page steps for `scripts/e2e.sh`, because no browser
+    signed in to the site is available. Results go to the function log only.
+22. **Decisions are recorded in the record itself.** "Accept into baseline" needs a reason in the `mcl-decision` issue
+    property, enforced by a Forge workflow validator. This works from the panel, a board drag or the REST API. Safety
+    records can only be accepted through the approval.
+23. **Sample story: Robot A's installation pair runs in reverse** (free_default → wrs2020.10), so the demo has one
+    safety change an engineer would approve: lighter payload plus an added safeguard reset input. See DATA.md.
