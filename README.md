@@ -62,9 +62,18 @@ Who this is for, with their day step by step: [USER.md](USER.md). The app does n
 
 No AI decides anything about safety. A difference is a safety difference because of which setting changed, by a rule with a published source. Rovo only answers questions and drafts review notes.
 
+| | |
+|---|---|
+| ![The safety record's Machine change panel: six safety differences, each with why it matters and its source, waiting for approval](submission/screens/04-safety-panel.png) | ![Rovo chat with Machine Change Reviewer drafting a review note for the safety record](submission/screens/05-rovo-review-note.png) |
+| **The safety record.** Each difference, why it matters and its published source. It waits for the safety engineer. | **Rovo does the paperwork.** The agent drafts the review note and posts it only after you confirm. |
+| ![The safety record closed as Restored after the next backup matched sign-off](submission/screens/10-restored.png) | ![Robot B's timeline from sign-off to the restore, with who decided and why](submission/screens/12-robot-b-timeline.png) |
+| **The machine proves the restore.** The next backup matches sign-off, so the record closes itself. | **The record that was missing.** Robot B's timeline, with who decided what and why. |
+
+More screens: [submission/screens/](submission/screens/) (taken from the live site; names blurred, the backup address replaced with a placeholder).
+
 ## Try it (judges)
 
-Needs a Jira Cloud site with Jira Service Management, and Rovo for the agent. Full steps with screenshots: [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md).
+Needs a Jira Cloud site with Jira Service Management, and Rovo for the agent. Full steps, with what you should see at each one: [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md).
 
 ### 1. Install
 
@@ -80,7 +89,7 @@ forge install -e production --product jira --site <your-site>.atlassian.net
 
 ### 2. Set up (about half a minute)
 
-In Jira, open **Settings (gear) → Apps → Machine Change Log** (Jira also offers it as the app's *Get started* page after install).
+In Jira, open **Settings (⚙) › Marketplace apps**, then **Machine Change Log** in the sidebar's **Apps** list (Jira also offers it as the app's *Get started* page after install).
 
 1. **Set up Machine Change Log.** Keep the project key `MCL` or choose another. You become the default safety approver (change it under **Sign-off**).
 2. **Sample cell → Add sample cell.** Adds Robot A and Robot B, two real UR5e robots from the public O2AC dataset (MIT licence). Their first backups are their signed-off configuration.
@@ -100,11 +109,11 @@ Open Rovo chat, choose **Machine Change Reviewer** and ask "Which machines diffe
 
 ### 5. MCP tools
 
-A site admin turns the tools on once: **admin.atlassian.com → Apps → Sites → your site → Connected apps → Machine Change Log → Enable tools**. Then add `https://mcp.atlassian.com/forge/<app id>` as a remote MCP server in an MCP client (for example Claude: Settings → Connectors → Add custom connector), sign in, allow access, and ask "Which machines differ from sign-off?". Tools: `list-machines`, `get-machine-status`, `get-change-record`, `get-safety-history`, `search-changes`.
+A site admin turns the tools on once: **admin.atlassian.com › Apps › Sites › your site › Connected apps › Machine Change Log › View app details › Tools › Enable tools**. Then add `https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3` (your own app id if you registered your own copy) as a remote MCP server in an MCP client (for example Claude: Settings → Connectors → Add custom connector), sign in, allow access, and ask "Which machines differ from sign-off?". Tools: `list-machines`, `get-machine-status`, `get-change-record`, `get-safety-history`, `search-changes`.
 
 ### Send a real backup (optional)
 
-**Settings → Apps → Machine Change Log → Backup address** shows the address and a token, with a ready-made line for Linux and macOS and one for Windows PowerShell:
+**Settings (⚙) › Marketplace apps › Machine Change Log › Backup address** shows the address and a token, with a ready-made line for Linux and macOS and one for Windows PowerShell:
 
 ```sh
 tar -czf - -C /path/to/robot/programs . | base64 | \
@@ -222,9 +231,12 @@ Storage is Forge's key-value store; the intake token is kept as a Forge secret. 
 
 ## Tests and proof
 
-- `cd app && npm test`: 13 unit tests of the engine on the real files.
-- `scripts/e2e.sh`: the whole journey on a live site, from setup to the last backup, through Jira REST as a person would and the backup address as a script would (41 checks). Results: [proof/](proof/).
-- Rovo agent questions answered on the demo site, with the action calls in `forge logs`: [proof/rovo-agent.txt](proof/rovo-agent.txt).
+- `cd app && npm test`: 19 unit tests: the engine on the real files, and the agent's filters.
+- `scripts/e2e.sh`: the whole journey on a live site, from setup to the last backup, through Jira REST as a person would and the backup address as a script would. 41 of 41 on a clean site, 40 of 40 after a fresh install: [proof/](proof/).
+- `scripts/film-rehearsal.sh`: the demo film's order, checked step by step (11 of 11).
+- Rovo agent: questions answered and a review note posted after Rovo's confirmation, with the action calls in `forge logs`: [proof/rovo-agent.txt](proof/rovo-agent.txt).
+- MCP tools: all five called from an outside MCP client after OAuth, with the matching `forge logs` lines: [proof/mcp-tools.txt](proof/mcp-tools.txt).
+- Timing: the reply in about 2 s, both records about 8 s after the backup is sent: [proof/timing.txt](proof/timing.txt).
 
 ## Limits
 
@@ -239,8 +251,9 @@ Storage is Forge's key-value store; the intake token is kept as a Forge secret. 
 |---|---|
 | `app/` | The Forge app: `manifest.yml`, `src/` (engine, intake, setup, UI), `skills/` (Rovo skill), `test/` |
 | `mcp-skill/SKILL.md` | Open skill for outside AI agents that use the MCP tools |
-| `scripts/` | `e2e.sh` (live journey), `harness.sh` (development test harness), `reset-site.sh`, `demo-state.sh` |
-| `submission/` | Devpost text, judge install steps, demo script, diagrams |
+| `scripts/` | `e2e.sh` (live journey), `harness.sh` (development test harness), `reset-site.sh`, `demo-state.sh`, `film-backup.sh` and `film-rehearsal.sh` (the demo film), `gallery.sh` (screenshots from the live site), `measure-backup.sh` |
+| `proof/` | Results of the live runs, and the `forge logs` lines for Rovo and MCP |
+| `submission/` | Devpost text, judge install steps, demo script and story brief, diagrams, screens |
 | `data/` | The real source files and their licences |
 | `USER.md`, `DATA.md`, `EVIDENCE.md`, `SPEC.md`, `DECISIONS.md` | Who it is for, data, rule sources, design, decisions |
 

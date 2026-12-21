@@ -132,6 +132,7 @@ async function createRecord(cfg, machine, unit, changes, snapshot) {
   };
   if (unit === 'safety' && cfg.approvers?.length) fields[cfg.fields.approvers] = cfg.approvers.map((accountId) => ({ accountId }));
   if (unit === 'behaviour' && machine.ownerAccountId) fields.assignee = { accountId: machine.ownerAccountId };
+  const t0 = Date.now();
   const created = await jira('POST', route`/rest/api/3/issue`, { fields });
   const issueKey = created.key;
   await setIssueProperty(issueKey, 'mcl-record', { machineId: machine.id, unit, version: 1 });
@@ -159,6 +160,7 @@ async function createRecord(cfg, machine, unit, changes, snapshot) {
   const rec = await getRecord(issueKey);
   rec.status = status;
   await saveRecord(rec);
+  console.log(`Opened ${issueKey} (${unit}) in ${secs(Date.now() - t0)} s`);
   return { key: issueKey, status };
 }
 
@@ -189,6 +191,8 @@ export async function reconcile(machineId, snapId) {
   if (!cfg?.ready || !machine || !snapshot) return;
   machine.processed = machine.processed || [];
   if (machine.processed.includes(snapId)) return;
+  const started = Date.now();
+  console.log(`Comparing backup ${snapId} of ${machineId}, ${secs(started - Date.parse(snapshot.receivedAt))} s after it arrived`);
   if (machine.latest && machine.latest.receivedAt > snapshot.receivedAt) {
     await logEvent(machineId, 'backup', { at: snapshot.receivedAt, summary: 'An older backup arrived late; it was stored but not compared.', snapshotId: snapId });
     machine.processed = [...machine.processed, snapId].slice(-30);
@@ -283,7 +287,10 @@ export async function reconcile(machineId, snapId) {
     at: snapshot.receivedAt, snapshotId: snapId, source: snapshot.source, checksum: snapshot.checksum, software: snapshot.software,
     summary: parts.length ? `Backup differs from sign-off: ${parts.join(', ')}.` : 'Backup matches the signed-off configuration.',
   });
+  console.log(`Backup ${snapId} of ${machineId} done in ${secs(Date.now() - started)} s, ${secs(Date.now() - Date.parse(snapshot.receivedAt))} s after it arrived`);
 }
+
+const secs = (ms) => (ms / 1000).toFixed(1);
 
 // ---------------- decisions made in Jira ----------------
 

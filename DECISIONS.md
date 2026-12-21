@@ -113,3 +113,23 @@ Each decision: what, why, what it costs. Newest last.
     names and truncated the Sample tag. Model and serial now sit under the machine name, the sign-off date under the
     checksum, and a differing checksum reads "found 2748684593" on one line. Checked in the real host at 1440, 1024
     and 800 px (2026-12-21).
+35. **Timing claims come from the app's own logs.** The backup consumer logs when it starts comparing a backup, when
+    each record is open and when it is done. Across four runs the reply took about 2 s and both records existed about
+    8 s after the backup was sent; the first run after a quiet spell took longer (cold start). Records sometimes
+    appeared in Jira search 10 to 50 s later than they existed, so scripts poll records by key, and the text says
+    "about 8 seconds" only for the records themselves (`proof/timing.txt`).
+36. **Gallery images are taken from the live site in the film's order, masked in the page and cropped.**
+    `scripts/gallery.sh` resets the project, sends the night backup through the real backup address, and holds the
+    shared browser only for three short runs, with the decline, the accepted program change and the restore backup
+    in between. `scripts/live/mask.js` blurs the account's name, replaces the backup address and site host with
+    placeholders, and hides the development "DEV" badges (production shows none) and Jira's floating Rovo button.
+    `scripts/gallery-crop.py` cuts off Jira's top bar and sidebar, which list other apps on the shared site. The
+    first batch showed the real web trigger address in two settings shots, because the mask only knew the older
+    `atlassian-dev.net` host; the mask now covers `*.webtrigger.atlassian.app`, those captures were deleted, and no
+    committed file ever held the address (checked with `git grep`).
+37. **Production is deployed and stays clean.** Judges install production (2.0.0, eligible for Runs on Atlassian).
+    It has no environment variables, so the development test harness is inert there, and nothing in the code depends
+    on the environment.
+38. **The judge guide follows the film's order.** The program change is accepted before the restore backup, so the
+    restore backup answers "matches", MCL-1 closes as Restored and the Machines page says "Both machines match their
+    signed-off configuration", exactly as in the video. The README keeps the shorter order that the e2e test runs.

@@ -1,0 +1,27 @@
+# How long a backup takes to become Jira records, 2026-12-21 (UTC), development environment on the demo site
+# Each run: scripts/demo-state.sh (clean project, sample cell signed off), then scripts/measure-backup.sh, which sends
+# Robot B's night backup (28 KB as sent: tar.gz, base64) to the backup address the way a plant's script does and polls Jira.
+# The app's own processing time is from its log lines in `forge logs` (added in this session: "Comparing backup ...",
+# "Opened MCL-n ...", "... done in").
+
+run  at     reply   both records exist   safety record waiting   Jira search lists both   app: arrived -> done
+1    08:01  3.9 s   (not measured)       (not measured)          50.1 s                   (no log lines yet)
+2    08:05  3.8 s   (not measured)       (not measured)          10.4 s                   7.0 s
+3    08:07  2.0 s   (not measured)       (not measured)          32.8 s                   6.2 s
+4    08:09  1.9 s   7.9 s                7.9 s                   24.0 s                   6.1 s
+
+# Reading it:
+# - The reply ("Received. The safety configuration and programs differ from sign-off. ...") comes back in 2 to 4 s:
+#   the web trigger parses the backup and compares it before it answers.
+# - The queue consumer starts about 1 s after the backup arrives and opens both records in about 5.5 s
+#   (safety record about 3 s including attachments and the move to approval, program record about 2 s).
+# - Runs 1 to 3 polled Jira's search, which is indexed and lags behind; run 4 also read the records by key, which
+#   showed them complete 7.9 s after the backup was sent while search took 24 s to list them. Jira's queues use the
+#   same search, so a person may see the records in the queue 10 to 50 s after the backup; opening a record by its
+#   key shows it at once.
+
+# forge logs for run 4:
+INFO    2026-12-21T08:09:47.611Z d808e9bf-0ac1-4f1d-af4d-88e88ffb7e3c Comparing backup robot-b:01797840586833 of robot-b, 0.8 s after it arrived
+INFO    2026-12-21T08:09:50.795Z d808e9bf-0ac1-4f1d-af4d-88e88ffb7e3c Opened MCL-1 (safety) in 3.0 s
+INFO    2026-12-21T08:09:52.814Z d808e9bf-0ac1-4f1d-af4d-88e88ffb7e3c Opened MCL-2 (behaviour) in 2.0 s
+INFO    2026-12-21T08:09:52.894Z d808e9bf-0ac1-4f1d-af4d-88e88ffb7e3c Backup robot-b:01797840586833 of robot-b done in 5.3 s, 6.1 s after it arrived
