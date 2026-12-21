@@ -75,8 +75,8 @@ plays it again.
 
    ![Settings after setup](submission/usage/02-set-up.png)
 
-   - **Backups:** backups received per day for 14 days, split into matching and different; the address, the token hidden
-     as `X-MCL-Token: <token>` until **Show token**, **Create a new token** (stops the old one; **not re-checked on
+   - **Backups:** backups received per day for 7 days, split into matching and different; the address, the token hidden
+     as `X-MCL-Token: <token>` until **Show token**, **Replace token** (stops the old one; **not re-checked on
      production**), and the command for **Linux or macOS** or **Windows**.
    - **Sign-off:** **Safety approvers** (people picker) and the number of days without a backup after which a robot is
      overdue (1, 2, 3, 7 or 14), then **Save**.

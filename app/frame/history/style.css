@@ -1,7 +1,7 @@
 /* Atlassian design tokens arrive through view.theme.enable(); the fallbacks are the light theme's values. */
 html, body { margin: 0; background: transparent; }
 body { font-family: var(--ds-font-family-body, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif); overflow: hidden; }
-#root { width: 100%; height: 236px; }
+#root { width: 100%; }
 svg { display: block; }
 text { fill: var(--ds-text, #292a2e); font-size: 12px; }
 .sub { fill: var(--ds-text-subtlest, #6b6e76); font-size: 11px; }
@@ -10,7 +10,7 @@ text { fill: var(--ds-text, #292a2e); font-size: 12px; }
 .axis { stroke: var(--ds-border, #dddee1); stroke-width: 1; }
 .guide { stroke: var(--ds-border, #dddee1); stroke-width: 1; stroke-dasharray: 2 4; }
 .track { fill: var(--ds-background-neutral, #0515240f); }
-.safety { fill: var(--ds-background-accent-red-subtle, #fd9891); }
+.safety { fill: var(--ds-background-accent-red-subtle, #f87168); }
 .program { fill: var(--ds-background-accent-orange-subtle, #fca700); }
 .open { fill: var(--ds-background-accent-blue-subtler, #cfe1fd); }
 .restore { fill: var(--ds-background-accent-red-subtler, #ffd5d2); }

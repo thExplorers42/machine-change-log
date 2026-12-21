@@ -38,7 +38,7 @@ const cap = (name) => {
   return data;
 };
 
-const activity = (name) => { const a = cap(name); return a.error ? a : { ...a, backupDays: backupsPerDay(a.events, 14, Date.parse(a.events[0]?.at || new Date().toISOString())) }; };
+const activity = (name) => { const a = cap(name); return a.error ? a : { ...a, backupDays: backupsPerDay(a.events, 7, Date.parse(a.events[0]?.at || new Date().toISOString())) }; };
 fs.writeFileSync(path.join(OUT, 'frame-events.json'), JSON.stringify({ 'machines-night': cap('machine-b-night').events, 'machines-final': cap('machine-a-final').events }));
 const NOT_SET_UP = { ready: false, hasToken: false, projectKey: null, approvers: [], overdueDays: 2, url: null, nextSample: null, sampleStarted: false, setupAt: null };
 const FIXTURES = {

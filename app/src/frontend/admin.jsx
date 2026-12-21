@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import ForgeReconcilerModule, {
   Stack, Inline, Heading, Text, Strong, Button, ButtonGroup, LinkButton, LoadingButton, SectionMessage, Textfield, Label, HelperMessage,
-  Box, CodeBlock, Code, Link, Lozenge, UserPicker, Select, DynamicTable, List, ListItem, EmptyState, ProgressBar, ProgressTracker,
-  StackBarChart, ModalTransition, Tabs, Tab, TabList, TabPanel, xcss,
+  Box, CodeBlock, Code, Link, UserPicker, Select, DynamicTable, List, ListItem, EmptyState, ProgressBar, ProgressTracker,
+  StackBarChart, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, Tabs, Tab, TabList, TabPanel, xcss,
 } from '@forge/react';
 
 // @forge/react is CommonJS; this works whichever way the bundler resolves the default import.
@@ -14,10 +14,10 @@ const Panel = ({ children, isNarrow }) => <Box paddingBlock="space.300" xcss={is
 const Field = ({ label, children }) => <Stack space="space.050"><Text size="small" weight="semibold" color="color.text.subtle">{label}</Text>{children}</Stack>;
 
 const TOUR = [
-  { title: 'Connect your backups', text: 'Add one line to the script that already saves your robot backups. The Backups tab has the line, with your address and token.' },
-  { title: 'Choose who signs off', text: 'Safety approvers approve or decline safety changes in Jira or in the customer portal. Set them on the Sign-off tab.' },
-  { title: 'Follow the results', text: 'Every robot and its state is on the Machines page of the service project. The Activity tab lists every backup and decision.' },
-  { title: 'Try it with example robots', text: 'The Example data tab adds two robots and three backups, so you can walk through a change before you connect your own.' },
+  { title: 'Connect your backups', text: 'Add one line to the script that already saves your robot backups. It is on the Backups tab.' },
+  { title: 'Choose who signs off', text: 'Set the people who approve or decline safety changes on the Sign-off tab.' },
+  { title: 'Follow the results', text: 'Open Machines shows every robot and its state. The Activity tab lists backups and decisions.' },
+  { title: 'Try it with example robots', text: 'The Example data tab adds two robots and three backups to walk through.' },
 ];
 
 function SetupScreen({ onDone, goneKey }) {
@@ -34,7 +34,7 @@ function SetupScreen({ onDone, goneKey }) {
       <Stack space="space.300">
         {goneKey ? (
           <SectionMessage appearance="warning" title={`The project ${goneKey} was deleted`}>
-            <Text>Set up again to create a new project. Machines and records of the deleted project are cleared. The settings, backup address and token stay.</Text>
+            <Text>Set up again to create a new project. Robots of the deleted project are cleared. Settings, backup address and token stay.</Text>
           </SectionMessage>
         ) : null}
         <Stack space="space.100">
@@ -61,13 +61,19 @@ function SetupScreen({ onDone, goneKey }) {
 function BackupChart({ days }) {
   if (!days) return <Loading />;
   const total = days.reduce((n, d) => n + d.matches + d.differs, 0);
-  if (!total) return <EmptyState header="No backups in the last 14 days" headingLevel={3} width="narrow" description="Add the command below to your backup script. Each backup then shows here." />;
+  if (!total) return (
+    <Stack space="space.050">
+      <Heading as="h3" size="small">Backups received</Heading>
+      <Text>None in the last 7 days. Add the command below to your backup script, and each backup shows here.</Text>
+    </Stack>
+  );
   const label = (d) => `${Number(d.slice(8))} ${fmtDay(d).split(' ')[1]}`;
   const data = days.flatMap((d) => [{ day: label(d.day), result: 'Match', backups: d.matches }, { day: label(d.day), result: 'Differ', backups: d.differs }]);
+  // The chart takes hex colours only: a token name is drawn as black in Jira. These are the theme's green and orange.
   return (
     <StackBarChart
-      title="Backups received" subtitle="Last 14 days" data={data} xAccessor="day" yAccessor="backups" colorAccessor="result" height={260} hideMenu
-      colorPalette={[{ key: 'Match', value: 'color.chart.success' }, { key: 'Differ', value: 'color.chart.warning' }]}
+      title="Backups received" subtitle="Last 7 days" data={data} xAccessor="day" yAccessor="backups" colorAccessor="result" height={260} hideMenu
+      colorPalette={[{ key: 'Match', value: '#82B536' }, { key: 'Differ', value: '#FCA700' }]}
     />
   );
 }
@@ -80,7 +86,9 @@ function Backups({ url, days }) {
   const command = os === 'unix'
     ? `tar -czf - -C /path/to/robot/programs . | base64 | \\\n  curl -sS -X POST -H "X-MCL-Token: ${shown}" --data-binary @- \\\n  "${url}?name=backup.tar.gz"`
     : `$b = [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\\backups\\robot-b.zip"))\nInvoke-RestMethod -Method Post -Body $b \`\n  -Headers @{ "X-MCL-Token" = "${shown}" } \`\n  -Uri "${url}?name=robot-b.zip"`;
-  const get = async (name) => { setBusy(name); try { setToken((await call(name)).token); } finally { setBusy(null); } };
+  const [replacing, setReplacing] = useState(false);
+  const [error, setError] = useState(null);
+  const get = async (name) => { setBusy(name); setError(null); try { setToken((await call(name)).token); } catch (e) { setError(e.message); } setBusy(null); setReplacing(false); };
   return (
     <Panel>
       <BackupChart days={days} />
@@ -96,13 +104,26 @@ function Backups({ url, days }) {
             <Button isSelected={os === 'win'} onClick={() => setOs('win')}>Windows</Button>
           </ButtonGroup>
           <Inline space="space.100">
-            <LoadingButton isLoading={busy === 'reveal-token'} isDisabled={Boolean(token)} onClick={() => get('reveal-token')}>{token ? 'Token shown below' : 'Show token'}</LoadingButton>
-            <LoadingButton appearance="subtle" isLoading={busy === 'rotate-token'} onClick={() => get('rotate-token')}>Create a new token</LoadingButton>
+            <LoadingButton isLoading={busy === 'reveal-token'} onClick={() => (token ? setToken(null) : get('reveal-token'))}>{token ? 'Hide token' : 'Show token'}</LoadingButton>
+            <Button appearance="subtle" onClick={() => setReplacing(true)}>Replace token</Button>
           </Inline>
         </Inline>
         <CodeBlock language={os === 'unix' ? 'bash' : 'powershell'} text={command} />
-        <HelperMessage>Robots are recognized by the serial number in their programs. A new token replaces the old one.</HelperMessage>
+        <HelperMessage>Robots are recognized by the serial number in their programs.</HelperMessage>
+        <ErrorMessage error={error} />
       </Stack>
+      <ModalTransition>
+        {replacing ? (
+          <Modal onClose={() => setReplacing(false)} width="small">
+            <ModalHeader><ModalTitle>Replace the token?</ModalTitle></ModalHeader>
+            <ModalBody><Text>The current token stops working at once. Backup scripts that use it need the new one.</Text></ModalBody>
+            <ModalFooter>
+              <Button appearance="subtle" onClick={() => setReplacing(false)}>Cancel</Button>
+              <LoadingButton appearance="warning" isLoading={busy === 'rotate-token'} onClick={() => get('rotate-token')}>Replace token</LoadingButton>
+            </ModalFooter>
+          </Modal>
+        ) : null}
+      </ModalTransition>
     </Panel>
   );
 }
@@ -116,7 +137,7 @@ function ExampleData({ status, onChange }) {
     setBusy(name); setError(null); setMsg(null);
     try {
       const r = await call(name);
-      if (name === 'next-sample') setMsg(r.done ? 'All example backups were sent.' : `Sent: ${r.title}. ${r.detail}`);
+      if (name === 'next-sample') setMsg(r.done ? 'All example backups were sent.' : `Sent: ${r.title}.`);
       if (name === 'add-sample') setMsg('Robot A and Robot B were added.');
       if (name === 'reset-sample') setMsg(`Removed ${(r.removed || []).join(' and ') || 'nothing'}. Change records in Jira are kept.`);
       await onChange();
@@ -134,13 +155,14 @@ function ExampleData({ status, onChange }) {
         <Text>Two robots and three backups: a night-shift change, the restore, and a new gripper to approve.</Text>
       </Stack>
       <ProgressTracker items={items} label="Example backups" spacing="comfortable" animated={false} />
-      {added ? <Text>{next ? <><Strong>{`Next: ${next.title}. `}</Strong>{next.detail}</> : 'All example backups were sent.'}</Text> : null}
+      {added && next ? <Text><Strong>{`${next.title}. `}</Strong>{next.detail}</Text> : null}
+      {added && !next && !msg ? <Text>All example backups were sent.</Text> : null}
       <Inline space="space.100" shouldWrap>
         {!added ? <LoadingButton appearance="primary" isLoading={busy === 'add-sample'} isDisabled={Boolean(busy)} onClick={() => act('add-sample')}>Add example robots</LoadingButton> : null}
         {added && next ? <LoadingButton appearance="primary" isLoading={busy === 'next-sample'} isDisabled={Boolean(busy)} onClick={() => act('next-sample')}>{`Send backup ${next.index} of ${next.total}`}</LoadingButton> : null}
         {added ? <LoadingButton appearance="subtle" isLoading={busy === 'reset-sample'} isDisabled={Boolean(busy)} onClick={() => act('reset-sample')}>Remove example robots</LoadingButton> : null}
       </Inline>
-      {msg ? <SectionMessage appearance="success"><Text>{msg}</Text>{status.machinesPath ? <Text><Link href={status.machinesPath}>Open Machines</Link></Text> : null}</SectionMessage> : null}
+      {msg ? <SectionMessage appearance="success"><Text>{msg}</Text></SectionMessage> : null}
       <ErrorMessage error={error} />
       <Text size="small" color="color.text.subtlest">Robot files: O2AC dataset, MIT licence.</Text>
     </Panel>
@@ -164,9 +186,8 @@ function SignOff({ status, onChange }) {
       <UserPicker name="approvers" label="Safety approvers" description="They approve or decline safety changes." isMulti defaultValue={status.approvers}
         onChange={(v) => { setSaved(false); setApprovers((Array.isArray(v) ? v : [v]).filter(Boolean).map((u) => u.id)); }} />
       <Box>
-        <Label labelFor="days">Mark a robot as overdue after</Label>
+        <Label labelFor="days">Overdue after this long without a backup</Label>
         <Select inputId="days" value={days} onChange={(v) => { setSaved(false); setDays(v); }} options={[1, 2, 3, 7, 14].map((d) => ({ label: dayLabel(d), value: d }))} />
-        <HelperMessage>Days without a backup.</HelperMessage>
       </Box>
       <Inline space="space.100" alignBlock="center">
         <LoadingButton appearance="primary" isLoading={busy} onClick={save}>Save</LoadingButton>
@@ -195,7 +216,7 @@ function Activity({ events }) {
   ] }));
   return (
     <Panel>
-      <DynamicTable head={{ cells: [{ key: 'at', content: 'When' }, { key: 'm', content: 'Machine' }, { key: 's', content: 'What happened' }, { key: 'r', content: 'Record' }] }} rows={rows} rowsPerPage={15} />
+      <DynamicTable head={{ cells: [{ key: 'at', content: 'When' }, { key: 'm', content: 'Robot' }, { key: 's', content: 'What happened' }, { key: 'r', content: 'Record' }] }} rows={rows} rowsPerPage={15} />
     </Panel>
   );
 }
@@ -209,7 +230,6 @@ function Settings({ status, onChange }) {
     <Stack space="space.200">
       <Inline spread="space-between" alignBlock="center" space="space.200" shouldWrap>
         <Inline space="space.100" alignBlock="center">
-          <Lozenge appearance="success">Active</Lozenge>
           <Text>Change records open in <Link href={`/jira/servicedesk/projects/${status.projectKey}`}>{`Machine changes (${status.projectKey})`}</Link></Text>
         </Inline>
         <Inline space="space.100">
@@ -234,7 +254,7 @@ function App() {
   const [error, setError] = useState(null);
   const load = useCallback(() => call('setup-status').then((s) => { setStatus(s); setError(null); }).catch((e) => setError(e.message)), []);
   useEffect(() => { load(); }, [load]);
-  if (error) return <ErrorMessage error={error} />;
+  if (error) return <ErrorMessage error={error} onRetry={load} />;
   if (!status) return <Loading />;
   return status.ready ? <Settings status={status} onChange={load} /> : <SetupScreen onDone={load} goneKey={status.projectGone ? status.projectKey : null} />;
 }

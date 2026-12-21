@@ -13,7 +13,11 @@ go() {  # go <path> <name> [seconds]
   guard; return 0
 }
 snap() {
-  sleep 1; guard; echo "  mask: $("$T/js" -f "$HERE/mask.js")"; sleep 1
+  # No picture without a mask: when the page is too busy to run it, wait and try again.
+  local m="" i; sleep 1
+  for i in 1 2 3 4 5 6; do guard; m="$("$T/js" -f "$HERE/mask.js")"; case "$m" in *'"names"'*) break ;; esac; m=""; sleep 5; done
+  [ -n "$m" ] || { echo "  (not masked, no screenshot: $1)"; return 0; }
+  echo "  mask: $m"; sleep 1
   "$T/shot" "$out/$1.png" >/dev/null 2>&1 || { echo "  (no screenshot: $1)"; return 0; }
   # A minimized window gives a blank grey frame of 84,102 bytes.
   if [ "$(wc -c < "$out/$1.png" | tr -d ' ')" = 84102 ]; then rm -f "$out/$1.png"; echo "  (blank capture dropped: $1)"; fi
@@ -26,9 +30,10 @@ tab() {  # select the tab whose text is <text>
   guard
   "$T/js" "(() => { const t = [...document.querySelectorAll('[role=tab]')].find(x => x.textContent.trim() === '$1'); if (!t) return 'no tab $1'; t.click(); return 'tab $1'; })()"
 }
+await() { wait_text "${2:-60}" "$1" || echo "  (still missing: $1)"; sleep 2; }  # wait until the page shows <text>
 has() { "$T/js" "document.body.innerText.includes('$1')"; }
 skip_tour() {  # the first-run tour: capture its first two steps, then skip it
-  [ "$(has 'Skip')" = true ] || return 0
+  [ "$("$T/js" "[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Skip')")" = true ] || return 0
   TOURS=$((${TOURS:-0} + 1)); local n="tour-$(basename "$0" .sh)-${step:-$stage}-$TOURS"
   snap "$n-1"; echo "  tour: $(click Next)"; sleep 2; snap "$n-2"; echo "  tour: $(click Skip)"; sleep 2
 }

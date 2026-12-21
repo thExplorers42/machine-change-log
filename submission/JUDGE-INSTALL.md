@@ -132,7 +132,7 @@ The **Machine changes** project and its records stay in Jira; delete the project
 |---|---|
 | No **Machine change** panel on a record | The panel shows only on records the app opened. If it is collapsed, click the **Machine change** button under the summary. |
 | A new record is not in the queue yet | Jira's search can list new work items 10 to 50 seconds after they exist. The Machines page links to the record straight away. |
-| The backup reply says "Not accepted: missing or wrong token" | Copy the command again from **Backup address**. **Create a new token** stops the old one. |
+| The backup reply says "Not accepted: missing or wrong token" | Copy the command again from **Backup address**. **Replace token** stops the old one. |
 | The backup reply says "Not accepted: Robot Log is not set up yet" | Run step 2 first. |
 | The MCP client lists no Robot Log tools | Step 5.1: the tools are off by default on each site. |
 | A tool or the agent says "You do not have access to the Robot Log service project on this site." | Sign in with an account that can browse the Machine changes project. |

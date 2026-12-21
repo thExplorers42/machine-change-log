@@ -93,7 +93,7 @@ Robot Log turns the backup a plant already takes into change control in Jira Ser
 - **The machine proves the restore.** The next matching backup closes the record as *Restored*.
 - **Ask it.** A Rovo agent drafts review notes; an integrator's AI client asks through MCP.
 
-![Machines page: 1 of 2 machines differs from its signed-off configuration. Robot B needs safety sign-off: safety checksum signed off 4170629268, found 2748684593. Two records are open: MCL-1, safety, waiting for approval, and MCL-2, program, under review.](devpost/gallery-1-machines.png)
+![Machines page: 1 of 2 robots differs from its sign-off. Robot B needs safety sign-off: safety checksum signed off 4170629268, found 2748684593. Two records are open: MCL-1, safety, waiting for approval, and MCL-2, program, under review.](devpost/gallery-1-machines.png)
 
 ![The safety record MCL-1 waits for safety sign-off with six safety differences in default.installation: emergency-stop inputs A and B and reduced-mode inputs A and B changed from configurable inputs 0 to 3 to Not assigned, the reduced-mode tool speed limit rose from 0.25 to 0.75 m/s, and the safety checksum changed. Each difference says why it matters and cites the Universal Robots PolyScope 5 handbook. Jira Service Management's approval panel shows Approve and Decline.](devpost/gallery-2-safety-record.png)
 
@@ -339,7 +339,7 @@ Needs a person:
 
 | Claim | Source |
 |---|---|
-| 1 of 2 machines differs from sign-off; 1 needs safety sign-off; MCL-1 safety, MCL-2 program | `screens/01-machines.png` |
+| 1 of 2 robots differs from its sign-off; 1 needs safety sign-off; MCL-1 safety, MCL-2 program | `screens/01-machines.png` |
 | 6 safety differences: emergency-stop and reduced-mode inputs (channels A and B) "Not assigned", reduced-mode tool speed 0.25 → 0.75 m/s, checksum 4170629268 → 2748684593 | `screens/04-safety-panel.png`, `screens/10-restored.png`; measured on the files in `DATA.md` |
 | Three linear moves raised to 800 mm/s (from 600, 600 and 250) | `DATA.md`; `film/frames/k171.90-mcp-answer.png` |
 | Reply in 2 to 4 s; records complete about 8 s (7.9 s) after the backup; search lists them 10 to 50 s later | [`proof/timing.txt`](../proof/timing.txt) |

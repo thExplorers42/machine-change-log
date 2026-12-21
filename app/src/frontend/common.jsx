@@ -29,7 +29,7 @@ export const CATEGORY = {
 export function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
-  return `${d.toISOString().slice(0, 10)} ${d.toISOString().slice(11, 16)} UTC`;
+  return `${fmtDay(iso)}, ${d.toISOString().slice(11, 16)} UTC`;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -58,10 +58,12 @@ export const Loading = ({ label = 'Loading' }) => (
   </Inline>
 );
 
-export const ErrorMessage = ({ error }) =>
+// With onRetry the message offers the next step; next to a form, the form's own button is the next step.
+export const ErrorMessage = ({ error, onRetry }) =>
   error ? (
     <SectionMessage appearance="error" title="Something went wrong">
       <Text>{String(error)}</Text>
+      {onRetry ? <Inline><Button onClick={onRetry}>Try again</Button></Inline> : null}
     </SectionMessage>
   ) : null;
 
@@ -77,31 +79,29 @@ export const withoutPrefix = (text, name) => {
 
 export function summarySentence(machines) {
   const n = machines.length;
-  if (!n) return 'No machines yet.';
+  if (!n) return '';
   const differ = machines.filter((m) => m.state !== 'matches' && m.state !== 'no-backup');
-  const restore = machines.filter((m) => m.state === 'restore-required').length;
-  const signoff = machines.filter((m) => m.state === 'needs-signoff').length;
   const overdue = machines.filter((m) => m.overdue).length;
   const parts = [];
-  if (!differ.length) parts.push(n === 1 ? 'The machine matches its signed-off configuration.' : n === 2 ? 'Both machines match their signed-off configuration.' : `All ${n} machines match their signed-off configuration.`);
+  if (!differ.length) parts.push(n === 1 ? 'The robot matches its sign-off.' : n === 2 ? 'Both robots match their sign-off.' : `All ${n} robots match their sign-off.`);
   else {
-    parts.push(`${differ.length} of ${n} machines ${differ.length === 1 ? 'differs' : 'differ'} from ${differ.length === 1 ? 'its' : 'their'} signed-off configuration.`);
-    const needs = [];
-    if (signoff) needs.push(`${plural(signoff, 'needs', 'need')} safety sign-off`.replace(/^1 needs/, '1 needs'));
-    if (restore) needs.push(`${restore} must be put back`);
-    if (needs.length) parts.push(`${needs.join(', ')}.`.replace(/^./, (c) => c.toUpperCase()));
+    parts.push(`${differ.length} of ${n} robots ${differ.length === 1 ? 'differs from its' : 'differ from their'} sign-off.`);
   }
-  if (overdue) parts.push(`${plural(overdue, 'machine')} with no recent backup.`);
+  if (overdue) parts.push(`${plural(overdue, 'robot')} with no recent backup.`);
   return parts.join(' ');
 }
 
+// Jira gives a text a top margin when something comes before it. In a box of its own it lines up with its neighbour.
 export const Muted = ({ children }) => <Text color="color.text.subtle">{children}</Text>;
 export { Stack };
 
 // ---- signed off against found, as a picture ----
 const BAR = { safety: 'color.background.accent.red.subtle', behaviour: 'color.background.accent.orange.subtle', info: 'color.background.accent.gray.subtle' };
 const cell = (width) => xcss({ width });
-const line = xcss({ paddingBlock: 'space.100', borderBlockEndColor: 'color.border', borderBlockEndWidth: 'border.width', borderBlockEndStyle: 'solid' });
+const line = xcss({ paddingBlock: 'space.100' });
+// UI Kit draws a border on all four sides or not at all, so the line under a row is a box of its own.
+const rule = xcss({ height: '1px', backgroundColor: 'color.background.accent.gray.subtler' });
+const Row = ({ children }) => <Stack space="space.0"><Box xcss={line}>{children}</Box><Box xcss={rule} /></Stack>;
 const LABEL_CELL = cell('40%');
 const VALUE_CELL = cell('60%');
 
@@ -117,7 +117,7 @@ function numbers(c) {
 const ValueBar = ({ share, color, text, strong }) => (
   <Inline space="space.100" alignBlock="center">
     <Box xcss={cell('52%')}><Box xcss={xcss({ width: `${Math.max(3, Math.round(share * 100))}%`, height: '12px', borderRadius: '3px', backgroundColor: color })} /></Box>
-    <Text>{strong ? <Strong>{text}</Strong> : text}</Text>
+    <Box><Text>{strong ? <Strong>{text}</Strong> : text}</Text></Box>
   </Inline>
 );
 
@@ -137,7 +137,7 @@ function Values({ c }) {
     <Inline space="space.100" alignBlock="center" shouldWrap>
       <Text color="color.text.subtle">{c.before || '—'}</Text>
       <Icon glyph="arrow-right" size="small" label="now" color="color.icon.subtle" />
-      {/^not assigned$/i.test(c.after || '') ? <Lozenge appearance="removed">{c.after}</Lozenge> : <Text><Strong>{c.after || '—'}</Strong></Text>}
+      {/^not assigned$/i.test(c.after || '') ? <Lozenge appearance="removed">{c.after}</Lozenge> : <Box><Text><Strong>{c.after || '—'}</Strong></Text></Box>}
     </Inline>
   );
 }
@@ -158,21 +158,21 @@ export function DiffList({ changes, foundLabel = 'Found' }) {
           <Stack space="space.0" key={cat}>
             <Inline space="space.100" alignBlock="center" shouldWrap>
               <Lozenge appearance={CATEGORY[cat].appearance}>{`${list.length} ${GROUP_TITLE[cat].toLowerCase()}`}</Lozenge>
-              {files.length === 1 ? <Muted>{files[0]}</Muted> : null}
+              {files.length === 1 ? <Box><Muted>{files[0]}</Muted></Box> : null}
             </Inline>
-            <Box xcss={line}>
+            <Row>
               <Inline space="space.100">
                 <Box xcss={LABEL_CELL}><Text size="small" weight="semibold" color="color.text.subtle">Setting</Text></Box>
-                <Box xcss={VALUE_CELL}><Text size="small" weight="semibold" color="color.text.subtle">{`Signed off, then ${foundLabel.charAt(0).toLowerCase()}${foundLabel.slice(1)}`}</Text></Box>
+                <Box xcss={VALUE_CELL}><Text size="small" weight="semibold" color="color.text.subtle">{`Signed off → ${foundLabel}`}</Text></Box>
               </Inline>
-            </Box>
+            </Row>
             {shown.map((c, i) => (
-              <Box xcss={line} key={`${c.id}-${i}`}>
+              <Row key={`${c.id}-${i}`}>
                 <Inline space="space.100" alignBlock="center">
-                  <Box xcss={LABEL_CELL}><Stack space="space.025"><Text>{c.label}</Text>{files.length > 1 ? <Muted>{c.file}</Muted> : null}</Stack></Box>
+                  <Box xcss={LABEL_CELL}><Stack space="space.025"><Text>{c.label}</Text>{files.length > 1 ? <Box><Muted>{c.file}</Muted></Box> : null}</Stack></Box>
                   <Box xcss={VALUE_CELL}><Values c={c} /></Box>
                 </Inline>
-              </Box>
+              </Row>
             ))}
             {list.length > shown.length ? <Box paddingBlock="space.100"><Button appearance="subtle" onClick={() => setAll(true)}>{`Show all ${list.length}`}</Button></Box> : null}
           </Stack>
@@ -222,7 +222,7 @@ export function TourModal({ steps, onClose }) {
   );
 }
 
-const tourCard = xcss({ padding: 'space.200', borderRadius: '8px', backgroundColor: 'color.background.discovery' });
+const tourCard = xcss({ padding: 'space.200', borderRadius: '8px', backgroundColor: 'elevation.surface.sunken' });
 // In a work item the tour is a card in the panel, so it never covers the page.
 export function TourCard({ steps, onClose }) {
   const { step, at, buttons } = useSteps(steps, onClose);

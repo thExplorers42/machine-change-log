@@ -203,3 +203,8 @@ Each decision: what, why, what it costs. Newest last.
 54. **One theme for diagrams, images and video cards** (submission/THEME.md), taken from the Atlassian tokens the app's
     screens use: flat light page, one blue accent, red only for safety, orange for programs and people's decisions, green
     for a signed-off state. Scripts write it into the Mermaid blocks and build the images, so they stay the same.
+55. **Polish pass: fewer elements, one wording.** Removed the Machines page's Refresh button, the restated counts in its
+    summary line, the detail text in the example-data message and the wide empty state on the Backups tab. The robot's
+    chart has a heading and shows only after a first backup. The screens say "robot" throughout ("Machines" stays as the
+    page name), dates have one format, errors offer **Try again**, and replacing the token now asks first, because the
+    old one stops at once.

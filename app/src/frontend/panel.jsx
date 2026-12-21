@@ -9,11 +9,11 @@ const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
 import { rovo, view } from '@forge/bridge';
 import { call, Loading, ErrorMessage, plural, Muted, fmtDay, DiffList, useTour, TourCard } from './common.jsx';
 
-const box = xcss({ padding: 'space.150', borderRadius: 'border.radius.200', backgroundColor: 'elevation.surface.sunken' });
+const box = xcss({ padding: 'space.200', borderRadius: '8px', backgroundColor: 'elevation.surface.sunken' });
 const TOUR = [
-  { title: 'Where this change stands', text: 'The steps at the top show how far this record is: found, decided, and closed.' },
+  { title: 'Where this change stands', text: 'The steps at the top show how far this record is.' },
   { title: 'What changed', text: 'Each difference shows the signed-off value, then the value found in the backup. Why it matters gives the reason and its source.' },
-  { title: 'What to do next', text: 'Program changes are decided here. Safety changes are approved or declined in the approval panel of this request. When a robot is put back, the next backup closes the record.' },
+  { title: 'What to do next', text: 'Decide program changes here. Approve or decline safety changes in the approval panel of this request.' },
 ];
 
 // The record's path, in one or two words per step. The path after the decision depends on what was decided.
@@ -72,7 +72,7 @@ function Decision({ rec, onDone }) {
   if (status === 'restoreRequired') {
     return (
       <SectionMessage appearance="warning" title="Restore required">
-        <Text>Put the machine back with the signed-off files attached to this request. The next matching backup closes the record.</Text>
+        <Text>Put the robot back with the signed-off files attached to this request. The next matching backup closes the record.</Text>
       </SectionMessage>
     );
   }
@@ -122,11 +122,11 @@ function App() {
   useEffect(() => { load(); }, [load]);
   const refresh = async () => { await load(); try { await view.refresh(); } catch { /* the issue view may not support refresh */ } };
 
-  if (error) return <ErrorMessage error={error} />;
+  if (error) return <ErrorMessage error={error} onRetry={load} />;
   if (!rec) return <Loading />;
   const main = rec.changes.filter((c) => c.category !== 'info');
   const faster = main.filter((c) => c.direction === 'up').length;
-  const name = rec.machine?.name || 'This machine';
+  const name = rec.machine?.name || 'This robot';
   const programs = [...new Set(main.map((c) => c.file))];
   const subject = programs.length === 1 && /\.urp$/i.test(programs[0]) ? `Program ${programs[0].replace(/\.urp$/i, '')} on ${name}` : name;
   const verdict = rec.unit === 'safety'
@@ -155,7 +155,7 @@ function App() {
       {underReview ? <Decision rec={rec} onDone={refresh} /> : null}
       <Inline space="space.100">
         {open ? <Button onClick={askRovo}>Ask Rovo to draft a review note</Button> : null}
-        <Button appearance="subtle" iconBefore="refresh" onClick={refresh}>Refresh</Button>
+        {open ? <Button appearance="subtle" onClick={refresh}>Refresh</Button> : null}
         <Button appearance="subtle" onClick={tour.start}>Take the tour</Button>
       </Inline>
     </Stack>

@@ -22,7 +22,7 @@ source "$(dirname "$0")/lib.sh"
 case "$step" in
 setup)
   sec="$1"; [ -d "$sec" ] || { echo "no secrets dir"; exit 1; }
-  go "$SETTINGS" settings
+  go "$SETTINGS" settings; await "Set up Robot Log"
   if [ "$(has 'was deleted')" = true ]; then echo "  warning shown: $("$T/js" "(document.body.innerText.match(/The project \\w+ was deleted/) || ['?'])[0]")"; fi
   echo "  setup card: $(has 'Set up Robot Log')"
   snap w01-setup-card
@@ -37,7 +37,7 @@ setup)
 JS
   snap w02-set-up
   echo "  $(click 'Show token')"
-  wait_text 30 'Token shown below' || echo "  (token not shown)"
+  wait_text 30 'Hide token' || echo "  (token not shown)"
   run_js > "$sec/intake.token" <<'JS'
 (() => { const m = document.body.innerText.match(/X-MCL-Token: ([A-Za-z0-9_-]{20,})"/); return m ? m[1] : ''; })()
 JS
@@ -46,7 +46,7 @@ JS
   go "$SETTINGS" settings-again 12   # reload, so the token is hidden again before any screenshot
   ;;
 sample)
-  go "$SETTINGS" settings
+  go "$SETTINGS" settings; await "Example data"
   skip_tour; echo "  $(tab 'Example data')"; sleep 2
   echo "  $(click 'Add example robots')"
   wait_text 120 'Send backup 1 of 3' && echo "  sample cell added" || echo "  (no next-backup button)"
@@ -54,7 +54,7 @@ sample)
   snap w03-sample-cell
   ;;
 send)
-  n="$1"; go "$SETTINGS" settings
+  n="$1"; go "$SETTINGS" settings; await "Example data"
   skip_tour; echo "  $(tab 'Example data')"; sleep 2
   echo "  $(click "Send backup $n of 3")"
   if [ "$n" -lt 3 ]; then next="Send backup $((n + 1)) of 3"; else next='All example backups were sent'; fi
@@ -69,7 +69,7 @@ sla)
   snap w05-sla-settings
   ;;
 validator)
-  key="$1"; go "/browse/$key" "validator-$key"
+  key="$1"; go "/browse/$key" "validator-$key"; await "Decision needed"
   echo "  status button: $("$T/js" "(() => { const b = document.querySelector('[data-testid*=\"status-button\"]') || [...document.querySelectorAll('button')].find(x => x.textContent.trim().startsWith('Under review')); if (!b) return 'not found'; b.click(); return 'opened ' + b.textContent.trim(); })()")"
   sleep 3
   # The menu item reads "Accept into baseline → Accepted into baseline"; the panel's own button (disabled without a
@@ -81,7 +81,7 @@ validator)
   "$T/js" "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) || 'esc'" >/dev/null
   ;;
 accept)
-  key="$1"; reason="$2"; go "/browse/$key" "accept-$key"
+  key="$1"; reason="$2"; go "/browse/$key" "accept-$key"; await "Decision needed"
   REASON="$reason" run_js <<JS
 (() => {
   const ta = document.querySelector('textarea[placeholder^="Why is this change acceptable"]');
@@ -98,7 +98,7 @@ JS
   sleep 3; snap "w07-accepted-$key"
   ;;
 decline)
-  key="$1"; go "/browse/$key" "decline-$key"
+  key="$1"; go "/browse/$key" "decline-$key"; await "This request requires your approval"
   echo "  $(click 'Decline')"
   sleep 4
   # Some sites ask to confirm in a dialog.
@@ -118,7 +118,7 @@ portal-approve)
   snap "w10-portal-approved-$key"
   ;;
 history)
-  m="$1"; go "$MACHINES" machines; skip_tour
+  m="$1"; go "$MACHINES" machines; await "Last backup"; skip_tour
   echo "  $(click "$m")"; sleep 6
   echo "  $(tab 'Sign-off history')"
   sleep 4
@@ -127,7 +127,7 @@ history)
   ;;
 remove-slas)
   # Robot Log does not use the two default SLAs of a new service project.
-  go "/jira/servicedesk/projects/MCL/settings/sla" sla 22
+  go "/jira/servicedesk/projects/MCL/settings/sla" sla 22; await "Time to resolution" 30
   for _ in 1 2; do
     echo "  menu: $("$T/js" "(() => { const b = document.querySelector('[data-testid*=\"summary-with-actions.dropdown\"]'); if (!b) return 'no SLA left'; b.click(); return 'opened'; })()")"
     sleep 2
@@ -141,7 +141,7 @@ remove-slas)
   snap w13-slas-removed
   ;;
 remove-sample)
-  go "$SETTINGS" settings
+  go "$SETTINGS" settings; await "Example data"
   skip_tour; echo "  $(tab 'Example data')"; sleep 2
   echo "  $(click 'Remove example robots')"
   wait_text 90 'Add example robots' && echo "  removed" || echo "  (sample cell still there)"

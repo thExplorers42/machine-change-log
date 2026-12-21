@@ -14,13 +14,13 @@ count_done() { "$T/js" "(() => { const c = $CHAT; return c ? [...c.querySelector
 case "$stage" in
 night)
   echo "1 Machines page"
-  go "$MACHINES" machines; skip_tour
+  go "$MACHINES" machines; await "Last backup"; skip_tour
   snap g01-machines
-  echo "  $(click 'Robot B')"; sleep 6
+  echo "  $(click 'Robot B')"; await "Safety checksum"; sleep 4
   snap g02-robot-b-differences
 
   echo "2 Safety record $S"
-  go "/browse/$S" safety; skip_tour
+  go "/browse/$S" safety; await "Waiting for safety sign-off"; skip_tour
   snap g03-safety-record
   echo "  $(to_text 'Waiting for safety sign-off' 130)"; sleep 2
   snap g04-safety-panel
@@ -33,38 +33,38 @@ night)
   snap g05-rovo-draft
 
   echo "4 Program record $P"
-  go "/browse/$P" program; skip_tour
+  go "/browse/$P" program; await "Decision needed"; skip_tour
   snap g06-program-record
   echo "  $(to_text 'Decision needed' 130)"; sleep 2   # differences, why it matters and the decision box
   snap g07-program-decision
   ;;
 decision)
   echo "4b Program record $P: the decision"
-  go "/browse/$P" program; skip_tour
+  go "/browse/$P" program; await "Decision needed"; skip_tour
   echo "  $(to_text 'Decision needed' 130)"; sleep 2   # differences, why it matters and the decision box
   snap g07-program-decision
   ;;
 declined)
   echo "5 Safety record $S after the decline"
-  go "/browse/$S" declined
+  go "/browse/$S" declined; await "Put the robot back with"
   snap g08-restore-required
   echo "  $(to_text 'Attachments' 110)"; sleep 2
   snap g09-restore-kit
   ;;
 restored)
   echo "6 Safety record $S after the restore backup"
-  go "/browse/$S" restored
+  go "/browse/$S" restored; await "A later backup matched"
   echo "  $(to_text 'Restored' 130)"; sleep 2
   snap g10-restored
 
   echo "7 Machines page: both match; Robot B's timeline"
-  go "$MACHINES" machines-after; skip_tour
+  go "$MACHINES" machines-after; await "Last backup"; skip_tour
   snap g11-machines-match
-  echo "  $(click 'Robot B')"; sleep 6
+  echo "  $(click 'Robot B')"; await "Safety checksum"; sleep 4
   snap g12-robot-b-timeline
 
   echo "8 Settings"
-  go "$SETTINGS" settings; skip_tour
+  go "$SETTINGS" settings; await "Connect your backup script"; skip_tour
   snap g13-backup-address
   ;;
 *) echo "unknown stage: $stage"; exit 1 ;;

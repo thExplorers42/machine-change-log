@@ -37,7 +37,8 @@ function draw() {
   const x = (i) => GUTTER + colW * (i + 0.5);
   const max = Math.max(1, ...columns.map((c) => (c.backup ? c.backup.safety + c.backup.behaviour : 0)));
   const describe = columns.filter((c) => c.backup).map((c) => `${day(c.at)} ${time(c.at)}: ${c.backup.signedOff ? 'signed off' : c.backup.safety + c.backup.behaviour ? `${c.backup.safety} safety, ${c.backup.behaviour} program differences` : 'matches sign-off'}`).join('; ');
-  const svg = el(root, 'svg', { width: W, height: 236, role: 'img', 'aria-label': `Backups and change records in time order. ${describe}` });
+  const hasRecords = lanes.safety.length + lanes.program.length > 0;
+  const svg = el(root, 'svg', { width: W, height: hasRecords ? 216 : 128, role: 'img', 'aria-label': `Backups and change records in time order. ${describe}` });
 
   el(svg, 'text', { x: 0, y: 64, class: 'lane' }, 'Differences');
   el(svg, 'text', { x: 0, y: 80, class: 'sub' }, 'per backup');
@@ -47,7 +48,7 @@ function draw() {
   let lastDay = null;
   columns.forEach((c, i) => {
     const cx = x(i);
-    el(svg, 'line', { x1: cx, x2: cx, y1: BAR_BASE + 36, y2: LANES.program + 12, class: 'guide' });
+    if (hasRecords) el(svg, 'line', { x1: cx, x2: cx, y1: BAR_BASE + 36, y2: LANES.program + 12, class: 'guide' });
     const d = day(c.at);
     if (d !== lastDay) el(svg, 'text', { x: cx, y: BAR_BASE + 31, 'text-anchor': 'middle', class: 'sub' }, d);
     el(svg, 'text', { x: cx, y: BAR_BASE + 17, 'text-anchor': 'middle' }, c.to !== c.at && day(c.to) !== d ? `to ${day(c.to)}` : time(c.at));
@@ -73,7 +74,7 @@ function draw() {
     }
   });
 
-  for (const [lane, y] of Object.entries(LANES)) {
+  for (const [lane, y] of hasRecords ? Object.entries(LANES) : []) {
     el(svg, 'text', { x: 0, y: y + 4, class: 'lane' }, lane === 'safety' ? 'Safety' : 'Programs');
     el(svg, 'rect', { x: GUTTER, y: y - 1, width: W - GUTTER, height: 2, class: 'track' });
     for (const rec of lanes[lane]) {

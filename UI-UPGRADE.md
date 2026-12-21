@@ -32,7 +32,7 @@ colour never the only signal (every colour also has a word or number).
 | **Machine detail** | What happened to this robot since sign-off? | Grey facts box; a text table hidden in the second tab | A drawn history on top: a bar for each backup (how far from sign-off) and a lane for each record from opened to closed. One primary button for the open record. Tabs: Differences, Activity, Sign-off history |
 | **Record panel** | Where does it stand, what changed, what do I do? | A message with a paragraph, two text tables, a list of long reasons | Progress tracker; old and new values as bars with the percentage; reasons one click away; decision box with one primary button |
 | **Settings, before setup** | What do I get, and where do I click? | Two paragraphs and a list | Heading, three short lines, project key, one button, progress bar while it runs |
-| **Settings** | Are backups arriving? | One long page: banner about SLAs, address, sample cell, activity | Tabs: **Backups** (14-day chart, address, one command at a time), **Sign-off**, **Activity**, **Example data** |
+| **Settings** | Are backups arriving? | One long page: banner about SLAs, address, sample cell, activity | Tabs: **Backups** (7-day chart, address, one command at a time), **Sign-off**, **Activity**, **Example data** |
 | **First visit** | What is this and where do I start? | Permanent explanations on every page | A tour of 3 or 4 steps per person and screen, remembered in Forge storage by account id, replayed with **Take the tour** |
 
 Removed: the SLA paragraph (now in the docs), the "file contents are real, the order is staged" text, the *Sample* lozenges,

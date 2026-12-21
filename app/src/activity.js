@@ -11,7 +11,7 @@ export function backupDrift(e) {
 export const isBackup = (e) => e.type === 'backup' || e.type === 'signed-off';
 
 // Backups received on each of the last `days` days (UTC), oldest first: how many matched sign-off, how many differed.
-export function backupsPerDay(events, days = 14, now = Date.now()) {
+export function backupsPerDay(events, days = 7, now = Date.now()) {
   const out = [];
   for (let i = days - 1; i >= 0; i -= 1) out.push({ day: new Date(now - i * 86400000).toISOString().slice(0, 10), matches: 0, differs: 0 });
   const byDay = new Map(out.map((d) => [d.day, d]));
