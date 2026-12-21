@@ -1,0 +1,165 @@
+1
+00:00:00,840 --> 00:00:05,550
+Seven in the morning. The
+night shift left me one line.
+
+2
+00:00:06,080 --> 00:00:08,110
+Robot B kept stopping.
+
+3
+00:00:08,720 --> 00:00:09,470
+Fixed it.
+
+4
+00:00:11,260 --> 00:00:12,470
+Fixed it how?
+
+5
+00:00:13,120 --> 00:00:17,150
+The robot keeps no record
+of who changed what.
+
+6
+00:00:17,460 --> 00:00:20,710
+So my morning starts with forensics.
+
+7
+00:00:21,020 --> 00:00:28,830
+Pull last night's backup, diff the folders, check the
+safety checksum against the one in the sign-off binder.
+
+8
+00:00:29,320 --> 00:00:33,350
+Change control is a form you fill
+in before you change anything.
+
+9
+00:00:33,800 --> 00:00:36,670
+Nobody fills in a form
+at two in the morning.
+
+10
+00:00:37,040 --> 00:00:40,370
+But the plant already backs
+the robot up every night.
+
+11
+00:00:40,580 --> 00:00:45,090
+That backup already knows what changed.
+
+12
+00:00:45,500 --> 00:00:46,790
+So what if the backup was the record?
+
+13
+00:00:52,320 --> 00:00:56,470
+By the time I sit down, it's
+in Jira Service Management.
+
+14
+00:00:56,880 --> 00:00:58,650
+Not a diff. A record.
+
+15
+00:00:59,100 --> 00:01:02,370
+What changed since sign-off,
+in which file, by which rule.
+
+16
+00:01:02,800 --> 00:01:07,430
+And because it touches safety, it has
+already gone to our safety engineer.
+
+17
+00:01:08,240 --> 00:01:13,690
+To get past the stops, someone
+loaded a different installation file.
+
+18
+00:01:14,520 --> 00:01:17,990
+The emergency stop inputs
+aren't assigned any more.
+
+19
+00:01:18,600 --> 00:01:22,750
+The stop buttons on that cell
+no longer act on the robot.
+
+20
+00:01:23,120 --> 00:01:30,310
+And the reduced mode speed limit is now three
+times the value our risk assessment was made with.
+
+21
+00:01:34,360 --> 00:01:36,690
+This isn't mine to wave through.
+
+22
+00:01:37,280 --> 00:01:39,370
+And it isn't the AI's either.
+
+23
+00:01:39,980 --> 00:01:46,410
+Rovo drafts the paperwork: what changed,
+why it matters, what to ask the night shift.
+
+24
+00:01:46,720 --> 00:01:50,290
+It posts nothing until a person confirms.
+
+25
+00:01:59,140 --> 00:01:59,990
+Declined.
+
+26
+00:02:02,230 --> 00:02:06,000
+The signed-off file comes back
+attached, as a restore kit.
+
+27
+00:02:06,600 --> 00:02:10,970
+The faster program can stay,
+once someone writes down why.
+
+28
+00:02:12,090 --> 00:02:15,040
+The workflow won't accept
+it without a reason.
+
+29
+00:02:23,420 --> 00:02:28,350
+When the technician puts it
+back, the next backup proves it.
+
+30
+00:02:33,320 --> 00:02:37,790
+The record closes itself.
+Nobody ticks a box.
+
+31
+00:02:37,860 --> 00:02:40,870
+Later, the integrator is called out.
+
+32
+00:02:41,280 --> 00:02:48,610
+Before touching anything, their own AI assistant
+asks our change log what changed since handover.
+
+33
+00:02:49,300 --> 00:02:51,830
+One record both companies can trust.
+
+34
+00:02:53,140 --> 00:02:55,130
+Nobody filled in a form.
+
+35
+00:02:55,920 --> 00:02:58,410
+Nobody diffed a folder.
+
+36
+00:03:01,720 --> 00:03:05,790
+The robot keeps the record.
+People make the call.
+

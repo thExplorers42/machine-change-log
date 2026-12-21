@@ -7,3 +7,5 @@ data/raw/
 tools/ui-preview/node_modules/
 tools/ui-preview/shots/
 tools/ui-preview/bundle.*
+submission/film/raw/
+__pycache__/

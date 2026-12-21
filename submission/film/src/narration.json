@@ -1,0 +1,82 @@
+{
+  "voice": "sage",
+  "model": "gpt-4o-mini-tts",
+  "base": "You are a plant controls engineer, a woman in her thirties, speaking to camera about your own morning. Low-to-mid pitch, calm, measured and understated: a practitioner, never a presenter. Neutral international English. Unhurried, about 130 words a minute, with real pauses at full stops.",
+  "beats": [
+    {
+      "id": "b01",
+      "text": "Seven in the morning. The night shift left me one line. Robot B kept stopping. Fixed it. ... Fixed it how?",
+      "tone": "Quietly uneasy. Read the note flatly, as a quote. Leave a long pause before the last question, and ask it dryly."
+    },
+    {
+      "id": "b02",
+      "text": "The robot keeps no record of who changed what. So my morning starts with forensics. Pull last night's backup, diff the folders, check the safety checksum against the one in the sign-off binder. ... Change control is a form you fill in before you change anything. Nobody fills in a form at two in the morning.",
+      "tone": "Tired, matter-of-fact, a little wry on the last sentence."
+    },
+    {
+      "id": "b03",
+      "text": "But the plant already backs the robot up every night. That backup already knows what changed. ... So what if the backup was the record?",
+      "tone": "Thinking aloud; the last question is the idea arriving, said softly."
+    },
+    {
+      "id": "b04",
+      "text": "By the time I sit down, it's in Jira Service Management. Not a diff. A record. What changed since sign-off, in which file, by which rule. And because it touches safety, it has already gone to our safety engineer.",
+      "tone": "Steady and practical, a little relieved. Say 'Jira' clearly as JEE-ruh, two syllables, then 'Service Management'."
+    },
+    {
+      "id": "b05a",
+      "text": "To get past the stops, someone loaded a different installation file.",
+      "tone": "Slower. Serious. The calm before bad news."
+    },
+    {
+      "id": "b05b",
+      "text": "The emergency stop inputs aren't assigned any more. The stop buttons on that cell no longer act on the robot.",
+      "tone": "Slow and low, almost under the breath. Let each sentence land, with a pause between them. No drama: the facts are enough."
+    },
+    {
+      "id": "b05c",
+      "text": "And the reduced mode speed limit is now three times the value our risk assessment was made with.",
+      "tone": "Slow, quiet and grave."
+    },
+    {
+      "id": "b06",
+      "text": "This isn't mine to wave through. And it isn't the AI's either. Rovo drafts the paperwork: what changed, why it matters, what to ask the night shift. It posts nothing until a person confirms.",
+      "tone": "Firm and composed, back in control."
+    },
+    {
+      "id": "b07",
+      "text": "Declined. The signed-off file comes back attached, as a restore kit.",
+      "tone": "Decisive and brief."
+    },
+    {
+      "id": "b08",
+      "text": "The faster program can stay, once someone writes down why. The workflow won't accept it without a reason.",
+      "tone": "Even, reasonable, slightly lighter."
+    },
+    {
+      "id": "b09a",
+      "text": "When the technician puts it back, the next backup proves it.",
+      "tone": "Calm, quietly confident."
+    },
+    {
+      "id": "b09b",
+      "text": "The record closes itself. Nobody ticks a box.",
+      "tone": "Relieved, warm, understated. Say 'ticks' crisply, with a short i, as in 'tick the box'."
+    },
+    {
+      "id": "b10",
+      "text": "Later, the integrator is called out. Before touching anything, their own AI assistant asks our change log what changed since handover. ... One record both companies can trust.",
+      "tone": "Relaxed and assured."
+    },
+    {
+      "id": "b11a",
+      "text": "Nobody filled in a form. Nobody diffed a folder.",
+      "tone": "Relieved, a small smile in the voice. Say 'diffed' crisply, rhyming with 'lift'."
+    },
+    {
+      "id": "b11b",
+      "text": "The robot keeps the record. People make the call.",
+      "tone": "Slow, quiet and certain. A closing line: leave a pause between the two sentences."
+    }
+  ]
+}
