@@ -1,0 +1,29 @@
+# MCP proof: Machine Change Log's rovo:mcp tools called from an outside MCP client, 2026-12-21 (development environment)
+# Client: apps/tools/mcp-client (the official MCP TypeScript SDK, Streamable HTTP, OAuth 2.1 with dynamic client registration),
+#   endpoint https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3, signed in as the site's admin account
+#   after a site admin enabled "Expose tools to MCP-compatible apps" for the app (07:25 UTC).
+# tools/list returned the five read tools (the endpoint serves the installed development version, hence the suffix):
+#   list-machines_development, get-machine-status_development, get-change-record_development,
+#   get-safety-history_development, search-changes_development      (add-review-note is Rovo-only by design)
+# Calls and what came back (people's names left out):
+#   07:20:54 list-machines {}                            -> Robot A "Matches sign-off", Robot B "Needs safety sign-off", project MCL
+#   07:20:57 get-machine-status {"machine":"Robot B"}    -> 6 safety differences (emergency stop and reduced mode inputs unassigned,
+#                                                           reduced-mode tool speed 0.25 -> 0.75 m/s, checksum 4170629268 -> 2748684593), 3 behaviour
+#   07:21:01 get-change-record {"issueKey":"MCL-1"}      -> "Robot B: safety configuration differs from sign-off", Waiting for approval
+#   07:21:05 get-safety-history {"machine":"Robot A"}    -> one signed-off version, checksum 2748684593, software 5.9.1.1031110
+#   07:21:08 search-changes {"machine":"Robot B","days":7} -> 4 events (backup, records opened)
+# Bug found by these calls and fixed in 2.20.0: list-machines {"state":"needs-review"} returned no machines while Robot B needed
+#   safety sign-off. needs-review now includes machines awaiting sign-off, labels are accepted, and an unknown filter lists every
+#   machine with a note instead of none (test/state-filter.test.js). Re-checked through MCP at ~07:31:
+#   needs-review -> Robot B; "Needs safety sign-off" -> Robot B; "broken" -> both machines plus a note.
+# forge logs -e development (action lines from the MCP client; unlike Rovo calls they carry no agentId or accountId):
+INFO    2026-12-21T07:20:54.367Z f9eda3d9-c11d-44b2-94c9-948e817fe791 Action list-machines called, no Rovo agent in context (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:20:57.867Z 12a164d0-842e-4cbf-ae36-d4c8be1d5489 Action get-machine-status called, no Rovo agent in context (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:21:01.574Z 3cfe36f5-1f82-4ecc-bf35-7f8f86da4688 Action get-change-record called, no Rovo agent in context (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:21:05.167Z f17ad0d8-8511-4748-bb27-09712969205c Action get-safety-history called, no Rovo agent in context (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:21:08.310Z 308a0307-b0f4-4a37-ae78-da5f52193961 Action search-changes called, no Rovo agent in context (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:22:55.825Z c679a567-a2d4-442a-b76f-4dfbcf653cd8 Action list-machines called, no Rovo agent in context, module list-machines (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:26:03.793Z 8e511c61-d2ae-46a7-bae8-f8f120fc268f Action list-machines called, no Rovo agent in context, module list-machines (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:26:05.758Z e4c208b8-eae4-49c0-afb7-6b27eb91fef4 Action list-machines called, no Rovo agent in context, module list-machines (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:26:07.418Z 1ee74b0f-9d61-45d8-ac52-ec64aa076f7a Action list-machines called, no Rovo agent in context, module list-machines (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:26:09.900Z ca517612-4cd1-41ce-9d7c-fb10e473bd4e Action search-changes called, no Rovo agent in context, module search-changes (context keys: cloudId,moduleKey,userAccess)

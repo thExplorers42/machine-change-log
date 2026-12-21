@@ -1,31 +1,29 @@
 # STATUS.md
 
-**Phase:** 7 (UI pass), nearly done. Phases 1–6 are done, including the fresh-install test.
+**Phase:** 8 (submission kit), with the last real-browser checks and the bonus proofs still open. Phases 1–7 are done.
+Running on Claude-mon since 2026-12-21 ~07:00 UTC (moved after the sau limit).
 
 **Proven on the demo site (development environment):**
-- **Fresh install** (2026-12-21): uninstall, install, new web trigger addresses, then the whole golden journey into a
-  new project MCL2: **40 passed, 0 failed** (`proof/e2e-fresh-install.txt`). It found two setup bugs and one in the
-  reset step, all fixed (DECISIONS 24).
-- Setup creates the JSM project with a workflow that has native approvals and a Forge validator.
-- Backups arrive by the backup address (web trigger), the Machines page upload or the sample cell. The app compares
-  them with sign-off and opens records: safety records go straight to approval; program records go to the owner.
-- Declining an approval attaches a restore kit; the next backup verifies the restore and closes the record.
-  Accepting needs a reason (validator). Approving updates the signed-off configuration and the safety history.
-- The one-line backup command shown on the settings page was run as written against the live address and works,
-  also with line-wrapped base64 (it failed before the gzip fix, DECISIONS 25). The PowerShell example has not been
-  run on Windows.
-- `forge lint` is clean; engine tests 13/13; deploys are eligible for Runs on Atlassian.
+- **Clean-site run** (2026-12-21 06:40 UTC): app storage wiped, old projects deleted, then the whole golden journey
+  into a new project MCL: **41 passed, 0 failed** (`proof/e2e-clean-site.txt`), including the new check that new
+  records carry the "show the panel" property.
+- **Fresh install** (uninstall, install, new trigger addresses): 40 passed, 0 failed (`proof/e2e-fresh-install.txt`).
+- **Rovo agent** in real Rovo chat: "Which machines differ from sign-off?" and "Show the safety configuration history
+  of Robot A" answered from live data; `forge logs` shows `list-machines` ×3 and `get-safety-history` with an
+  `agentId` (`proof/rovo-agent.txt`).
+- Real-host UI fixes from the signed-in Safari window (DECISIONS 28–30): no doubled titles, link-styled machine names,
+  admin page in the Jira admin sidebar, blank service project template, panel shown by default, live state first.
+- `forge lint` clean; engine tests 13/13.
 
-**UI pass so far:** all 17 screen states render without errors from real resolver output, and screenshots of every
-state, the machine detail tabs and the 460 px panel were reviewed. Fixed: verdict-first record panel, decision box
-placement, approver and reason on accepted records, record links with status, sample cell steps, back link alignment,
-PowerShell example layout, repeated machine names, "other differences" wording.
+**Demo site now:** project MCL with the sample cell; MCL-1 (safety) waiting for approval, MCL-2 (program) under review
+(`scripts/demo-state.sh --night`).
 
-**Next:**
-1. Finish the UI pass: upload modal, empty and not-set-up states at narrow widths.
-2. Submission kit: README, judge setup (including enabling MCP tools), Devpost text, 3-minute demo script,
-   architecture diagram.
-3. DONE.md once the Rovo agent and MCP tools are proven in `forge logs`.
+**Next (in order):**
+1. One batched real-browser run: panel shown without a click on MCL-1, the Rovo "draft a review note" flow
+   (`add-review-note` in `forge logs`), narrow-width and empty states, and that no module shows on other projects.
+2. MCP proof: enable the tools for this app, connect `apps/tools/mcp-client`, call `list-machines`, save `forge logs`.
+3. Submission kit: `submission/DEVPOST.md`, `submission/JUDGE-INSTALL.md`, `submission/DEMO-SCRIPT.md`
+   (story-first). README and diagrams are done.
+4. Production deploy, final lint/tests, DONE.md.
 
-**Blockers:** proving the Rovo agent and the MCP tools needs a person signed in (BLOCKERS.md steps 0, 1, 5, 6).
-Everything else continues.
+**Blockers:** none that stop work. Human-only steps are in BLOCKERS.md (video, Devpost, Marketplace).

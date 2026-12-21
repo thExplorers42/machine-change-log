@@ -98,3 +98,14 @@ Each decision: what, why, what it costs. Newest last.
     below the description and attachments, so its old verdict box repeated the description. It now opens with the
     live state (Decision needed, Waiting for safety sign-off, Restore required, Accepted, Restored), then the
     differences with their sources. The description's verdict is one short sentence; the table follows it.
+31. **Review notes keep their shape in Jira.** Rovo writes its draft in Markdown (bold labels, lists). The
+    `add-review-note` action converts that small subset (paragraphs with line breaks, `**labels**`, `-` and `1.` lists,
+    `#` headings, inline code, rules) to ADF, so the internal comment reads the way the person confirmed it in Rovo.
+    Single `*` and `_` are left alone, so names such as `free_default` survive. Found in the first real Rovo run.
+32. **Agent filters never answer "none" by mistake.** An MCP call with `state: needs-review` returned no machines while
+    Robot B was waiting for safety sign-off. `needs-review` now includes `needs-signoff`, labels such as "Needs safety
+    sign-off" are accepted, and an unknown state or event type lists everything with a note. For this app an empty
+    list means "nothing needs attention", so a wrong empty list is the worst possible answer.
+33. **Action log lines name the calling module and whether a Rovo agent was in context**, never inputs or people.
+    Rovo calls carry `agentId` and `accountId`; MCP calls carry only `cloudId`, `moduleKey` and `userAccess`. That is
+    how `proof/` tells the two apart.

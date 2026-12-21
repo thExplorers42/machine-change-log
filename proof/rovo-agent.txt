@@ -7,3 +7,18 @@ INFO    2026-12-21T06:21:53.134Z 7443c0f7-582a-4a9b-a320-514046f8fb21 Action lis
 INFO    2026-12-21T06:21:55.313Z 5b86e2e3-3537-4c35-87a5-72dac6695f47 Action list-machines called (context: agentId,accountId,cloudId,moduleKey,userAccess)
 INFO    2026-12-21T06:21:56.582Z f8c8e0c8-419c-442c-b347-e5945e8016fa Action list-machines called (context: agentId,accountId,cloudId,moduleKey,userAccess)
 INFO    2026-12-21T06:22:57.101Z aa51e033-1c5b-4666-b098-944189fafa28 Action get-safety-history called (context: agentId,accountId,cloudId,moduleKey,userAccess)
+
+# Draft a review note from the record panel, 2026-12-21 07:07-07:11 UTC (development 2.18.0), run by scripts/live/rovo-note.sh
+# 1. MCL-1 (safety record, waiting for approval): the Machine change panel showed without a click.
+# 2. Panel button "Ask Rovo to draft a review note" opened Rovo chat with Machine Change Reviewer, MCL-1 as context,
+#    and the prompt "Draft a review note for MCL-1." The agent drafted: what changed (checksum, four safety inputs
+#    unassigned, reduced-mode tool speed 0.25 -> 0.75 m/s), why it matters, who decides, questions to ask, evidence,
+#    and asked "Shall I post this note to the record?"
+# 3. User: "Yes, post it." Rovo showed its own confirmation card (Add review note, Issue key MCL-1, the note) -> Confirm selected.
+# 4. Rovo: "I have posted the review note to MCL-1." The record has a new internal comment (REST: sd.public.comment
+#    internal=true; body = 1 intro paragraph, labels, a 6-item list, a numbered list of 3 questions, a 5-item evidence list).
+# forge logs -e development --since 15m (action lines):
+INFO    2026-12-21T07:08:00.163Z a18c4476-baa3-4544-aaac-4171d1a7ec67 Action get-change-record called on MCL-1, Rovo agent (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:08:00.279Z 78b6a7c4-3e7f-435a-9894-926a6baef39a Action get-machine-status called on MCL-1, Rovo agent (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:08:00.303Z 2b910832-05d4-4889-90e8-51ab2d963285 Action get-safety-history called on MCL-1, Rovo agent (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:10:55.563Z 38e03acf-1803-41ca-9f9b-6bd4ba67af23 Action add-review-note called on MCL-1, Rovo agent (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)

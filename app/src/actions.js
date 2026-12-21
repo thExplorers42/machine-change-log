@@ -3,7 +3,8 @@ import { getConfig, listEvents } from './store.js';
 import { canBrowseProject, addComment } from './jira.js';
 import { overview, machineDetail, recordDetail } from './views.js';
 import { findMachine } from './machines.js';
-import { doc, p } from './adf.js';
+import { doc, p, fromMarkdown } from './adf.js';
+import { stateFilter, eventTypeFilter } from './state-filter.js';
 
 const DENIED = { error: 'You do not have access to the Machine Change Log service project on this site.' };
 const NOT_SET_UP = { error: 'Machine Change Log is not set up on this site yet.' };
@@ -25,9 +26,11 @@ const brief = (c) => ({ category: c.category, setting: c.label, signedOff: c.bef
 
 async function listMachines(payload) {
   const o = await overview();
-  const machines = o.machines.filter((m) => !payload?.state || m.state === payload.state || (payload.state === 'overdue' && m.overdue));
+  const { filter, note } = stateFilter(payload?.state);
+  const machines = filter ? o.machines.filter(filter) : o.machines;
   return {
     projectKey: o.projectKey,
+    ...(note ? { note } : {}),
     machines: machines.map((m) => ({
       name: m.name, id: m.id, model: m.model, serial: m.serial, cell: m.cell, state: m.stateLabel, backupOverdue: m.overdue,
       lastBackupAt: m.lastBackupAt, signedOffAt: m.signedOffAt, signedOffBy: m.signedOffBy, signedOffSafetyChecksum: m.checksum,
@@ -77,9 +80,10 @@ async function searchChanges(payload) {
   }
   const days = Math.min(3650, Math.max(1, Number(payload?.days) || 30));
   const since = new Date(Date.now() - days * 86400000).toISOString();
-  const events = (await listEvents(machineId)).filter((e) => e.at >= since && (!payload?.type || e.type === payload.type));
+  const { filter, note } = eventTypeFilter(payload?.type);
+  const events = (await listEvents(machineId)).filter((e) => e.at >= since && (!filter || filter(e)));
   return {
-    since, count: events.length,
+    since, count: events.length, ...(note ? { note } : {}),
     events: events.slice(0, 80).map((e) => ({ at: e.at, machine: e.machineId, type: e.type, summary: e.summary, record: e.issueKey || null, by: e.by || null, reason: e.reason || null, safetyChecksum: e.checksum || null })),
   };
 }
@@ -90,17 +94,17 @@ async function addReviewNote(payload) {
   if (!key || !note) return { error: 'Give the record key and the note text.' };
   const r = await recordDetail(key);
   if (!r) return { error: `${key} is not a Machine Change Log record.` };
-  const paragraphs = note.split(/\n{2,}/).map((t) => p(t.replace(/\n/g, ' ')));
-  await addComment(key, doc(p('Review note (drafted with Rovo, posted by the user):'), ...paragraphs), { internal: true, asUser: true });
+  await addComment(key, doc(p('Review note (drafted with Rovo, posted by the user):'), ...fromMarkdown(note)), { internal: true, asUser: true });
   return { ok: true, message: `Internal review note added to ${key}.` };
 }
 
 // Each action first checks that the calling user can see the service project.
 // One log line per call, so `forge logs` shows which Rovo or MCP action ran (no inputs or personal data).
 const guarded = (name, impl) => async (payload) => {
-  const where = payload?.context?.jira?.issueKey ? ` on ${payload.context.jira.issueKey}` : '';
-  const via = payload?.context?.agentId ? 'Rovo agent' : 'no Rovo agent in context';
-  console.log(`Action ${name} called${where}, ${via} (context keys: ${Object.keys(payload?.context || {}).join(',') || 'none'})`);
+  const ctx = payload?.context || {};
+  const where = ctx.jira?.issueKey ? ` on ${ctx.jira.issueKey}` : '';
+  const via = ctx.agentId ? 'Rovo agent' : 'no Rovo agent in context';
+  console.log(`Action ${name} called${where}, ${via}, module ${ctx.moduleKey || 'none'} (context keys: ${Object.keys(ctx).join(',') || 'none'})`);
   return (await access()) || impl(payload);
 };
 export const actListMachines = guarded('list-machines', listMachines);

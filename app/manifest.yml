@@ -265,8 +265,9 @@ modules:
           title: State filter
           type: string
           required: false
-          description: Optional. One of matches, needs-review, restore-required, overdue,
-            no-backup.
+          description: Optional. One of matches, needs-review (any open record, including
+            safety sign-off), needs-signoff, restore-required, overdue, no-backup. Leave
+            empty to list every machine.
     - key: get-machine-status
       name: Get machine status
       function: act-machine-status
@@ -334,8 +335,10 @@ modules:
           title: Event type
           type: string
           required: false
-          description: Optional. One of backup, record-opened, accepted, restore-required,
-            restored, signed-off.
+          description: Optional. One of backup, record-opened, sent-for-signoff, accepted,
+            restore-required, restored, signed-off, auto-accepted, backup-overdue,
+            machine-added, or decisions (accepted, declined, restored, sent for sign-off).
+            Leave empty for everything.
     - key: add-review-note
       name: Add review note
       function: act-add-review-note
