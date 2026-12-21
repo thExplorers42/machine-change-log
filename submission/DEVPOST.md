@@ -1,5 +1,8 @@
 # Devpost submission text: Machine Change Log
 
+> The short, paste-ready version for the Devpost form (story, pitch, bonus write-ups, images) is
+> [SUBMIT-PACK.md](SUBMIT-PACK.md). This file is the long form it was cut from.
+
 Copy each part into the matching Devpost field. Devpost does not render Mermaid, so the story uses the PNG
 diagrams in `submission/diagrams/` and the screenshots in `submission/screens/` (upload them where the story
 says *[image: …]*). Placeholders in angle brackets are filled in at submission time.

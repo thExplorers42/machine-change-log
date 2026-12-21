@@ -10,7 +10,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$HERE/.."
-export PATH="/Users/saurabh/.local/share/mise/installs/node/24/bin:$PATH"
+export PATH="${NODE24_BIN:-$HOME/.local/share/mise/installs/node/24/bin}:$PATH"
 me="$("$HERE/jcurl.sh" GET /rest/api/3/myself 2>/dev/null | jq -r '.displayName // empty' || true)"
 export MCL_MASK_NAMES="${MCL_MASK_NAMES:-}${MCL_MASK_NAMES:+,}${me}"
 

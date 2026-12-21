@@ -15,10 +15,10 @@ After an integrator hands over a robot or PLC cell (the site acceptance test, SA
   - collecting evidence of software and configuration modifications
   - a **5-year tracing log of safety software versions**
 
-Evidence files:
-- /Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/codegeist-context/research/round4-physical-ai/3-industrial-cobots/SUMMARY.md and voices.csv
-- /Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/codegeist-context/research/round3/f-physical-ai/regulation.md (verified legal text)
-- /Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/codegeist-context/research/round4-physical-ai/SYNTHESIS.md
+Evidence files (in the team's private context pack, not in this repository):
+- codegeist-context/research/round4-physical-ai/3-industrial-cobots/SUMMARY.md and voices.csv
+- codegeist-context/research/round3/f-physical-ai/regulation.md (verified legal text)
+- codegeist-context/research/round4-physical-ai/SYNTHESIS.md
 
 ## Pitch line (video only)
 "Google Docs shows who changed what. Robots don't. Someone made Robot 3 faster last night. Was it still safe?"

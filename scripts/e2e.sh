@@ -15,7 +15,7 @@ ME="$(cat "$MCL_SECRETS/me")"
 TOKEN="$(cat "$MCL_SECRETS/intake.token")"
 INTAKE="$(cat "$MCL_SECRETS/url-backup-intake")"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
-export PATH="/Users/saurabh/.local/share/mise/installs/node/24/bin:$PATH"
+export PATH="${NODE24_BIN:-$HOME/.local/share/mise/installs/node/24/bin}:$PATH"
 
 PASS=0; FAIL=0
 ok()  { echo "PASS  $*"; PASS=$((PASS + 1)); }

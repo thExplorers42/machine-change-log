@@ -9,3 +9,14 @@ tools/ui-preview/shots/
 tools/ui-preview/bundle.*
 submission/film/raw/
 __pycache__/
+
+# Demo film: videos and raw footage stay out of git until the film is published
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.m4v
+submission/film/**/*.wav
+submission/film/**/*.mp3
+submission/film/**/*.m4a
+submission/film/**/*.aac

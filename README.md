@@ -80,7 +80,7 @@ Needs a Jira Cloud site with Jira Service Management, and Rovo for the agent. Fu
 From the install link on the Devpost page, or from source:
 
 ```sh
-git clone <this repository> && cd machine-change-log/app
+git clone https://github.com/thexplorers42/machine-change-log && cd machine-change-log/app
 npm install
 forge register                  # gives the app your own id
 forge deploy -e production
@@ -239,6 +239,7 @@ Storage is Forge's key-value store; the intake token is kept as a Forge secret. 
 - Rovo agent on production: questions answered and a review note posted after Rovo's confirmation, with the action calls in `forge logs`: [proof/rovo-agent-production.txt](proof/rovo-agent-production.txt) (development: [proof/rovo-agent.txt](proof/rovo-agent.txt)).
 - MCP tools on production: all five called from an outside MCP client after OAuth, with the matching `forge logs` lines: [proof/mcp-tools-production.txt](proof/mcp-tools-production.txt) (development: [proof/mcp-tools.txt](proof/mcp-tools.txt)).
 - Timing: the reply in about 2 s, both records about 8 s after the backup is sent: [proof/timing.txt](proof/timing.txt).
+- **Running the live scripts yourself** needs your own site and credentials. `scripts/forge.sh` and `scripts/jcurl.sh` read `FORGE_EMAIL`, `FORGE_API_TOKEN` and `FORGE_TEST_SITE` from an env file outside the repository (`MCL_ENV_FILE`). `e2e.sh`, `film-backup.sh` and `measure-backup.sh` also need `MCL_SECRETS`, a private folder with the harness key, the intake token, your account id and the two web trigger URLs (each script's header lists them). The harness answers only on an install whose environment has the `MCL_HARNESS_KEY` Forge variable.
 
 ## Limits
 
@@ -258,6 +259,7 @@ Storage is Forge's key-value store; the intake token is kept as a Forge secret. 
 | `submission/` | Devpost text, judge install steps, demo script and story brief, diagrams, screens |
 | `data/` | The real source files and their licences |
 | `USER.md`, `DATA.md`, `EVIDENCE.md`, `SPEC.md`, `DECISIONS.md` | Who it is for, data, rule sources, design, decisions |
+| `LICENSE` | MIT |
 
 ## AI assistance
 

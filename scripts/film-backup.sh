@@ -11,7 +11,7 @@ set -euo pipefail
 : "${MCL_SECRETS:?Set MCL_SECRETS to the private folder with the test secrets}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 STEP="${1:?step 1, 2 or 3}"; ROOT="${2:-/tmp/plant-backups}"
-export PATH="/Users/saurabh/.local/share/mise/installs/node/24/bin:$PATH"
+export PATH="${NODE24_BIN:-$HOME/.local/share/mise/installs/node/24/bin}:$PATH"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
 node "$HERE/../app/tools/sample-zip.mjs" "$WORK" > /dev/null

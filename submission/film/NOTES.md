@@ -1,6 +1,6 @@
 # Machine Change Log: the demo film
 
-- **Film:** [machine-change-log.mp4](machine-change-log.mp4), 3:14.9, 1920 × 1080, 30 fps, H.264 and AAC 192 kb/s
+- **Film:** `machine-change-log.mp4` (kept out of git until the film is published; the YouTube link goes here then), 3:14.9, 1920 × 1080, 30 fps, H.264 and AAC 192 kb/s
   (48 kHz stereo), 49 MB. Measured loudness −16.1 LUFS integrated, range 10.2 LU, true peak −1.3 dBFS.
 - **Thumbnail:** [thumbnail.png](thumbnail.png), 1280 × 720, made from the film frame at 1:02.6. It does not show
   the twist.
