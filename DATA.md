@@ -16,9 +16,9 @@ Rule followed: real files first; every transformation is listed; anything made u
   ```
   That script is exactly the "homegrown backup script" practitioners describe (USER.md, step 2). Our ingestion design
   adds one line to a script like it.
-- **Size of what we took:** 552 KB, 14 current programs (`.urp`), 122 earlier versions of those programs (`.old0` …
+- **Size of what we took:** 372 KB, 14 current programs (`.urp`), 79 earlier versions of those programs (`.old0` …
   `.old9`, written by PolyScope on the robot), and 6 installation files (`.installation`) holding the safety
-  configuration. Full repo folder: 47 + 365 program files.
+  configuration. The whole upstream folder has 47 current programs and 365 earlier versions.
 - **File formats (verified by opening them):**
   - `.urp` and `.oldN`: gzip-compressed XML program tree (`<URProgram ... robotSerialNumber="20205500607"
     crcValue="..." lastSavedIn="5.10.0.106288">`), with `Move` nodes (`motionType`, `speed`, `acceleration`) and

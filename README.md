@@ -226,7 +226,7 @@ Storage is Forge's key-value store; the intake token is kept as a Forge secret. 
 
 ## Data
 
-- **Real robot backups:** the `/programs` folders of two real UR5e robots from Team O2AC's World Robot Summit 2020 solution ([o2ac/o2ac-ur](https://github.com/o2ac/o2ac-ur), MIT licence): 14 programs, 122 earlier versions saved by PolyScope, and 6 installation files with their safety configurations.
+- **Real robot backups:** the `/programs` folders of two real UR5e robots from Team O2AC's World Robot Summit 2020 solution ([o2ac/o2ac-ur](https://github.com/o2ac/o2ac-ur), MIT licence): 14 programs, 79 earlier versions saved by PolyScope, and 6 installation files with their safety configurations.
 - **Universal Robots factory-default installation** from [Universal_Robots_ExternalControl_URCap](https://github.com/UniversalRobots/Universal_Robots_ExternalControl_URCap) (Apache-2.0).
 - **Synthetic, and labelled as such in the app:** the cell and line names, the order and times in which the sample backups arrive, and which installation file each sample step uses. File contents are unchanged. Details: [DATA.md](DATA.md).
 

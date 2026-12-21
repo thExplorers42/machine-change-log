@@ -106,7 +106,7 @@ rule with a published source (a section of the Universal Robots PolyScope 5 hand
 regulation). Rovo answers questions and drafts paperwork.
 
 **The data is real.** The sample cell uses the `/programs` folders of two real UR5e robots from Team O2AC's World
-Robot Summit 2020 solution (MIT licence): 14 programs, 122 earlier versions saved by the robot, and 6 installation
+Robot Summit 2020 solution (MIT licence): 14 programs, 79 earlier versions saved by the robot, and 6 installation
 files with their safety configurations, plus Universal Robots' own factory-default installation (Apache-2.0). Only
 the cell names and the order and times in which the sample backups arrive are made up, and the app labels them as
 sample data.
@@ -281,4 +281,6 @@ Full steps: `submission/JUDGE-INSTALL.md` in the repository.
   cell names, people and the times of the sample backups are made up, and labelled as sample data in the app.
 - **AI assistance:** built with an AI coding agent (Claude Code), directed by the team. Design decisions and their
   reasons are in `DECISIONS.md`.
-- **Video:** `<fill in from the film's AUDIT.md: AI voice or music if used, scripted input, speed-ups>`.
+- **Video:** the narration is an AI voice (Azure AI Foundry text-to-speech), and the music and interface sounds were
+  synthesised in code. The cell, people and clock times are dramatised. Clicks and typing were scripted, the pointer
+  was drawn in afterwards, waits were shortened and names are blurred. Details: `submission/film/NOTES.md`.
