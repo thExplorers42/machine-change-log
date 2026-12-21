@@ -3,7 +3,7 @@
 import { route, getAppContext } from '@forge/api';
 import { randomBytes } from 'node:crypto';
 import { jira, experimental } from './jira.js';
-import { getConfig, saveConfig, getToken, setToken } from './store.js';
+import { getConfig, saveConfig, getToken, setToken, forgetMachinesAndRecords } from './store.js';
 
 export const STATUS_DEFS = {
   underReview: { name: 'Under review', category: 'TODO', description: 'A machine differs from its signed-off configuration and needs a decision.' },
@@ -72,6 +72,7 @@ async function ensureIssueType() {
 }
 
 const orNull = (e) => { if (e.status === 404) return null; throw e; };
+const projectExists = (id) => jira('GET', route`/rest/api/3/project/${id}`).then(() => true, (e) => { if (e.status === 404) return false; throw e; });
 
 // Creates the service project. An existing project is reused only if this app set it up before
 // (it carries the mcl-project property), for example after the app was uninstalled and installed again.
@@ -255,9 +256,16 @@ async function ensureRequestType(serviceDeskId, issueTypeId) {
   return created.id;
 }
 
+// If the project this app set up was deleted, setup is offered again. A failed check (not a 404) keeps the setup.
 export async function setupStatus() {
   const cfg = (await getConfig()) || {};
-  return { ready: Boolean(cfg.ready), cfg, hasToken: Boolean(await getToken()) };
+  let ready = Boolean(cfg.ready);
+  let projectGone = false;
+  if (ready && cfg.projectId) {
+    projectGone = !(await projectExists(cfg.projectId).catch(() => true));
+    ready = !projectGone;
+  }
+  return { ready, projectGone, cfg, hasToken: Boolean(await getToken()) };
 }
 
 export async function runSetup({ projectKey = 'MCL', projectName = 'Machine changes', accountId }) {
@@ -279,6 +287,14 @@ export async function runSetup({ projectKey = 'MCL', projectName = 'Machine chan
   cfg.fields = await step('Found the Approvers and Request Type fields', findFields);
   cfg.statuses = await step('Statuses ready', ensureStatuses);
   cfg.issueTypeId = await step('Issue type "Machine change" ready', ensureIssueType);
+  // The project set up before was deleted (for example to start a demo over). Its records went with it, and the new
+  // project's records reuse the same keys (MCL-1, ...), so the machines, records and history kept for it are
+  // forgotten too. Settings and the backup address with its token stay.
+  if (cfg.projectId && !(await step('Checked the project set up before', () => projectExists(cfg.projectId)))) {
+    await step('Forgot the machines and records of the deleted project', forgetMachinesAndRecords);
+    Object.assign(cfg, { projectId: null, ready: false, sampleStep: 0 });
+    await saveConfig(cfg);
+  }
   const project = await step(`Service project ${key} ready`, () => ensureProject(cfg, { projectKey: key, projectName, leadAccountId: accountId }));
   if (project.reused) steps.push(`Reused project ${project.key}, which Machine Change Log set up before`);
   cfg.projectId = project.id;

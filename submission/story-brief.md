@@ -19,7 +19,8 @@ differences go to the safety engineer for sign-off.
 4. **What makes it real?** Real UR5e files from two robots (Team O2AC, World Robot Summit 2020, MIT licence) and the
    robot maker's factory-default installation (Apache-2.0); the settings page's one-line backup command run for real
    against the live address; a live Jira Service Management site with native approvals; Rovo drafting from the real
-   record; one dated fact: the EU Machinery Regulation (EU) 2023/1230 applies from 20 January 2027 (Annex III 1.1.9).
+   record; one dated fact: from 20 January 2027, new machinery in the EU must collect evidence of changes to its software and
+   configuration (Regulation (EU) 2023/1230, Annex III 1.1.9; the duty is the machine's and its manufacturer's).
 5. **The one strong example, start to finish:** Robot B's night backup → the safety record opens itself and goes to
    the safety engineer → the reveal: the emergency-stop inputs are no longer assigned, and the reduced-mode speed limit
    is three times the signed-off value → Rovo drafts the review note, posted only after a person confirms → Decline →

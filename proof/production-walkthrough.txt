@@ -1,0 +1,64 @@
+# JUDGE-INSTALL.md walked by hand on the PRODUCTION install, demo site, 2026-12-21 (UTC)
+# Every step below is a click or typed text in the real Jira UI (the shared signed-in browser, driven by
+# scripts/live/walk.sh, gallery.sh, rovo-note.sh and rovo-say.sh), except where it says REST, film-backup.sh or curl.
+# Results were checked through Jira REST between steps. Person names are replaced with (name).
+
+## Install
+- Development uninstalled from the site; the MCL project, workflow and schemes it had built deleted (clean-site.sh),
+  so production setup could not reuse anything keyed to the development environment.
+- forge deploy -e production (2.1.0), forge install -e production --site <site> --product jira: "Install in Jira
+  complete". A site admin enabled the MCP tools for the production installation.
+
+## Run 1 (production 2.1.0, 09:58-10:14): found a bug
+- Setup, sample cell, backup 1, Rovo draft and post, decline: all as the guide says (records below in run 2).
+- Accept into baseline from the Machine change panel set the status, but the app never applied the decision: no
+  "Accepted into the signed-off configuration" comment, and backup 2 then opened a second program record (MCL-3) with
+  the same three speed changes. Cause: the panel makes the transition for the user, and the trigger has ignoreSelf,
+  so Jira never sent that change to the app. Development tests accepted through REST as the user, so they missed it.
+- Fix (production 2.2.0, DECISIONS 41): the panel queues its decision on the same per-machine queue as decisions made
+  in Jira, and a status change is handled once.
+
+## Reset to a clean start through the UI (scripts/prod-reset.sh, 10:18-10:23)
+- Settings > Remove sample cell: "Removed Robot A and Robot B. Change records in Jira are kept."
+- REST: clean-site.sh deleted project MCL, its workflow scheme, workflow and work type scheme.
+- Settings showed "The project MCL was deleted" and the setup card; Set up Machine Change Log -> set up again
+  (same backup address and token); Add sample cell -> Robot A and Robot B. 0 records.
+
+## Run 2 (production 2.2.0, 10:23-10:41): the whole guide, in the film's order
+- Setup: the workflow's validator is keyed to the production environment:
+  ari:cloud:ecosystem::extension/9c4d3b00-.../660d4df4-ccc4-40d3-9f86-5b99f7a52305/static/decision-validator
+  The setup banner says Machine Change Log does not use the project's two default SLAs and links to its SLA settings;
+  the link opens "Machine changes - Service level agreements".
+- 10:23 Settings > Send sample backup 1 of 3. REST: MCL-1 "Robot B: safety configuration differs from sign-off",
+  Waiting for approval, priority High, created 10:23:39; MCL-2 "Robot B: program pulley_v3 changed", Under review,
+  priority Medium, created 10:23:42. Both carry the panel property keyed to the production environment
+  (ari:cloud:ecosystem::extension/.../660d4df4-.../static/change-panel), and the Machine change panel showed without
+  a click.
+- Machines page: "1 of 2 machines differs ... 1 needs safety sign-off"; Robot B's differences and timeline.
+- MCL-1 panel > Ask Rovo to draft a review note: Rovo chat opened with Machine Change Reviewer and MCL-1 as context
+  and drafted the note (run 1 also posted it after Rovo's confirmation card: proof/rovo-agent-production.txt).
+- MCL-2 status menu > Accept into baseline, no reason: Jira showed "Transition failed: Record why this change is
+  acceptable in the Machine change panel first. Safety changes cannot be accepted here: use Send for safety sign-off."
+- MCL-1 approval panel > Decline: Restore required (10:28:18); the app attached default.installation (the restore kit)
+  and commented "Restore required. Put Robot B back to its signed-off configuration ..." (10:28:23).
+- MCL-2 panel: reason "Faster pulley moves trialled on day shift; cycle time OK, no collisions." > Accept into
+  baseline: Accepted into baseline; the app commented "Accepted into the signed-off configuration by (name) ...
+  Reason ..." (10:29:32).
+- 10:30 Settings > Send sample backup 2 of 3: MCL-1 Restore required -> Restored (10:30:39), comment "Restore
+  verified ..."; no new record (Robot B now matches, including the accepted program).
+- 10:35 The plant's path: scripts/film-backup.sh 2 ran the settings page's one-line command (tar | base64 | curl) to
+  the production backup address: "Received. The machine matches its signed-off configuration." in 4 s.
+- 10:35 Settings > Send sample backup 3 of 3: MCL-3 "Robot A: safety configuration differs from sign-off", Waiting
+  for approval, priority High (10:35:56).
+- Customer portal (/servicedesk/customer/portal/<id>/MCL-3) > Approve: Accepted into baseline (10:39:07); the
+  approval's final decision is "approved".
+- Machines > Robot A > Safety configuration history: two versions, 10:39 UTC checksum 1475618907 approved by (name)
+  through MCL-3, and 10:23 UTC checksum 2748684593 (the sample sign-off).
+- Final state (REST): MCL-1 Restored (High), MCL-2 Accepted into baseline (Medium), MCL-3 Accepted into baseline (High).
+- MCP from an outside client right after: proof/mcp-tools-production.txt.
+
+## Backup address and test harness on production (curl, 10:13)
+- Wrong token: HTTP 401 "Not accepted: missing or wrong token. Copy the command from Machine Change Log settings in
+  Jira."
+- The development test harness web trigger, called on production without a key and with a made-up key: HTTP 404
+  "Not found." both times (MCL_HARNESS_KEY is not set in production; forge variables list -e production is empty).

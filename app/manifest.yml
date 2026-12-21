@@ -115,7 +115,7 @@ modules:
             statusCode: 503
             contentType: text/plain
             body: "Not accepted: Machine Change Log is not set up yet. A Jira admin can set
-              it up in Apps > Manage apps > Machine Change Log.\n"
+              it up in Settings > Marketplace apps > Machine Change Log.\n"
           - key: bad-request
             statusCode: 400
             contentType: text/plain

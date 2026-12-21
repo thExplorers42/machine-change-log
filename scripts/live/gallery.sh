@@ -2,16 +2,16 @@
 # Browser half of the submission gallery: one short run per story state, each under ../tools/with-browser.
 # scripts/gallery.sh drives it (resets the site, sends the backups, makes the decisions between runs):
 #   ../tools/with-browser scripts/live/gallery.sh <out-dir> night|decision|declined|restored <safety-key> <program-key>
-# Every screenshot is taken after mask.js has blurred the signed-in person's name, replaced the backup address and
-# site host with placeholders, and hidden the development "DEV" badges and Jira's floating Rovo button.
+# Every screenshot is taken on the production install, after mask.js has blurred the signed-in person's name,
+# replaced the backup address and site host with placeholders, and hidden Jira's floating Rovo button.
 # Raw captures go to <out-dir>; scripts/gallery-crop.py turns them into the submission images.
 T="$(cd "$(dirname "$0")/../../../tools" && pwd)"; HERE="$(cd "$(dirname "$0")" && pwd)"
 out="$1"; stage="$2"; S="$3"; P="$4"; mkdir -p "$out"
 [ -n "$stage" ] && [ -n "$S" ] && [ -n "$P" ] || { sed -n '2,4p' "$0"; exit 1; }
-APP=9c4d3b00-b07c-45c7-ae09-b188f42527d3; ENV=4e70527d-81d1-419b-a799-dbc0e84b7b53
+APP=9c4d3b00-b07c-45c7-ae09-b188f42527d3; ENV="${MCL_ENV:-660d4df4-ccc4-40d3-9f86-5b99f7a52305}"   # production
 CHAT='document.querySelector("[data-testid=\"conversation-assistant.ui.conversation-assistant\"]")'
 
-go() { "$T/look" "$1" "$out/raw-$2.png" "${3:-16}" >/dev/null 2>&1; [ $? -eq 3 ] && { echo "human check"; exit 3; }; return 0; }
+go() { "$T/look" "$1" "$out/raw-$2.png" "${3:-${MCL_WAIT:-16}}" >/dev/null 2>&1; [ $? -eq 3 ] && { echo "human check"; exit 3; }; return 0; }
 mask() { echo "  mask: $("$T/js" -f "$HERE/mask.js")"; }
 snap() { sleep 1; mask; sleep 1; "$T/shot" "$out/$1.png" >/dev/null 2>&1 || echo "  (no screenshot: $1)"; }
 click() {  # click <exact button or link text>

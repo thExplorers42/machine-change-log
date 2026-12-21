@@ -1,7 +1,7 @@
 // Run with tools/js -f before a screenshot meant for the submission. In this page view only (nothing is saved):
 // blurs the signed-in person's name wherever it shows (text, avatars, labels), replaces the backup address and
-// the site host with placeholders, hides the cookie banner without answering it, and hides the development
-// environment's "DEV" badges (a production install has none) and Jira's floating Rovo button. Prints counts only.
+// the site host with placeholders, hides the cookie banner without answering it, and hides Jira's floating Rovo
+// button. Prints counts only. (The gallery is taken on the production install, so there is no DEV badge to hide.)
 (() => {
   const x = new XMLHttpRequest();
   x.open('GET', '/rest/api/3/myself', false);
@@ -16,7 +16,7 @@
   // string (?name=...) is kept, so the command still reads naturally.
   const trigger = /https:\/\/[a-z0-9.-]+\.(?:webtrigger\.atlassian\.app|atlassian-dev\.net)\/[^\s"'`?]*/g;
   const placeholder = 'https://4f1c9a2e-example.webtrigger.atlassian.app/public/backup-intake';
-  const out = { names: 0, avatars: 0, addresses: 0, hosts: 0, banner: false, devBadges: 0, fab: false };
+  const out = { names: 0, avatars: 0, addresses: 0, hosts: 0, banner: false, fab: false };
 
   const texts = [];
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -47,6 +47,10 @@
     if (names.some((nm) => label.includes(nm))) { el.style.filter = 'blur(6px)'; out.avatars++; }
   }
   if (initials.length) {
+    // A person with no photo gets an initials image (.../initials/AB-5.png), often with an empty alt text.
+    for (const el of document.querySelectorAll('img[src*="/initials/"]')) {
+      if (initials.some((s) => el.src.includes(`/initials/${s}-`))) { el.style.filter = 'blur(6px)'; out.avatars++; }
+    }
     for (const el of document.querySelectorAll('span, div')) {
       if (el.children.length === 0 && initials.includes(el.textContent.trim())) {
         const r = el.getBoundingClientRect();
@@ -64,19 +68,6 @@
       const r = n.getBoundingClientRect();
       if (r.width < 140 && r.height < 140) { n.style.visibility = 'hidden'; out.fab = true; }
       break;
-    }
-  }
-  // The badge is a small pill around the word: collapse the outermost small element that holds only "DEV".
-  for (const el of document.querySelectorAll('span, div')) {
-    if (el.children.length === 0 && el.textContent.trim() === 'DEV') {
-      let badge = el;
-      while (badge.parentElement && badge.parentElement.textContent.trim() === 'DEV') {
-        const pr = badge.parentElement.getBoundingClientRect();
-        if (pr.width > 64 || pr.height > 32) break;
-        badge = badge.parentElement;
-      }
-      const r = badge.getBoundingClientRect();
-      if (r.width <= 64 && r.height <= 32) { badge.style.display = 'none'; out.devBadges++; }
     }
   }
   return JSON.stringify(out);

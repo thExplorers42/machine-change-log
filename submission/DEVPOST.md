@@ -30,8 +30,9 @@ says *[image: …]*). Placeholders in angle brackets are filled in at submission
 | 9 | `screens/13-backup-address.png` | One line added to the backup script the plant already runs (the address is a placeholder here). |
 | 10 | `diagrams/architecture.png` | How it is built: Forge web trigger, queue and comparison engine, JSM approvals, a Rovo agent and MCP tools. |
 
-All screens are from the live demo site, taken by `scripts/gallery.sh`: the account's name is blurred and the
-backup address replaced in the page before each screenshot, and Jira's top bar and sidebar are cropped off.
+All screens are from the production install on the live demo site, taken by `scripts/gallery.sh`: the account's
+name and initials are blurred, the backup address is replaced with a placeholder, and Jira's top bar and sidebar are
+cropped off.
 
 ---
 
@@ -41,19 +42,26 @@ Seven in the morning, a controls engineer reads the night shift's handover note:
 Fixed it how? Collaborative robots are changed at the teach pendant, at any hour, by whoever is on shift. Nothing
 writes the change down.
 
-The people who live with this say so in public. On the Universal Robots forum, an integrator wrote this year that
+The people who live with this say so in public. On the Universal Robots forum, an integrator wrote in 2026 that
 "PolyScope 5 does not provide a reliable audit trail showing who accessed the robot or what changes were made", and
 described the workaround: "We take a backup and I personally use the Diff Folders extension in vscode to quickly
 compare two /programs folders." Integrators ask plants to sign liability waivers before they hand over the safety
 password, because after handover nobody can say what changed.
 
-And from **20 January 2027**, during this hackathon's judging, the EU Machinery Regulation (EU) 2023/1230 applies.
-Annex III 1.1.9 says machinery "shall collect evidence of a legitimate or illegitimate intervention in the software or
-a modification of the software installed ... or its configuration".
+The law is moving the same way. From **20 January 2027**, during this hackathon's judging, new machinery in the EU
+must "collect evidence of a legitimate or illegitimate intervention in the software or a modification of the software
+installed ... or its configuration" (Machinery Regulation (EU) 2023/1230, Annex III 1.1.9). That duty falls on the
+machine and its manufacturer, and on whoever substantially modifies it. Plants and integrators who change robots after
+handover have every reason to keep the same evidence.
 
 Change control usually means a form you fill in before you change anything. Nobody fills in a form at two in the
 morning. But almost every plant already backs its robots up every night. **That backup already knows what changed.
 What if the backup was the record?**
+
+Version-control tools for automation already back up robot and PLC projects and compare versions, in a system of
+their own. Machine Change Log adds no new system: it turns the backup the plant already takes into change control in
+the Jira Service Management the company already runs, with the rule and source for every safety call, the safety
+engineer's approval, and a restore that the next backup verifies.
 
 ## What it does
 
@@ -134,9 +142,11 @@ Under the modules:
 - **Native Jira Service Management.** Records are service requests of type *Machine change*; safety records use JSM's
   own approval step (configured through workflow status properties); decisions are Jira statuses, so Jira stays the
   single source of truth.
-- **Tested.** 19 unit tests (the engine on the real files, and the agent's filters); an end-to-end script runs the whole journey on a live site through the
-  backup address and Jira REST (41 of 41 checks on the demo site, 40 of 40 after a fresh install); a rehearsal of the
-  demo order (11 of 11). `forge lint` is clean.
+- **Tested.** 22 unit tests (the engine on the real files, the agent's filters and the machine states); an end-to-end
+  script runs the whole journey on a live site through the backup address and Jira REST (43 of 43 checks on the
+  development install, 40 of 40 after a fresh install); a rehearsal of the demo order (11 of 11). `forge lint` is
+  clean. Then the judge guide was **walked by hand on the production install**, in the real Jira UI, from setup to an
+  approval in the customer portal ([`proof/production-walkthrough.txt`](../proof/production-walkthrough.txt)).
 
 ## Bonus: Best app with Atlassian MCP
 
@@ -144,7 +154,8 @@ Under the modules:
 touching anything, they want to know what changed since handover. Today they ask for a backup and diff folders.
 With Machine Change Log, a site admin of the plant enables the app's MCP tools once, and the integrator's own AI
 client (Claude, Cursor or any MCP client) asks the plant's change log directly, under an Atlassian account the plant
-controls, with that account's permissions.
+controls, with that account's permissions. What the integrator needs is an account on the plant's site that can
+browse the Machine changes project; the plant grants that access and can revoke it at any time.
 
 - **`rovo:mcp` with five read tools:** `list-machines`, `get-machine-status`, `get-change-record`,
   `get-safety-history`, `search-changes`. They are the same `action` modules the Rovo agent uses, so both answer
@@ -158,10 +169,12 @@ controls, with that account's permissions.
 - **An open skill for outside agents:** [`mcp-skill/SKILL.md`](../mcp-skill/SKILL.md) (MIT) tells any agent how to
   connect and gives recipes: "What changed on Robot B since our SAT?", "Before the service visit: is the cell as we
   left it?", "Who approved the payload change on Robot A?", plus rules such as never calling a safety change minor.
-- **Proven from an outside client.** We called all five tools from an MCP client built on the official MCP TypeScript
-  SDK (Streamable HTTP, OAuth 2.1 with dynamic client registration) against the app's endpoint. The calls and the
-  matching `forge logs` lines are in [`proof/mcp-tools.txt`](../proof/mcp-tools.txt), for example:
-  `Action get-machine-status called, no Rovo agent in context (context keys: cloudId,moduleKey,userAccess)`.
+- **Proven from an outside client, on the production install.** We called all five tools from an MCP client built on
+  the official MCP TypeScript SDK (Streamable HTTP, OAuth 2.1 with dynamic client registration) against the app's
+  endpoint. `search-changes` answered who accepted the program change and why, and which safety change was declined
+  and then restored. The calls and the matching production `forge logs` lines are in
+  [`proof/mcp-tools-production.txt`](../proof/mcp-tools-production.txt), for example: `Action get-machine-status
+  called, no Rovo agent in context, module get-machine-status (context keys: cloudId,moduleKey,userAccess)`.
 
 **Judges:** the MCP tools are off by default on each site. An admin enables them at **admin.atlassian.com › Apps ›
 Sites › your site › Connected apps › Machine Change Log › View app details › Tools › Enable tools › Enable**. The endpoint is
@@ -187,9 +200,10 @@ never makes the decision.
 - **Guard rails.** The prompt forbids changing a category, saying a safety change is acceptable, approving or
   declining anything, or giving a safety or compliance verdict; the agent quotes settings and values exactly as the
   record has them. Every action checks the user's access to the service project.
-- **Proven on the demo site.** Questions answered in Rovo chat, and the full draft → confirm → post flow from the
-  record panel, with every action call in `forge logs`: [`proof/rovo-agent.txt`](../proof/rovo-agent.txt), for
-  example `Action add-review-note called on MCL-1, Rovo agent (context keys: jira,agentId,accountId,...)`.
+- **Proven on the production install.** Questions answered in Rovo chat, and the full draft → confirm → post flow
+  from the record panel, with every action call in production `forge logs`:
+  [`proof/rovo-agent-production.txt`](../proof/rovo-agent-production.txt), for example `Action add-review-note called
+  on MCL-1, Rovo agent, module add-review-note (context keys: jira,agentId,accountId,...)`.
 
 ## Challenges we ran into
 
@@ -204,6 +218,12 @@ never makes the decision.
   stored but not compared.
 - **Panels everywhere.** On a site with many apps, issue panels show on every project unless limited. Ours show only
   on the app's own records (issue property display condition) and the Machines page only in its own project.
+- **A decision Jira did not report back.** Walking the judge guide by hand on production, accepting a change from the
+  record panel moved the Jira status, but the next backup still treated the change as new. The panel changes the
+  status through the app's own call, and the app's status trigger ignores events its own calls cause (so its updates
+  never loop back), so the app never heard about the decision. Our end-to-end tests had decided through Jira REST,
+  which the trigger does see. The panel now hands its decision to the same per-machine queue as a decision made in
+  Jira, and each status change is handled once.
 - **Search lags.** Records exist in Jira about 8 seconds after a backup, but Jira's search can take 10 to 50 seconds
   more to list them in queues (`proof/timing.txt`). The backup reply and the record links do not depend on search.
 
@@ -226,6 +246,10 @@ never makes the decision.
 
 ## What's next
 
+- When the change was made: if a plant's backup also carries the robot's own log, the record can show when the
+  change was saved on the pendant. A time window, not a name.
+- The right person at the right hour: approver groups per cell, and an alert for findings such as an unassigned
+  emergency-stop input, so someone hears about it at the start of the shift, not when they next open Jira.
 - More robot families: other vendors' backup formats need their own parsers and rules; the record, approval and
   agent layers stay the same.
 - Assets: link each robot to its Jira Service Management Assets object, so a change record sits next to the

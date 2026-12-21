@@ -9,7 +9,7 @@ export class NotSetUpError extends Error {}
 // For actions that only make sense once setup has run.
 export const readyConfig = async () => {
   const cfg = await getConfig();
-  if (!cfg?.ready) throw new NotSetUpError('Machine Change Log is not set up yet. A Jira admin can set it up in Jira settings → Apps → Machine Change Log.');
+  if (!cfg?.ready) throw new NotSetUpError('Machine Change Log is not set up yet. A Jira admin can set it up in Settings > Marketplace apps > Machine Change Log.');
   return cfg;
 };
 
@@ -123,6 +123,14 @@ export async function takeUpload(id, total) {
   if (parts.some((p) => typeof p !== 'string')) throw new Error('The upload is incomplete. Try again.');
   await Promise.all(Array.from({ length: total }, (_, i) => kvs.delete(`upload:${id}#${i}`)));
   return parts.join('');
+}
+
+// Machines, records and their history: forgotten when the project they belonged to was deleted and setup runs again.
+// Settings, the token, and the content-addressed file models and blobs stay.
+export async function forgetMachinesAndRecords() {
+  let n = 0;
+  for (const prefix of ['machine:', 'record:', 'event:', 'snapshot:']) n += await deleteByPrefix(prefix);
+  return n;
 }
 
 // ---- reset (sample data and everything the app stored, except config and token) ----

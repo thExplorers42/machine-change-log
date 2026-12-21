@@ -29,7 +29,8 @@ export function computeState(machine, overdueDays = 2) {
   else if (machine.openRecords?.safety) state = 'needs-signoff';
   else if (open.length) state = 'needs-review';
   const last = machine.lastBackupAt ? Date.parse(machine.lastBackupAt) : null;
-  const overdue = Boolean(machine.baseline) && (!last || Date.now() - last > overdueDays * 86400000);
+  // Sample robots only get the backups someone sends from the settings page, so they are never overdue.
+  const overdue = !machine.sample && Boolean(machine.baseline) && (!last || Date.now() - last > overdueDays * 86400000);
   return { state, overdue };
 }
 

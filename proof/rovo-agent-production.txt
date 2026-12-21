@@ -1,0 +1,33 @@
+# Rovo agent proof on the PRODUCTION install (2.1.0, Runs on Atlassian eligible), demo site, 2026-12-21 (UTC)
+# Driven in the shared signed-in browser by scripts/live/rovo-note.sh and scripts/live/rovo-say.sh, 10:03-10:08 UTC.
+# State: the night backup (sample backup 1 of 3) had opened MCL-1 (safety, Waiting for approval) and MCL-2 (program).
+#
+# 1. MCL-1 opened: the Machine change panel showed without a click (rovoButton=true, "Waiting for safety sign-off").
+# 2. Panel button "Ask Rovo to draft a review note": Rovo chat opened with Machine Change Reviewer and
+#    "Context: MCL-1: Robot B: safety configuration...". The draft: What changed (safety checksum 4170629268 ->
+#    2748684593, four emergency-stop and reduced-mode inputs "Configurable input N -> Not assigned", reduced-mode tool
+#    speed limit 0.25 m/s -> 0.75 m/s), Why it matters, Who decides, Questions to ask, Evidence (record MCL-1, backup
+#    2026-12-21 10:00:37 UTC, file default.installation, checksums).
+# 3. User: "Yes, post it." Rovo showed its own confirmation card -> "Confirm selected".
+# 4. Rovo: "I have posted the review note to MCL-1." Jira: a new internal comment on MCL-1 (servicedeskapi
+#    public=false, created 10:04:42 UTC) starting "Review note (drafted with Rovo, posted by the user): What changed".
+# 5. User: "Which machines differ from their signed-off configuration?"
+#    Rovo: "Currently, only Robot B differs from its signed-off configuration. Robot B: State is "Needs safety
+#    sign-off" with two open change records (MCL-1 for safety and MCL-2 for behaviour). The last backup was at
+#    2026-12-21 10:00:37 UTC."
+# 6. User: "Show the safety configuration history of Robot A."
+#    Rovo: "Robot A has one signed-off safety configuration version. 2026-12-21 09:59:44 UTC: Checksum 2748684593
+#    (Software 5.9.1.1031110), signed off by (name). Summary: "Sample data: this backup is the signed-off
+#    configuration.""
+#
+# forge logs -e production --since 15m (action lines; payload context keys only, no values). The first three lines are
+# the draft the gallery run asked for at 10:02 (scripts/live/gallery.sh night), the rest are this run.
+INFO    2026-12-21T10:02:05.974Z ab8d27a2-a8e7-46c9-a760-2b8c73b26565 Action get-change-record called on MCL-1, Rovo agent, module get-change-record (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:02:09.653Z cbac6d82-ee2a-4dea-9e57-bcc488c07627 Action get-machine-status called on MCL-1, Rovo agent, module get-machine-status (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:02:12.936Z 158361a6-4de5-4807-88a4-961b754c2fc9 Action get-safety-history called on MCL-1, Rovo agent, module get-safety-history (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:03:54.990Z 9aa3acfd-bcf8-489a-a1f2-7c31e9c136ae Action get-change-record called on MCL-1, Rovo agent, module get-change-record (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:03:58.440Z 7040b33e-a98d-43fd-9774-8b1bb73ee772 Action get-machine-status called on MCL-1, Rovo agent, module get-machine-status (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:04:01.114Z 8d75cc90-9fd4-4475-9608-35c94edf59bf Action get-safety-history called on MCL-1, Rovo agent, module get-safety-history (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:04:40.983Z e259306d-6894-4c3c-828e-515674681cfa Action add-review-note called on MCL-1, Rovo agent, module add-review-note (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:06:41.091Z 7954369a-e297-45aa-9afb-f1090339f8eb Action list-machines called on MCL-1, Rovo agent, module list-machines (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:07:29.896Z 64e1fccc-f61c-4d36-9ad6-fb66543220b5 Action get-safety-history called on MCL-1, Rovo agent, module get-safety-history (context keys: jira,agentId,accountId,cloudId,moduleKey,userAccess)

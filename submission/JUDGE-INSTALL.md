@@ -41,8 +41,9 @@ start with it.
    **Matches sign-off**.
 2. **The night shift.** Back on the settings page, click **Send sample backup 1 of 3**. This is Robot B's nightly
    backup after someone changed it at the pendant. Within about 10 seconds, two records open:
-   - **MCL-1** "Robot B: safety configuration differs from sign-off", status **Waiting for approval**;
-   - **MCL-2** "Robot B: program pulley_v3 changed", status **Under review**.
+   - **MCL-1** "Robot B: safety configuration differs from sign-off", status **Waiting for approval**, priority
+     **High**;
+   - **MCL-2** "Robot B: program pulley_v3 changed", status **Under review**, priority **Medium**.
 
    The Machines page now says "1 of 2 machines differs from its signed-off configuration. 1 needs safety
    sign-off." Click **Robot B** to see each difference on the **Differences now** tab, and the **Timeline**.
@@ -51,15 +52,17 @@ start with it.
    which changed the safety checksum. The **Machine change** panel says what happens next, and **Why it matters**
    gives the rule and its published source for each kind of change. The found installation file is attached.
 4. **Rovo drafts the review note.** In the panel, click **Ask Rovo to draft a review note**. Rovo chat opens with
-   the agent **Machine Change Reviewer** and the record already named, and drafts a note: what changed, why it
-   matters, who decides, questions to ask the person who made the change, and the evidence. Reply `Post it`. Rovo shows its own confirmation card; after you confirm, the note is
-   an internal comment on MCL-1, written as you.
+   the agent **Machine Change Reviewer** and the record already named, and drafts a note in about 20 seconds: what
+   changed, why it matters, who decides, questions to ask the person who made the change, and the evidence. Reply
+   `Post it`. Rovo shows its own confirmation card; after you confirm, the note is an internal comment on MCL-1,
+   written as you.
 5. **Decline.** In the approval panel at the top right, click **Decline**. MCL-1 moves to **Restore required**,
    and the signed-off installation file is attached as the restore kit.
 6. **The program change.** Open **MCL-2**: three moves in pulley_v3 now run faster than signed off. First try
-   **Accept into baseline** from the status menu (**Under review ▾**): Jira refuses with "Record why this change is
-   acceptable in the Machine change panel first." Then, in the panel, write a reason (for example `Faster pulley moves trialled on
-   day shift; cycle time OK, no collisions.`) and click **Accept into baseline**. The program is now part of the
+   **Accept into baseline** from the status menu (**Under review ▾**): Jira refuses with a **Transition failed**
+   message, "Record why this change is acceptable in the Machine change panel first. …". Then, in the panel, write a
+   reason (for example `Faster pulley moves trialled on day shift; cycle time OK, no collisions.`) and click
+   **Accept into baseline**. A comment records who accepted it and why, and the program is now part of the
    signed-off configuration.
 7. **The machine proves the restore.** Click **Send sample backup 2 of 3**: the technician put Robot B's
    installation back. Within about 10 seconds, MCL-1 closes as **Restored** ("A later backup showed the machine
@@ -67,9 +70,9 @@ start with it.
    configuration." Nobody ticked a box.
 8. **An approved change.** Click **Send sample backup 3 of 3**: Robot A got a lighter gripper (payload 1.27 kg to
    1 kg, a new centre of gravity) and a two-channel safeguard stop reset input. **MCL-3** opens and waits for
-   approval. **Approve** it. Robot A's signed-off configuration moves
-   forward: on the Machines page, Robot A's **Safety configuration history** shows both versions and who approved
-   the change.
+   approval. **Approve** it, in Jira or in the customer portal (the record's **View request in portal** link shows
+   the approver the same Approve and Decline). Robot A's signed-off configuration moves forward: on the Machines
+   page, Robot A's **Safety configuration history** shows both versions and who approved the change.
 
 Robot B's **Timeline** now tells the whole story: signed off, the night backup, both records opened, the decline,
 the accepted program change, and the restore.
@@ -136,6 +139,8 @@ The **Machine changes** project and its records stay in Jira; delete the project
 | The MCP client lists no Machine Change Log tools | Step 5.1: the tools are off by default on each site. |
 | A tool or the agent says "You do not have access to the Machine Change Log service project on this site." | Sign in with an account that can browse the Machine changes project. |
 | No Rovo on the site | Free Cloud developer sites have no Rovo. Use a Forge demo site, or skip step 4. |
+| Records show "Time to first response" and "Time to resolution" | Jira Service Management gives every new service project these two SLAs. Machine Change Log does not use them; change or remove them in the project's **Project settings › SLAs**. |
+| A robot says **Backup overdue** | Real robots are flagged when no backup arrived for the time set under **Sign-off** (2 days by default). The sample robots are never flagged: they only get the backups you send. |
 
 Machine Change Log keeps the record of what changed and who decided. It does not judge whether a change is safe,
 and it does not claim compliance with any regulation.

@@ -33,7 +33,7 @@ flowchart TD
 Nobody fills in a form. The backup the plant already takes is the record: Machine Change Log reads the robot's own files, works out what changed since sign-off, and writes it up in Jira in plain words, with the rule and the source for every safety call. People do only what a machine cannot: decide whether the change is acceptable, and say why.
 
 - **Category:** Apps for Specialized Industries (manufacturing).
-- **Bonus prizes:** Best Agents (the Rovo agent *Machine Change Reviewer*, six reusable actions and a reusable skill) and Best app with Atlassian MCP (`rovo:mcp` with five read tools, plus an open [SKILL.md](mcp-skill/SKILL.md) for outside agents).
+- **Bonus prizes:** Best app with Atlassian MCP first (`rovo:mcp` with five read tools, plus an open [SKILL.md](mcp-skill/SKILL.md) for outside agents), then Best Agents (the Rovo agent *Machine Change Reviewer*, six reusable actions and a reusable skill).
 - **Demo video:** link added when published. Script: [submission/DEMO-SCRIPT.md](submission/DEMO-SCRIPT.md).
 - Built for Universal Robots e-Series cobots (PolyScope 5) and tested on real backups from two UR5e robots.
 
@@ -44,7 +44,7 @@ After an integrator hands a robot cell over (the site acceptance test, SAT), the
 - "PolyScope 5 does not provide a reliable audit trail showing who accessed the robot or what changes were made." A Universal Robots integrator, [UR forum, 2026](https://forum.universal-robots.com/t/how-do-other-integrators-handle-handing-over-ur-programs-and-passwords-after-sat/43248).
 - "We take a backup and I personally use the Diff Folders extension in vscode to quickly compare two /programs folders." Same thread. Integrators also ask customers to sign liability waivers before they hand over the safety password.
 - A night-shift fix (a faster move, a different installation file to get past a nuisance stop) is invisible the next morning. If it touched safety, the risk assessment no longer matches the robot.
-- **The law now asks for this record.** The EU Machinery Regulation (EU) 2023/1230 applies from **20 January 2027**. Annex III 1.1.9 says machinery "shall collect evidence of a legitimate or illegitimate intervention in the software or a modification of the software installed ... or its configuration", and 1.2.1(f) asks for a tracing log of safety software versions kept for five years. Sources and quotes: [EVIDENCE.md](EVIDENCE.md).
+- **The law is moving the same way.** From **20 January 2027**, new machinery in the EU must "collect evidence of a legitimate or illegitimate intervention in the software or a modification of the software installed ... or its configuration" (Machinery Regulation (EU) 2023/1230, Annex III 1.1.9), and keep a tracing log of safety software versions for five years (1.2.1(f)). The duty falls on the machine and its manufacturer, and on anyone who substantially modifies it (Articles 3(16) and 18). Plants and integrators who change robots after handover have every reason to keep the same evidence; Machine Change Log keeps it in Jira. Sources and quotes: [EVIDENCE.md](EVIDENCE.md).
 
 Who this is for, with their day step by step: [USER.md](USER.md). The app does not claim compliance. It keeps the record and leaves every decision to people.
 
@@ -56,7 +56,7 @@ Who this is for, with their day step by step: [USER.md](USER.md). The app does n
 | Backup | The plant's backup script, or an upload on the Machines page | One added line sends the robot's files. The reply says at once whether the machine matches sign-off. The first backup of a robot becomes its signed-off configuration. |
 | Compare | Machine Change Log | Reads Universal Robots program files (`.urp`) and installation files (`.installation`). Program trees are aligned by structure, so a raised speed, a moved waypoint, a replaced move and a renamed waypoint are each reported as what they are. |
 | Record | Machine Change Log | Each difference becomes "setting: signed off → found", with why it matters and the rule and source behind it. Safety differences open a safety record that goes straight to approval; program differences open a record for the cell owner. The found files are attached. |
-| Decide | Safety engineer, cell owner | The safety engineer approves or declines with Jira Service Management's own approvals (in Jira, the portal or by email). The cell owner accepts a program change with a reason, or asks for a restore. Accepting without a reason is blocked by the workflow. |
+| Decide | Safety engineer, cell owner | The safety engineer approves or declines with Jira Service Management's own approvals (in Jira or in the customer portal). The cell owner accepts a program change with a reason, or asks for a restore. Accepting without a reason is blocked by the workflow. |
 | Restore | Machine Change Log | Declining attaches the signed-off files as a restore kit. When a later backup matches sign-off again, the app says so on the record and closes it as **Restored**. Nobody ticks a box. |
 | History | Anyone | Approved changes move the signed-off configuration forward and join the machine's safety history. The **Machines** page shows every robot against its sign-off. Ask the Rovo agent, or from your own AI client through MCP: "What changed on Robot B since sign-off?" |
 
@@ -135,7 +135,7 @@ flowchart TB
         client["Integrator's own AI client"]
     end
     subgraph atlassian["Atlassian"]
-        jsm["Jira Service Management: records, approvals, portal, email"]
+        jsm["Jira Service Management: records, approvals, customer portal"]
         rovo["Rovo agent: Machine Change Reviewer"]
         mcp["Atlassian MCP server"]
     end
@@ -174,7 +174,7 @@ flowchart TB
     style atlassian fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
 ```
 
-**Where data comes from:** the robot's own backup files, sent by the plant's backup script to a web trigger (or uploaded on the Machines page). **Where a person decides:** in Jira Service Management, through its native approval (safety) or the workflow (program changes). Jira's status is the single source of truth: a board drag, an email approval and the panel's buttons all have the same effect, because the app reacts to the status change.
+**Where data comes from:** the robot's own backup files, sent by the plant's backup script to a web trigger (or uploaded on the Machines page). **Where a person decides:** in Jira Service Management, through its native approval (safety) or the workflow (program changes). Jira's status is the single source of truth: a board drag, the approval buttons and the panel's buttons all have the same effect, because the app reacts to the status change.
 
 ### A record's life
 
@@ -214,6 +214,7 @@ A machine has at most one open safety record and one open program record. A furt
 | `scheduledTrigger` (daily) | Flags machines whose backups stopped arriving. |
 | `rovo:agent`, `rovo:skill`, `action` ×6 | *Machine Change Reviewer*, the skill *Review a machine change*, and the actions `list-machines`, `get-machine-status`, `get-change-record`, `get-safety-history`, `search-changes` (read) and `add-review-note` (writes an internal comment after the user confirms). |
 | `rovo:mcp` | The five read actions as MCP tools for outside AI clients. |
+| `webtrigger` (test harness) | Lets `scripts/e2e.sh` drive setup and checks on the development install. Forge has one manifest for every environment, so production carries it too, but it answers 404 to every call unless the environment has an `MCL_HARNESS_KEY` variable, and production has none (checked on the production install, with and without a key). |
 
 Storage is Forge's key-value store; the intake token is kept as a Forge secret. All UI is UI Kit. The app makes no calls outside Atlassian and does not use Forge LLM: rules decide, and Rovo drafts. Technical decisions and their reasons: [DECISIONS.md](DECISIONS.md).
 
@@ -231,11 +232,12 @@ Storage is Forge's key-value store; the intake token is kept as a Forge secret. 
 
 ## Tests and proof
 
-- `cd app && npm test`: 19 unit tests: the engine on the real files, and the agent's filters.
-- `scripts/e2e.sh`: the whole journey on a live site, from setup to the last backup, through Jira REST as a person would and the backup address as a script would. 41 of 41 on a clean site, 40 of 40 after a fresh install: [proof/](proof/).
+- `cd app && npm test`: 22 unit tests: the engine on the real files, the agent's filters and the machine states.
+- **The judge guide, walked by hand on the production install** in the real Jira UI: setup, the night backup, the Rovo review note, the validator's refusal, decline, accept, the restore backup, an approval in the customer portal, and the reply from the real backup address. It found one bug that the REST-driven tests could not: a decision made in the panel did not move the signed-off configuration (fixed in 2.2.0, [DECISIONS 41](DECISIONS.md)). [proof/production-walkthrough.txt](proof/production-walkthrough.txt).
+- `scripts/e2e.sh`: the whole journey on a live site, from setup to the last backup, through Jira REST as a person would and the backup address as a script would. 43 of 43 on the development install ([proof/e2e-final.txt](proof/e2e-final.txt)); earlier runs 41 of 41 on a clean site and 40 of 40 after a fresh install.
 - `scripts/film-rehearsal.sh`: the demo film's order, checked step by step (11 of 11).
-- Rovo agent: questions answered and a review note posted after Rovo's confirmation, with the action calls in `forge logs`: [proof/rovo-agent.txt](proof/rovo-agent.txt).
-- MCP tools: all five called from an outside MCP client after OAuth, with the matching `forge logs` lines: [proof/mcp-tools.txt](proof/mcp-tools.txt).
+- Rovo agent on production: questions answered and a review note posted after Rovo's confirmation, with the action calls in `forge logs`: [proof/rovo-agent-production.txt](proof/rovo-agent-production.txt) (development: [proof/rovo-agent.txt](proof/rovo-agent.txt)).
+- MCP tools on production: all five called from an outside MCP client after OAuth, with the matching `forge logs` lines: [proof/mcp-tools-production.txt](proof/mcp-tools-production.txt) (development: [proof/mcp-tools.txt](proof/mcp-tools.txt)).
 - Timing: the reply in about 2 s, both records about 8 s after the backup is sent: [proof/timing.txt](proof/timing.txt).
 
 ## Limits
@@ -251,8 +253,8 @@ Storage is Forge's key-value store; the intake token is kept as a Forge secret. 
 |---|---|
 | `app/` | The Forge app: `manifest.yml`, `src/` (engine, intake, setup, UI), `skills/` (Rovo skill), `test/` |
 | `mcp-skill/SKILL.md` | Open skill for outside AI agents that use the MCP tools |
-| `scripts/` | `e2e.sh` (live journey), `harness.sh` (development test harness), `reset-site.sh`, `demo-state.sh`, `film-backup.sh` and `film-rehearsal.sh` (the demo film), `gallery.sh` (screenshots from the live site), `measure-backup.sh` |
-| `proof/` | Results of the live runs, and the `forge logs` lines for Rovo and MCP |
+| `scripts/` | `e2e.sh` (live journey), `harness.sh` (development test harness), `reset-site.sh`, `demo-state.sh`, `prod-reset.sh` (the production install back to the film's start, through the UI), `live/walk.sh` (the judge guide's clicks), `film-backup.sh` and `film-rehearsal.sh` (the demo film), `gallery.sh` (screenshots from the live site), `measure-backup.sh` |
+| `proof/` | Results of the live runs (the production walk-through, e2e), and the `forge logs` lines for Rovo and MCP |
 | `submission/` | Devpost text, judge install steps, demo script and story brief, diagrams, screens |
 | `data/` | The real source files and their licences |
 | `USER.md`, `DATA.md`, `EVIDENCE.md`, `SPEC.md`, `DECISIONS.md` | Who it is for, data, rule sources, design, decisions |

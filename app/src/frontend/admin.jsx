@@ -18,8 +18,8 @@ const Section = ({ title, children }) => (
   </Box>
 );
 
-function SetupCard({ onDone }) {
-  const [key, setKey] = useState('MCL');
+function SetupCard({ onDone, goneKey }) {
+  const [key, setKey] = useState(goneKey || 'MCL');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const run = async () => {
@@ -29,6 +29,11 @@ function SetupCard({ onDone }) {
   };
   return (
     <Section title="Set up">
+      {goneKey ? (
+        <SectionMessage appearance="warning" title={`The project ${goneKey} was deleted`}>
+          <Text>Set up again to create a new project. Machine Change Log then starts over: it forgets the machines and records it kept for the deleted project. The settings, the backup address and its token stay the same.</Text>
+        </SectionMessage>
+      ) : null}
       <Text>Setup creates a Jira Service Management project for machine change records, with a workflow that sends safety changes to an approver, and the address your backup script sends backups to. It adds the issue type and workflow statuses it needs if they do not exist yet. Nothing that already exists is changed.</Text>
       <List type="unordered">
         <ListItem><Text>Service project <Strong>Machine changes</Strong> with request type <Strong>Machine change</Strong></Text></ListItem>
@@ -122,7 +127,7 @@ function Approvers({ status, onChange }) {
   };
   return (
     <Section title="Sign-off">
-      <UserPicker name="approvers" label="Safety approvers" description="They approve or decline safety changes, in Jira, the portal or by email." isMulti defaultValue={status.approvers}
+      <UserPicker name="approvers" label="Safety approvers" description="They approve or decline safety changes in Jira or in the customer portal." isMulti defaultValue={status.approvers}
         onChange={(v) => setApprovers((Array.isArray(v) ? v : [v]).filter(Boolean).map((u) => u.id))} />
       <Stack space="space.050">
         <Label labelFor="days">Flag a machine when no backup arrived for</Label>
@@ -172,10 +177,11 @@ function App() {
   return (
     <Stack space="space.300">
       <Text>Every robot backup is compared with the configuration that was signed off. Differences become change records in Jira Service Management, with safety sign-off where it is needed.</Text>
-      {!status.ready ? <SetupCard onDone={load} /> : (
+      {!status.ready ? <SetupCard onDone={load} goneKey={status.projectGone ? status.projectKey : null} /> : (
         <Stack space="space.300">
           <SectionMessage appearance="success" title="Set up">
             <Text>Change records go to the service project <Link href={`/jira/servicedesk/projects/${status.projectKey}`}>{status.projectKey}</Link>. {status.machinesPath ? <Link href={status.machinesPath}>Machines</Link> : 'Machines'}, in the project sidebar, shows each robot against its sign-off.</Text>
+            <Text>Jira Service Management gives every new service project two default SLAs, time to first response and time to resolution. Machine Change Log does not use them: change or remove them in the project's <Link href={`/jira/servicedesk/projects/${status.projectKey}/settings/sla`}>SLA settings</Link>.</Text>
           </SectionMessage>
           <BackupAddress url={status.url} />
           <Approvers status={status} onChange={load} />

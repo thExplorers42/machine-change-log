@@ -2,17 +2,17 @@
 
 **Category:** Apps for Specialized Industries (manufacturing).
 **Bonus prizes targeted (designed in from day one):**
-1. **Best Agents** (primary write-up): a `rovo:agent` (Machine Change Reviewer) built on reusable `action` modules and a
+1. **Best app with Atlassian MCP** (lead): the read-only actions exposed through `rovo:mcp`, plus an open-source
+   `SKILL.md` for third-party agents. The integrator's own Claude or Cursor asks the plant's change log "what changed
+   since SAT?" under an account on the plant's site that the plant grants and revokes: agents working across company
+   boundaries.
+2. **Best Agents** (second): a `rovo:agent` (Machine Change Reviewer) built on the same reusable `action` modules and a
    reusable `rovo:skill` (`review-machine-change`) that any other Rovo agent can load.
-2. **Best app with Atlassian MCP**: the same read-only actions exposed through `rovo:mcp`, plus an open-source
-   `SKILL.md` for third-party agents (an integrator's own Claude/Cursor asks the plant's change log "what changed since
-   SAT?"). Agents talking to agents across company boundaries, without a shared login.
-3. **Best Marketplace app**: prepare the listing (human submits; see BLOCKERS.md).
-Not targeted: Teamwork Graph. Robot programs and change records are already Jira/Assets data; forcing them into a
-graph connector would be a bolt-on.
+Not targeted: Teamwork Graph (robot programs and change records are already Jira data; forcing them into a graph
+connector would be a bolt-on) and Best Marketplace app (it needs a listing, which is not planned for this deadline).
 
 ## 1. Technological Implementation (tie-break #1)
-What a judge does: installs from the link, runs Settings → Set up (one click), presses "Send next sample backup" (or
+What a judge does: installs from the link, runs Settings → Set up (one click), presses "Send sample backup 1 of 3" (or
 runs the printed `curl`), and watches change records appear, get approved or declined, and close themselves.
 
 Why it scores top:
@@ -34,8 +34,8 @@ What a judge sees: everything happens in Jira places they already know.
 - **Machines** (project page): one sentence answers the main question ("1 of 2 machines differs from its signed-off
   configuration, and it needs safety sign-off"), then a calm table.
 - **Change record** (JSM request + issue panel): the verdict first, then each difference as "label: before → after",
-  why it matters, and the file and key it came from. Native approval panel, native queue, native email.
-- **Portal**: an integrator attaches a backup and gets the comparison back on the same request.
+  why it matters, and the file and key it came from. Native approval panel and queue.
+- No portal intake: backups come through the backup address or the Machines page (DECISIONS 15).
 - **Settings**: a three-step setup with clear empty, loading and error states.
 - UI Kit / Atlassian Design System only; Atlassian vocabulary (requests, approvals, statuses); no invented jargon.
 
@@ -45,7 +45,9 @@ What a judge sees: everything happens in Jira places they already know.
 - Real pain, quoted with URLs (UR forum integrators diffing folders in VS Code, liability waivers, "PolyScope 5 does not
   provide a reliable audit trail").
 - A dated legal driver: EU Machinery Regulation 2023/1230 applies from 20 Jan 2027, during judging. Annex III 1.1.9 and
-  1.2.1(f) ask for evidence of software/configuration modifications and a 5-year log of safety software versions.
+  1.2.1(f) ask new machinery for evidence of software/configuration modifications and a 5-year log of safety software
+  versions. The duty is the machine's and its manufacturer's (and whoever substantially modifies it); we never claim
+  the app makes a plant compliant.
 - Before/after measured on our own demo: steps removed (USER.md §6) and time from backup to a classified record
   (measured, reported in README; no invented percentages).
 

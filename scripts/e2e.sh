@@ -87,6 +87,9 @@ B1="$(wait_new mcl-behaviour "$BASE_N")" && ok "program record opened: $B1" || b
 wait_status "$S1" "Waiting for approval" "safety record goes to approval"
 check "safety record has the found file attached" "$(attachments_of "$S1")" "found-default.installation"
 check "program record is under review" "$(status_of "$B1")" "Under review"
+priority_of() { J GET "/rest/api/3/issue/$1?fields=priority" | jq -r '.fields.priority.name // "none"'; }
+check "safety record has priority High" "$(priority_of "$S1")" "High"
+check "program record has priority Medium" "$(priority_of "$B1")" "Medium"
 # New records carry the issue property that makes Jira show the "Machine change" panel without a click.
 PANEL_KEY="$(J GET "/rest/api/3/issue/$B1/properties" | jq -r '[.keys[].key | select(endswith("/static/change-panel"))] | length')"
 check "the Machine change panel is shown on a new record" "$PANEL_KEY" "1"

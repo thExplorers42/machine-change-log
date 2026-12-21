@@ -5,7 +5,7 @@ import { getConfig, readyConfig, NotSetUpError, saveConfig, getToken, getMachine
 import { jira, setIssueProperty, transition, canBrowseProject } from './jira.js';
 import { runSetup, setupStatus, rotateToken, SetupError } from './setup.js';
 import { overview, machineDetail, recordDetail } from './views.js';
-import { receiveBackup, IntakeError } from './ingest.js';
+import { receiveBackup, IntakeError, queueDecision } from './ingest.js';
 import { addSampleCell, sendNextSample, resetSample, nextStepInfo, STEPS } from './sample.js';
 
 // @forge/resolver is CommonJS: with "type": "module" the default import is its exports object.
@@ -90,6 +90,9 @@ resolver.define('decide', guarded(canRead, async ({ payload, context }) => {
   } catch (e) {
     return fail(e.detail || e.message);
   }
+  // Jira does not report this change back to the app, so the decision is applied the way one made in Jira is.
+  const to = { accept: cfg.statuses.accepted, restore: cfg.statuses.restoreRequired, signoff: cfg.statuses.waitingApproval }[decision];
+  await queueDecision({ issueKey, to, actor: accountId });
   return { ok: true };
 }));
 
@@ -129,11 +132,11 @@ function machinesPath(projectKey) {
   } catch { return null; }
 }
 const setupStatusView = async () => {
-  const { ready, cfg, hasToken } = await setupStatus();
+  const { ready, projectGone, cfg, hasToken } = await setupStatus();
   let url = null;
   if (ready) { try { url = await webTrigger.getUrl('backup-intake'); } catch (e) { console.warn(e.message); } }
   return {
-    ready, hasToken, projectKey: cfg.projectKey || null, approvers: cfg.approvers || [], overdueDays: cfg.overdueDays || 2,
+    ready, projectGone, hasToken, projectKey: cfg.projectKey || null, approvers: cfg.approvers || [], overdueDays: cfg.overdueDays || 2,
     url, nextSample: ready ? nextStepInfo(cfg) : null, setupAt: cfg.setupAt || null, machinesPath: ready ? machinesPath(cfg.projectKey) : null,
     sampleMachines: ready ? (await listMachines()).filter((m) => m.sample).length : 0, sampleSteps: STEPS.length,
   };

@@ -122,14 +122,65 @@ Each decision: what, why, what it costs. Newest last.
     `scripts/gallery.sh` resets the project, sends the night backup through the real backup address, and holds the
     shared browser only for three short runs, with the decline, the accepted program change and the restore backup
     in between. `scripts/live/mask.js` blurs the account's name, replaces the backup address and site host with
-    placeholders, and hides the development "DEV" badges (production shows none) and Jira's floating Rovo button.
+    placeholders, and hides Jira's floating Rovo button. (On the development install it also hid the "DEV" badges;
+    the final gallery is from production, which has none: 47.)
     `scripts/gallery-crop.py` cuts off Jira's top bar and sidebar, which list other apps on the shared site. The
     first batch showed the real web trigger address in two settings shots, because the mask only knew the older
     `atlassian-dev.net` host; the mask now covers `*.webtrigger.atlassian.app`, those captures were deleted, and no
     committed file ever held the address (checked with `git grep`).
 37. **Production is deployed and stays clean.** Judges install production (2.0.0, eligible for Runs on Atlassian).
-    It has no environment variables, so the development test harness is inert there, and nothing in the code depends
-    on the environment.
+    It has no environment variables, so the development test harness is inert there. (Corrected in 44: "nothing in
+    the code depends on the environment" was wrong. Two keys are built from the environment at run time.)
 38. **The judge guide follows the film's order.** The program change is accepted before the restore backup, so the
     restore backup answers "matches", MCL-1 closes as Restored and the Machines page says "Both machines match their
     signed-off configuration", exactly as in the video. The README keeps the shorter order that the e2e test runs.
+39. **Priority comes from the rule category, never from a judgement about the change.** Records used the template's
+    default priority, so a sped-up move showed "Critical". Safety records are now High and program records Medium,
+    matched by name among the project's priorities. If a site has neither name, Jira's default stays; if a create
+    screen refuses the field, the record is created without it, because the record matters more than its priority.
+40. **Sample robots are never "backup overdue".** They only get the backups someone sends from the settings page, so
+    a judge who installs on one day and comes back two days later would have seen both flagged. Real robots are
+    flagged as before, and the judge guide says so.
+41. **Decisions made in the Machine change panel are queued, and each status change is handled once.** Found by
+    walking the judge guide by hand on production: accepting MCL-2 in the panel moved the Jira status, but the
+    signed-off configuration did not move, and the next backup opened a second program record. The panel changes the
+    status through the app's own call (as the user), and the status trigger has `ignoreSelf`, so Jira never sent
+    that change to the app. The development tests decided through Jira REST, which the trigger does see, so they
+    could not catch it. The panel now puts its decision on the same per-machine queue as a status change made in
+    Jira, and a record remembers the last status it handled for 10 minutes, so a decision that arrives both ways is
+    applied once. `ignoreSelf` stays: the app's own updates must not loop back. Fixed in production 2.2.0 and
+    walked again by hand (proof/production-walkthrough.txt).
+42. **The JSM template's default SLAs are pointed out, not removed by setup.** Every new service project gets "Time
+    to first response" and "Time to resolution", which mean nothing for a machine change. Setup never changes what
+    Jira itself created (19), so the success banner says the app does not use them and links to the project's SLA
+    settings, and the judge guide's troubleshooting says the same. On the demo site, `scripts/prod-reset.sh` deletes
+    them through the UI, as an admin would.
+43. **On a closed record the Found column says when.** Under a green "Restored" banner, a column headed "Found" read
+    as the current state; on closed records it now says "Found 21 Dec 2026".
+44. **Production replaced development on the demo site, on a clean project.** The validator in the workflow and the
+    issue property that shows the panel are keyed by an extension ARI built from the environment id at run time
+    (`src/setup.js:208`, `src/jira.js:49`), and setup reuses a workflow it finds by name. A project and workflow set
+    up by the development install would have kept the development validator. So development was uninstalled, its
+    project, workflow and schemes were deleted, and production was installed and set up through the UI; the
+    workflow's validator now carries the production environment id. A site admin enabled the MCP tools for the
+    production installation. This corrects 37.
+45. **Setup starts over when its project was deleted.** The settings page checks that the project still exists: a
+    404 means deleted, and any other failure keeps the setup as it was. It then says "The project MCL was deleted"
+    and offers setup again, which forgets the machines, records and history kept for the deleted project and keeps
+    the settings, the backup address and its token. Without this, an admin who deleted the project was left with a
+    settings page pointing at nothing. It is also what lets `scripts/prod-reset.sh` reset production through the UI
+    only, since production has no test harness.
+46. **Approvals: in Jira and in the customer portal, not by email.** On production a safety record was approved in
+    the customer portal and declined in Jira. Approval by email was never tested, so the app's text and the docs no
+    longer claim it.
+47. **The gallery was retaken on production.** Production 2.3.0, no SLAs, nothing to hide but the account's name and
+    the backup address. The mask missed one thing: the approver's initials avatar, an image whose alt text is empty.
+    It was blurred in the three affected images after capture, and the mask now blurs initials images too.
+48. **The test-harness web trigger stays in the production manifest, inert.** Forge has one manifest for every
+    environment, so a development-only module would need a second manifest kept in step by hand, or no end-to-end
+    test on development. Production has no `MCL_HARNESS_KEY`, so the trigger answers 404 to every call; this was
+    checked on the production install with and without a key. The README says so.
+49. **The regulation is quoted for what it asks, and of whom.** The README and USER.md said "the law now asks for
+    this record". Annex III of Regulation (EU) 2023/1230 applies from 20 January 2027 to new machinery and falls on
+    its manufacturer (EVIDENCE.md). The text now says that new machinery must collect evidence of changes to its
+    software and configuration from that date, and that plants and integrators will be asked for that evidence.

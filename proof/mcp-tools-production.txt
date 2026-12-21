@@ -1,0 +1,35 @@
+# MCP proof on the PRODUCTION install (2.2.0, Runs on Atlassian eligible), demo site, 2026-12-21 (UTC)
+# Endpoint: https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3 (the tools were enabled for the
+# production installation by a site admin at admin.atlassian.com > Apps > Sites > site > Connected apps).
+# Client: apps/tools/mcp-client (official MCP TypeScript SDK, Streamable HTTP, OAuth 2.1 with dynamic client
+# registration), signed in as the site's admin account. Person names in the answers are replaced with (name).
+# State: the whole judge journey had just been walked by hand on production (proof/production-walkthrough.txt).
+
+## tools/list, 2026-12-21T09:57:24Z (production tool names have no _development suffix)
+- list-machines (inputs: state)
+- get-machine-status (inputs: machine)
+- get-change-record (inputs: issueKey)
+- get-safety-history (inputs: machine)
+- search-changes (inputs: days, machine, type)
+
+## Calls, 2026-12-21T10:40:41Z to 2026-12-21T10:40:59Z
+1. list-machines {} ->
+[{"name":"Robot A","state":"Matches sign-off","signedOffSafetyChecksum":"1475618907","openRecords":[]},{"name":"Robot B","state":"Matches sign-off","signedOffSafetyChecksum":"4170629268","openRecords":[]}]
+2. get-machine-status {"machine":"Robot B"} ->
+{"machine":"Robot B","state":"Matches sign-off","differencesFromSignOff":[],"openRecords":[]}
+3. search-changes {"days":30} -> 13 events; the decisions among them:
+{"at":"2026-12-21T10:39:11.837Z","type":"accepted","record":"MCL-3","by":"(name)","reason":null}
+{"at":"2026-12-21T10:30:37.370Z","type":"restored","record":"MCL-1","by":null,"reason":null}
+{"at":"2026-12-21T10:29:32.280Z","type":"accepted","record":"MCL-2","by":"(name)","reason":"Faster pulley moves trialled on day shift; cycle time OK, no collisions."}
+{"at":"2026-12-21T10:28:24.224Z","type":"restore-required","record":"MCL-1","by":"(name)","reason":null}
+4. get-change-record {"issueKey":"MCL-2"} ->
+{"key":"MCL-2","title":"Robot B: program pulley_v3 changed","status":"Accepted into baseline","differences":["MoveL to turn_left (Folder \"Center grasp\"): speed: 600 mm/s -> 800 mm/s [UR-MOTION-SPEED]","MoveL to pick_1 (Folder \"Center grasp\"): speed: 600 mm/s -> 800 mm/s [UR-MOTION-SPEED]","MoveL to above_inclined: speed: 250 mm/s -> 800 mm/s [UR-MOTION-SPEED]"]}
+5. get-safety-history {"machine":"Robot A"} ->
+{"machine":"Robot A","versions":[{"at":"2026-12-21T10:39:11.837Z","checksum":"1475618907","by":"(name)","via":"approval","issueKey":"MCL-3"},{"at":"2026-12-21T10:23:00.418Z","checksum":"2748684593","by":"(name)","via":"signed-off","issueKey":null}]}
+
+## forge logs -e production (action lines; context keys only, no values; no agentId, so not Rovo)
+INFO    2026-12-21T10:40:46.039Z 3064883d-674c-4c29-9a8e-b2a4bc522011 Action list-machines called, no Rovo agent in context, module list-machines (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:40:49.027Z 6a36312a-e483-444b-8621-bbb9183e69ea Action get-machine-status called, no Rovo agent in context, module get-machine-status (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:40:52.277Z 4380b7a3-9121-4d9b-a536-c3b92090b925 Action search-changes called, no Rovo agent in context, module search-changes (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:40:55.184Z 876bf300-7127-4b39-996f-c40f1653eb02 Action get-change-record called, no Rovo agent in context, module get-change-record (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:40:58.719Z 2161a2f4-4abf-4199-8040-73fb28f63480 Action get-safety-history called, no Rovo agent in context, module get-safety-history (context keys: cloudId,moduleKey,userAccess)

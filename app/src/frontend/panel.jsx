@@ -7,12 +7,12 @@ import ForgeReconcilerModule, {
 // @forge/react is CommonJS; this works whichever way the bundler resolves the default import.
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
 import { rovo, view } from '@forge/bridge';
-import { call, CATEGORY, Loading, ErrorMessage, plural, Muted } from './common.jsx';
+import { call, CATEGORY, Loading, ErrorMessage, plural, Muted, fmtDay } from './common.jsx';
 
 const box = xcss({ padding: 'space.150', borderRadius: 'border.radius.200', backgroundColor: 'elevation.surface.sunken' });
 const GROUPS = [['safety', 'Safety differences'], ['behaviour', 'Behaviour differences'], ['info', 'Information only']];
 
-function Changes({ changes }) {
+function Changes({ changes, foundLabel = 'Found' }) {
   return (
     <Stack space="space.200">
       {GROUPS.map(([cat, title]) => {
@@ -34,7 +34,7 @@ function Changes({ changes }) {
               <Lozenge appearance={CATEGORY[cat].appearance}>{CATEGORY[cat].label}</Lozenge>
               <Text><Strong>{title}</Strong> ({list.length}){oneFile ? <Muted> in {files[0]}</Muted> : null}</Text>
             </Inline>
-            <DynamicTable head={{ cells: [{ key: 's', content: 'Setting' }, { key: 'b', content: 'Signed off' }, { key: 'f', content: 'Found' }] }} rows={rows} rowsPerPage={15} />
+            <DynamicTable head={{ cells: [{ key: 's', content: 'Setting' }, { key: 'b', content: 'Signed off' }, { key: 'f', content: foundLabel }] }} rows={rows} rowsPerPage={15} />
           </Stack>
         );
       })}
@@ -73,7 +73,7 @@ function Decision({ rec, onDone }) {
     const people = rec.approvals.flatMap((a) => a.approvers.map((x) => x.name)).filter(Boolean);
     return (
       <SectionMessage appearance="information" title="Waiting for safety sign-off">
-        <Text>{people.length ? `Approver: ${people.join(', ')}. ` : ''}Approve or decline in the approval panel on this request, from the portal, or by email. Approving makes the found configuration the signed-off configuration. Declining requires a restore, which the next backup verifies.</Text>
+        <Text>{people.length ? `Approver: ${people.join(', ')}. ` : ''}Approve or decline in the approval panel on this request, or in the customer portal. Approving makes the found configuration the signed-off configuration. Declining requires a restore, which the next backup verifies.</Text>
       </SectionMessage>
     );
   }
@@ -153,7 +153,8 @@ function App() {
           <Text>{verdict} Review the differences, then decide below.</Text>
         </SectionMessage>
       ) : <Decision rec={rec} onDone={refresh} />}
-      <Changes changes={rec.changes} />
+      {/* On a closed record the found values are history, so the column says when they were found. */}
+      <Changes changes={rec.changes} foundLabel={open || underReview || !rec.openedAt ? 'Found' : `Found ${fmtDay(rec.openedAt)}`} />
       <Why rules={rec.rules} />
       {underReview ? <Decision rec={rec} onDone={refresh} /> : null}
       <Inline space="space.100">

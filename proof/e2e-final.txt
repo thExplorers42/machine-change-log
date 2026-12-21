@@ -1,14 +1,18 @@
-# Final run, 2026-12-21 (UTC), development environment on the demo site, with the code that is also deployed to
-# production (2.0.0). 1. scripts/reset-site.sh MCL: wipe-storage (harness), then clean-site.sh removed the earlier MCL
-# project, its workflow and schemes. 2. scripts/e2e.sh MCL: setup into a new service project, then the whole journey.
+# Final e2e run, 2026-12-21 (UTC): development environment (2.24.0) on the demo site. The code changed after it in two
+# places: setup starts over when its project was deleted (development 2.25.0, checked through the harness) and the
+# panel's decisions are queued (production 2.2.0, DECISIONS 41). On production the test harness is inert (no key), so
+# the same journey was walked by hand in the browser: proof/production-walkthrough.txt.
+# 1. scripts/reset-site.sh MCL: wipe-storage (harness), then
+# clean-site.sh removed the earlier MCL project, its workflow and schemes. 2. scripts/e2e.sh MCL: setup into a new
+# service project, then the whole journey. New in this run: the priority checks (safety High, program Medium).
 
-started 2026-12-21T09:12:47Z
-wipe-storage OK {"deleted":56}
+started 2026-12-21T09:41:13Z
+wipe-storage OK {"deleted":35}
 == MCL
-project:            MCL (Machine changes, id 10258)
-workflow scheme:    {"id":10270,"name":"Machine Change Log (MCL)","defaultWorkflow":"Machine Change Log (MCL)"}
-workflow:           Machine Change Log (MCL) (79c592f6-678b-4c82-b6ef-2934eeac3451)
-work type scheme:   {"id":"11139","name":"MCL: Jira Service Management Issue Type Scheme"}
+project:            MCL (Machine changes, id 10260)
+workflow scheme:    {"id":10274,"name":"Machine Change Log (MCL)","defaultWorkflow":"Machine Change Log (MCL)"}
+workflow:           Machine Change Log (MCL) (2e12612a-8b66-477d-80fa-c176e4225c06)
+work type scheme:   {"id":"11141","name":"MCL: Jira Service Management Issue Type Scheme"}
 deleted project MCL
 deleted workflow scheme Machine Change Log (MCL)
 deleted workflow Machine Change Log (MCL)
@@ -29,6 +33,8 @@ PASS  program record opened: MCL-2
 PASS  safety record goes to approval: MCL-1 is 'Waiting for approval'
 PASS  safety record has the found file attached
 PASS  program record is under review
+PASS  safety record has priority High
+PASS  program record has priority Medium
 PASS  the Machine change panel is shown on a new record
 == Safety engineer declines
 PASS  decline requires a restore: MCL-1 is 'Restore required'
@@ -64,5 +70,5 @@ PASS  action get-change-record
 PASS  action get-safety-history
 PASS  action search-changes
 
-41 passed, 0 failed
-finished 2026-12-21T09:17:21Z
+43 passed, 0 failed
+finished 2026-12-21T09:45:21Z

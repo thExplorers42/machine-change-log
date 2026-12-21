@@ -121,6 +121,25 @@ function snapshotSummary(s) {
   return { snapshotId: s.id, receivedAt: s.receivedAt, files: s.files, checksum: s.checksum, software: s.software, source: s.source };
 }
 
+// Priority comes from the rule category, never from a judgement about the change: safety records High, program
+// records Medium. Matched by name among the project's priorities; if a site has neither name, Jira's default stays.
+const PRIORITY_NAMES = { safety: ['high', 'highest'], behaviour: ['medium'] };
+let priorityCache = null;
+async function priorityFor(cfg, unit) {
+  if (!priorityCache || priorityCache.projectId !== cfg.projectId) {
+    let byName = {};
+    try {
+      const res = await jira('GET', route`/rest/api/3/priority/search?projectId=${String(cfg.projectId)}&maxResults=100`);
+      byName = Object.fromEntries((res.values || []).map((p) => [String(p.name).toLowerCase(), String(p.id)]));
+    } catch (e) {
+      console.warn(`Could not read the project's priorities: ${e.message}`);
+    }
+    priorityCache = { projectId: cfg.projectId, byName };
+  }
+  for (const name of PRIORITY_NAMES[unit] || []) if (priorityCache.byName[name]) return priorityCache.byName[name];
+  return null;
+}
+
 async function createRecord(cfg, machine, unit, changes, snapshot) {
   const fields = {
     project: { id: String(cfg.projectId) },
@@ -133,7 +152,16 @@ async function createRecord(cfg, machine, unit, changes, snapshot) {
   if (unit === 'safety' && cfg.approvers?.length) fields[cfg.fields.approvers] = cfg.approvers.map((accountId) => ({ accountId }));
   if (unit === 'behaviour' && machine.ownerAccountId) fields.assignee = { accountId: machine.ownerAccountId };
   const t0 = Date.now();
-  const created = await jira('POST', route`/rest/api/3/issue`, { fields });
+  const priority = await priorityFor(cfg, unit);
+  let created;
+  try {
+    created = await jira('POST', route`/rest/api/3/issue`, { fields: priority ? { ...fields, priority: { id: priority } } : fields });
+  } catch (e) {
+    // A site whose create screen has no Priority field refuses it; the record matters more than its priority.
+    if (!priority || e.status !== 400 || !/priority/i.test(e.message)) throw e;
+    console.warn(`Created without a priority: ${e.message}`);
+    created = await jira('POST', route`/rest/api/3/issue`, { fields });
+  }
   const issueKey = created.key;
   await setIssueProperty(issueKey, 'mcl-record', { machineId: machine.id, unit, version: 1 });
   try { await showIssuePanel(issueKey, 'change-panel'); } catch (e) { console.warn(`Could not show the panel on ${issueKey}: ${e.message}`); }
@@ -305,6 +333,15 @@ export async function queueStatusChange(event) {
   await enqueue({ type: 'status', issueKey, machineId, to: String(item.to), actor: event.atlassianId || null }, machineId);
 }
 
+// Decisions made in the Machine change panel. The panel makes the transition for the user, and Jira does not send an
+// app the changes it made itself, even for a user (the trigger has ignoreSelf), so the panel queues the decision here,
+// on the same per-machine queue as decisions made in Jira.
+export async function queueDecision({ issueKey, to, actor }) {
+  const machineId = (await getIssueProperty(issueKey, 'mcl-record'))?.machineId;
+  if (!machineId || !to) return;
+  await enqueue({ type: 'status', issueKey, machineId, to: String(to), actor: actor || null }, machineId);
+}
+
 async function displayName(accountId) {
   if (!accountId) return null;
   try { return (await jira('GET', route`/rest/api/3/user?accountId=${accountId}`)).displayName; } catch { return null; }
@@ -316,6 +353,10 @@ async function handleStatus({ issueKey, machineId, to, actor }) {
   const rec = await getRecord(issueKey);
   if (!cfg?.ready || !machine || !rec) return;
   const statusKey = STATUS_KEYS.find((k) => String(cfg.statuses[k]) === String(to));
+  // The same status change can arrive twice (queued by the panel and reported by Jira, or delivered twice by the
+  // queue): it is handled once. A later change back to the same status, minutes on, is handled again.
+  if (rec.handled?.to === String(to) && Date.now() - Date.parse(rec.handled.at) < 10 * 60000) return;
+  rec.handled = { to: String(to), at: new Date().toISOString() };
   rec.status = STATUS_SLUG[statusKey] || 'other';
   await saveRecord(rec);
   const ref = machine.openRecords?.[rec.unit];

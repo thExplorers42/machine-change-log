@@ -25,8 +25,8 @@ Why this person, not the integrator: after the site acceptance test (SAT), respo
 
 | Person | Real title | What they need from the record | Where they touch it |
 |---|---|---|---|
-| Maintenance technician on night shift | Maintenance Technician, Robot Technician | To fix the line without filling in a form first | Nowhere new. Their change is detected. They may answer "why?" by replying to an email. |
-| Safety engineer / EHS | Machine Safety Engineer, EHS Engineer | To know which changes touch safety, and to decide: re-assess or put it back | JSM approval (Jira, portal or email) |
+| Maintenance technician on night shift | Maintenance Technician, Robot Technician | To fix the line without filling in a form first | Nowhere new. Their change is detected, and the review note lists what to ask them. |
+| Safety engineer / EHS | Machine Safety Engineer, EHS Engineer | To know which changes touch safety, and to decide: re-assess or put it back | JSM approval (in Jira or in the customer portal) |
 | Integrator's service engineer | Field Service Engineer, Robot Application Engineer (external company) | "What changed since our SAT?" before a service call; proof of who changed what | JSM portal (no Jira licence), or their own AI assistant through MCP |
 | Plant engineering manager (buyer) | Engineering Manager, Plant Engineering Lead | Evidence for audits, insurers and the EU Machinery Regulation; fewer "4-hour vendor calls" | Machines page, Rovo questions |
 
@@ -81,7 +81,7 @@ configuration was validated in the risk assessment; its checksum is written in t
 | Finding *what* changed is manual diffing of files the engineer did not write | Step 3, 4: VS Code folder diff, checksum compared by eye | Hours per incident; "4 hour vendor call vs 5 minute fix" (SUMMARY.md, pain #1) |
 | Nobody can tell quickly whether a change touched **safety** | Step 4, 5 | Injury and legal exposure: "Everything is fine and everyone is happy… until somebody gets hurt." (UR forum expert, 2023-12-28, https://forum.universal-robots.com/t/remote-control-of-ur/31726) |
 | Liability between plant and integrator is settled by waivers and emails | Step 5, 6 | Disputes, refused service, slow restarts |
-| The law now asks for this record | EU Machinery Regulation (EU) 2023/1230 applies from **20 January 2027**. Annex III 1.1.9: machinery "shall collect evidence of a legitimate or illegitimate intervention in the software or a modification of the software installed ... or its configuration"; 1.2.1(f): a tracing log of safety software versions uploaded "for five years after such upload". Source: `codegeist-context/research/round3/f-physical-ai/regulation.md` (verified against EUR-Lex). | A "substantial modification" makes the modifier the manufacturer (Art. 3(16), Art. 18) |
+| New EU machinery law asks machines for this evidence | EU Machinery Regulation (EU) 2023/1230 applies from **20 January 2027** to machinery placed on the market, and binds the machine and its manufacturer. Annex III 1.1.9: machinery "shall collect evidence of a legitimate or illegitimate intervention in the software or a modification of the software installed ... or its configuration"; 1.2.1(f): a tracing log of safety software versions uploaded "for five years after such upload". Source: `codegeist-context/research/round3/f-physical-ai/regulation.md` (verified against EUR-Lex). | A "substantial modification" makes the modifier the manufacturer (Art. 3(16), Art. 18) |
 
 ## 4. What they would pay or fight for
 
@@ -106,7 +106,7 @@ configuration was validated in the risk assessment; its checksum is written in t
 | Write an MOC form before changing (skipped at 2 a.m.) | Nothing. The next backup is compared with the signed-off one; the change record writes itself | 1 (and the one nobody did) |
 | Pull backup, diff folders in VS Code | Change record already lists each difference in plain language, with before → after and the file | 2 |
 | Compare checksum with the SAT binder by eye | Checksum compared automatically; a mismatch is a safety change | 1 |
-| Walk to EHS, explain, decide | Safety change goes straight to the safety approver (JSM approval; approve from Jira, portal or email) with the evidence attached | 2 |
+| Walk to EHS, explain, decide | Safety change goes straight to the safety approver (JSM approval; approve in Jira or in the customer portal) with the evidence attached | 2 |
 | Restore, then hope someone checks | The next backup proves the restore and closes the record | 1 |
 | Rebuild history for an integrator, auditor or insurer | Ask Rovo, or the integrator asks from their own AI client through MCP: "What changed since SAT?" | many |
 

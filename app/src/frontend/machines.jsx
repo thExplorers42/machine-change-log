@@ -235,7 +235,7 @@ function App() {
   if (!data) return <Loading />;
   if (open) return <MachineDetail id={open} onBack={() => { setOpen(null); load(); }} />;
   if (!data.ready) {
-    return <EmptyState header="Machine Change Log is not set up" description="A Jira admin can set it up in Jira settings → Apps → Machine Change Log." />;
+    return <EmptyState header="Machine Change Log is not set up" description="A Jira admin can set it up in Settings > Marketplace apps > Machine Change Log." />;
   }
   return (
     <Stack space="space.200">
@@ -255,7 +255,7 @@ function App() {
       {data.machines.length ? <MachineTable machines={data.machines} onOpen={setOpen} /> : (
         <EmptyState
           header="No machines yet"
-          description="A machine appears when its first backup arrives, from your backup script or with Upload a backup. That first backup becomes its signed-off configuration. To try the app first, a Jira admin can add a sample cell with two real UR5e robots in Jira settings → Apps → Machine Change Log."
+          description="A machine appears when its first backup arrives, from your backup script or with Upload a backup. That first backup becomes its signed-off configuration. To try the app first, a Jira admin can add a sample cell with two real UR5e robots in Settings > Marketplace apps > Machine Change Log."
         />
       )}
       <ModalTransition>

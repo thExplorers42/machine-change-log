@@ -68,7 +68,7 @@ export const RULES = {
   'UR-SOFTWARE': {
     category: CATEGORY.SAFETY,
     title: 'Robot software version',
-    why: 'The robot software, which includes the safety system, is a different version than at sign-off. EU Machinery Regulation 2023/1230 asks for a log of safety software versions.',
+    why: 'The robot software, which includes the safety system, is a different version than at sign-off. For new machinery, EU Machinery Regulation 2023/1230 asks for a log of the safety software versions uploaded.',
     source: 'Regulation (EU) 2023/1230, Annex III 1.1.9 and 1.2.1(f)',
   },
   'UR-FEATURES': {

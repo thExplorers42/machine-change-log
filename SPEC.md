@@ -7,6 +7,9 @@ closes itself when a later backup proves the machine was put back.
 **Product names (distinct on the shared site):** app "Machine Change Log", Rovo agent "Machine Change Reviewer",
 Rovo skill "Review a machine change", MCP server `machine-change-log`. Site footprint uses the MCL prefix only.
 
+**Status:** this is the plan the app was built from. Items marked *(not built)* were dropped; what shipped is in
+README.md, and why in DECISIONS.md.
+
 ## 1. Golden journey (what the demo and a judge's fresh install both run)
 
 Cast: Priya, plant controls engineer (agent licence). Tomasz, safety engineer (approver; may be a portal customer).
@@ -26,14 +29,14 @@ Night technician (no Jira at all). Integrator (portal customer). Names are illus
    It opens two records in the MCL queue:
    - **Safety record** (red): "Robot B: safety configuration changed since sign-off". Emergency-stop input A/B:
      configurable input 0/1 → not assigned; reduced-mode TCP speed limit 0.25 → 0.75 m/s; safety checksum
-     4170629268 → 2748684593. Status "Waiting for approval", approver Tomasz (native JSM approval, email included).
+     4170629268 → 2748684593. Status "Waiting for approval", approver Tomasz (native JSM approval).
    - **Program record** (amber): "Robot B: program pulley_v3 changed". Three linear moves 600/600/250 → 800 mm/s.
      Status "Under review", assigned to the cell owner.
 5. **08:00, morning.** Priya opens the queue. Each record shows (issue panel): the verdict sentence, each difference as
    "setting: before → after", why it matters, where it came from (file and key), and the rule's source. "Ask Rovo"
    drafts the review note from facts the app supplies.
 6. **Decisions (native).**
-   - Tomasz declines the safety change in JSM (email, portal or Jira). Status → "Restore required"; the record now
+   - Tomasz declines the safety change in JSM (in Jira or in the customer portal). Status → "Restore required"; the record now
      carries the restore kit (the signed-off installation file attached) and the cell shows "Restore required".
    - Priya accepts the program change with a reason ("cycle-time trial approved by production"). A workflow validator
      refuses "Accept into baseline" without a reason. The program's signed-off version moves forward and the decision
@@ -53,25 +56,26 @@ Night technician (no Jira at all). Integrator (portal customer). Names are illus
 |---|---|---|---|
 | Machines | `jira:projectPage` (MCL only) | Sentence summary; table: machine, cell, model and serial, signed-off (date, by), safety checksum, last backup (age), state lozenge (Matches sign-off / Needs review / Restore required / Backup overdue / No backup yet), open records. Row → machine detail: timeline of backups and decisions; safety configuration history; "Download signed-off files". | empty (no machines: points to setup and the curl line), loading, error with retry |
 | Machine change | `jira:issuePanel` (MCL only, our records) | Verdict line; changes grouped as Safety / Behaviour / Information; each line before → after, why it matters, source (file, key, rule id); signed-off and found files; decision area (reason field + Accept into baseline / Request restore / Send for safety sign-off, matching the workflow state); "Ask Rovo to draft a review note". | no-change, processing, record closed (read-only), app record missing |
-| Portal view | `jiraServiceManagement:portalRequestDetailPanel` | Same comparison, read-only, for portal customers (integrator, approver without licence). | as above |
+| Portal view *(not built)* | `jiraServiceManagement:portalRequestDetailPanel` | Same comparison, read-only, for portal customers (integrator, approver without licence). | as above |
 | Settings | `jira:adminPage` | 1 Set up project and workflow (create or adopt), 2 Approvers and backup schedule, 3 Backup address (URL, token rotate, curl and PowerShell lines). Sample data: add sample cell, send next sample backup (scripted night), reset sample data. Health: last ingest, errors. | not set up, set up, partial (each step shows what failed and a retry) |
 
 ## 3. Atlassian pieces
 
 **Native (configured by the app's setup, nothing manual):**
 - JSM service project (company-managed) MCL with request types: "Machine change" (app-raised), "Submit a robot
-  backup" (portal, attachment). Queue: the template's default "All open" plus labels `mcl-safety`, `mcl-behaviour`.
+  backup" (portal, attachment; *not built*, DECISIONS 15). Queue: the template's default "All open" plus labels `mcl-safety`, `mcl-behaviour`.
 - Workflow "MCL machine change": Under review → (Send for safety sign-off) → Waiting for approval → approved:
   Accepted into baseline / declined: Restore required → (app, after a verifying backup) Restored. Also Under review →
   Accept into baseline (validator: reason recorded; safety records must go through approval) and → Request restore.
   Approval step via JSM status properties (`approval.active`, `approval.field.id`, transitions approved/rejected).
-- Native approvals, notifications, email approve/decline, customer portal, SLAs (optional, human step), audit history.
+- Native approvals (approve or decline in Jira or in the customer portal), notifications, audit history. The two
+  default SLAs JSM adds to every service project are not used (the setup banner says so; DECISIONS 42).
 - Jira attachments as evidence (found files and signed-off files) and entity properties for the app's data.
 - Assets (P1): object schema "Machine Change Log" with object type Robot; the app keeps attributes current.
 
 **Forge modules:** `webtrigger` (backup intake, token), `consumer` + queue (processing), `trigger`
-(`avi:jira:updated:issue` for status changes, `avi:jira:created:issue` for portal backups), `scheduledTrigger`
-(daily: backup overdue), `jira:projectPage`, `jira:issuePanel`, `jiraServiceManagement:portalRequestDetailPanel`,
+(`avi:jira:updated:issue` for status changes; `avi:jira:created:issue` for portal backups, *not built*), `scheduledTrigger`
+(daily: backup overdue), `jira:projectPage`, `jira:issuePanel`, `jiraServiceManagement:portalRequestDetailPanel` (*not built*),
 `jira:adminPage`, `jira:workflowValidator`, `rovo:agent`, `action` × 6, `rovo:skill`, `rovo:mcp`. UI Kit throughout.
 Storage: Forge KVS + custom entities. No external egress. No Forge LLM.
 
@@ -111,7 +115,8 @@ MCL project. All writes asApp except user decisions (asUser, so Jira history sho
 - **P0:** engine + tests; web trigger intake; JSM project/workflow/approval/request-type setup; records with panel;
   decisions via workflow; restore verification; Machines page; admin setup with sample cell and scripted sample backups;
   Rovo agent + actions + skill; rovo:mcp; validator.
-- **P1:** portal backup submission; portal panel; Assets registry; backup-overdue check; safety history export (CSV).
+- **P1:** backup-overdue check (built). Not built: portal backup submission, portal panel, Assets registry, safety
+  history export (CSV).
 - **P2:** generic text-config adapter (PLC exports as text); planned-change matching (link a planned change request so
   matching drift is pre-approved).
 
