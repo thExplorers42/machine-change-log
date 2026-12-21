@@ -17,7 +17,8 @@ Jira site through the Atlassian MCP server. The tools only read. Every decision 
 ## Connect
 
 1. A site admin of the plant's Jira enables the app's tools: admin.atlassian.com → Apps → Sites → (site) →
-   Connected apps → Machine Change Log → Enable tools.
+   Connected apps → Machine Change Log → View app details → Tools ("Expose tools to MCP-compatible apps") →
+   Enable tools → Enable.
 2. Add `https://mcp.atlassian.com/forge/<app id>` as a remote MCP server in your client and sign in with an
    Atlassian account that can see the plant's Machine changes project. The tools answer only if that account can
    browse the project.
