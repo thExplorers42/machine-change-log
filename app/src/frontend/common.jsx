@@ -81,7 +81,7 @@ export function summarySentence(machines) {
   const signoff = machines.filter((m) => m.state === 'needs-signoff').length;
   const overdue = machines.filter((m) => m.overdue).length;
   const parts = [];
-  if (!differ.length) parts.push(n === 1 ? 'The machine matches its signed-off configuration.' : `All ${n} machines match their signed-off configuration.`);
+  if (!differ.length) parts.push(n === 1 ? 'The machine matches its signed-off configuration.' : n === 2 ? 'Both machines match their signed-off configuration.' : `All ${n} machines match their signed-off configuration.`);
   else {
     parts.push(`${differ.length} of ${n} machines ${differ.length === 1 ? 'differs' : 'differ'} from ${differ.length === 1 ? 'its' : 'their'} signed-off configuration.`);
     const needs = [];
