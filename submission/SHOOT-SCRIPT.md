@@ -232,6 +232,8 @@ Robot Log · What changed on Robot B last night?
 **Description** (delete the lines in brackets that don't apply)
 
 ```text
+What happened to your robot last night?
+
 "Fixed it," says the night shift. Fixed it how? Robot Log turns the backups a plant already takes into change records in Jira Service Management: what changed since sign-off, by how much, and why it matters. Safety changes go to the safety engineer for approval. A Rovo agent drafts the review note and posts it only after you confirm. When the robot is put back, the next backup proves it and closes the record.
 
 Built on Atlassian Forge, with a Rovo agent and tools on the Atlassian MCP server.

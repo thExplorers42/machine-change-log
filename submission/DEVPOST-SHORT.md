@@ -1,5 +1,4 @@
 # Robot Log
-
 What happened to your robot last night?
 
 ## The problem

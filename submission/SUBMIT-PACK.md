@@ -7,7 +7,7 @@ ready. The long form this was cut from is [DEVPOST.md](DEVPOST.md); the judge gu
 | Field | Value |
 |---|---|
 | Project name | Robot Log |
-| Elevator pitch | **Robot B changed overnight. Jira already knows.** |
+| Elevator pitch | **What happened to your robot last night?** |
 | Category | Apps for Specialized Industries |
 | Bonus prizes | Best app with Atlassian MCP (lead), Best Agents |
 | Repository | `github.com/thexplorers42/machine-change-log`, **PUSH-READY: yes** (section 7) |
@@ -21,7 +21,8 @@ ready. The long form this was cut from is [DEVPOST.md](DEVPOST.md); the judge gu
 
 | # | Elevator pitch | Words | Why |
 |---|---|---|---|
-| 1 | **Robot B changed overnight. Jira already knows.** | 7 | **Pick.** Event and consequence, like "Stop typing and your page burns." One concrete detail (Robot B), the reader's own tool (Jira), and it holds back *how* Jira knows: the backup. Same hook as the film and both thumbnails. |
+| Final | **What happened to your robot last night?** | 7 | **The user's pick, locked.** |
+| 1 | Robot B changed overnight. Jira already knows. | 7 | Event and consequence, like "Stop typing and your page burns." One concrete detail (Robot B), the reader's own tool (Jira), and it holds back *how* Jira knows: the backup. Same hook as the film and both thumbnails. |
 | 2 | Night shift "fixed" Robot B. Fixed how? | 7 | The film's opening question. Strong, but says nothing about the product. |
 | 3 | Robot B's e-stop is unassigned. Who signed off? | 8 | Real stakes from the real record (the emergency-stop inputs show "Not assigned"). Alarming, a little long. |
 | 4 | Nobody wrote the change down. The backup did. | 8 | Gives the twist away, which the story should keep. |
@@ -203,6 +204,8 @@ Robot Log · What changed on Robot B last night?
 **DESCRIPTION**
 
 ```text
+What happened to your robot last night?
+
 Seven in the morning, the night shift's note says "Robot B kept stopping. Fixed it." Robot Log turns the backups a plant already takes into change records in Jira Service Management: what changed since sign-off, in which file, by which rule, with safety changes sent to the safety engineer for approval. Rovo drafts the review note, Jira's workflow asks for a reason, and the next backup proves a restore and closes the record by itself. Built on Forge, with a Rovo agent and tools on the Atlassian MCP server.
 
 Code and judge guide: https://github.com/thexplorers42/machine-change-log

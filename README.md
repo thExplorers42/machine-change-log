@@ -1,6 +1,8 @@
 # Robot Log
 
-**Track changes, for robots. Every robot backup a plant already takes is compared with the configuration that was signed off at handover. Any difference becomes a Jira Service Management record, and safety changes go to the safety engineer for sign-off.**
+**What happened to your robot last night?**
+
+**Every robot backup a plant already takes is compared with the configuration that was signed off at handover. Any difference becomes a Jira Service Management record, and safety changes go to the safety engineer for sign-off.**
 
 ```mermaid
 %%{init: {"theme": "base", "flowchart": {"wrappingWidth": 250}, "themeVariables": {"fontFamily": "Atlassian Sans, Inter, Segoe UI, Helvetica Neue, Arial", "fontSize": "16px", "background": "#FFFFFF", "textColor": "#292A2E", "lineColor": "#6B6E76", "primaryColor": "#E9F2FE", "primaryBorderColor": "#1868DB", "primaryTextColor": "#292A2E", "secondaryColor": "#FFF5DB", "secondaryBorderColor": "#E06C00", "secondaryTextColor": "#292A2E", "tertiaryColor": "#F8F8F8", "tertiaryBorderColor": "#DDDEE1", "tertiaryTextColor": "#292A2E", "clusterBkg": "#F8F8F8", "clusterBorder": "#DDDEE1", "titleColor": "#505258", "edgeLabelBackground": "#FFFFFF", "transitionColor": "#6B6E76", "transitionLabelColor": "#505258", "stateLabelColor": "#292A2E", "labelBackgroundColor": "#FFFFFF"}}}%%
