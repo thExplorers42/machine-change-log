@@ -114,6 +114,19 @@ Open Rovo chat, choose **Robot Log Reviewer** and ask "Which machines differ fro
 
 A site admin turns the tools on once: **admin.atlassian.com › Apps › Sites › your site › Connected apps › Robot Log › View app details › Tools › Enable tools**. Then add `https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3` (your own app id if you registered your own copy) as a remote MCP server in an MCP client (for example Claude: Settings → Connectors → Add custom connector), sign in, allow access, and ask "Which machines differ from sign-off?". Tools: `list-machines`, `get-machine-status`, `get-change-record`, `get-safety-history`, `search-changes`.
 
+#### Bonus: Best app with Atlassian MCP
+
+The company that built the robot cell is not in the plant's Jira all day. Its own AI assistant can still ask the plant's log what
+changed since handover, before anyone drives out for a service visit.
+
+- **Five read tools** through `rovo:mcp`. Each one checks that the signed-in person can see the plant's project. The one
+  write action stays off MCP: outsiders ask, the plant's people decide.
+- **An open skill**, [skills/robot-log/SKILL.md](skills/robot-log/SKILL.md) (MIT), teaches any agent which tool answers which
+  question, and never to call a safety change acceptable. For Claude Code, copy `skills/robot-log` into `.claude/skills/`.
+- **A real run:** Claude Code, with only this skill and these tools, answering from the production site:
+  [submission/proof/mcp-agent-run.md](submission/proof/mcp-agent-run.md). Asked "Is the robot as we left it?", it reads five
+  tools and answers "Not entirely": the safety settings are back, but three faster moves were accepted since.
+
 ### Send a real backup (optional)
 
 **Settings (⚙) › Marketplace apps › Robot Log › Backups** shows the address and a token, with a ready-made line for Linux and macOS and one for Windows PowerShell:
