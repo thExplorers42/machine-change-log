@@ -191,7 +191,7 @@ in `DEVPOST.md`. How it was made:
 | Format | 1920 × 1080, 30 fps, H.264 with AAC 48 kHz stereo, about 2 Mb/s |
 | Size | 49.2 MB (49,227,391 bytes) |
 | Loudness | −16.1 LUFS integrated, true peak −1.3 dBFS |
-| Thumbnail | `submission/devpost/youtube-thumbnail-1280x720.png` (the film's own thumbnail, a frame at 1:02.6 that gives nothing of the twist away) |
+| Thumbnail | `submission/devpost/thumbnail-youtube.png` |
 | Subtitles | `submission/film/narration.srt` (36 cues), to upload under Subtitles |
 
 **TITLE**
@@ -296,13 +296,13 @@ Each image was looked at scaled to 320 px wide and read by OCR: no names, emails
 
 | File | Size | Made from | Use, and caption |
 |---|---|---|---|
-| `devpost-thumbnail-1500x1000.png` | 1500 × 1000, 227 KB | `screens/03-safety-record.png` and `screens/01-machines.png` | Devpost thumbnail: "What changed on Robot B last night?" |
-| `youtube-thumbnail-1280x720.png` | 1280 × 720, 182 KB | `film/thumbnail.png` (frame at 1:02.6) | YouTube thumbnail |
+| `thumbnail.png` | 1500 × 1000 | drawn | Devpost thumbnail |
+| `thumbnail-youtube.png` | 1280 × 720 | drawn | YouTube thumbnail |
 | `gallery-1-machines.png` | 1400 × 912 | `screens/01-machines.png` | Gallery 1: "One robot changed overnight. Jira knows." |
 | `gallery-2-safety-record.png` | 1400 × 1263 | `screens/04-safety-panel.png` | Gallery 2: "Six safety settings changed. Each one sourced." |
 | `gallery-3-rovo-review-note.png` | 1400 × 1263 | `screens/05-rovo-review-note.png` | Gallery 3: "Rovo writes the review note. You confirm." |
 | `gallery-4-restored.png` | 1400 × 1012 | `screens/12-robot-b-timeline.png` | Gallery 4: "The next backup closes the record." |
-| `gallery-5-mcp-integrator.png` | 1400 × 995, 570 KB | `film/frames/k171.90-mcp-answer.png` | Gallery 5: "The integrator asks from their own AI client." |
+| `gallery-5-mcp-integrator.png` | 1400 × 1040 | `proof/mcp-agent-run.md`, session 1, set as text | Gallery 2: "The robot's builder asks their own AI." |
 | `diagram-user-flow.png` | 1400 × 1788, 356 KB | README Mermaid, user flow | Gallery 6 and the story's first image: "The backup the plant already takes is the record." |
 | `diagram-architecture.png` | 1400 × 1407, 231 KB | README Mermaid, architecture | Gallery 7 and "How we built it": "How it is built on Forge" |
 

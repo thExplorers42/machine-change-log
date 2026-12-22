@@ -184,8 +184,9 @@ and configuration. Regulation (EU) 2023/1230, Annex III 1.1.9.*
 
 Run from the repository folder on the Mac that holds the private `.dev/secrets-prod` folder.
 
-1. [ ] **Reset the site (5 min):** `MCL_SECRETS=$PWD/.dev/secrets-prod scripts/prod-reset.sh`. It must end with `0 records`. This deletes the
-   project's records and comments and adds the two robots again. Don't use the shared Safari window while it runs.
+1. [ ] **Reset the site (2 min):** `scripts/demo-reset.sh`. It runs in the background, touches no window, and must end with
+   `0 records`. It deletes the project's records and comments and adds the two robots again. If it says *SESSION EXPIRED*, run
+   `MCL_SECRETS=$PWD/.dev/secrets-prod scripts/prod-reset.sh` instead (5 min, uses the shared Safari window).
 2. [ ] **Starting state:** Machines shows **2** under *Match sign-off* and no open records. The first records will then be
    MCL-1 (safety) and MCL-2 (program). If the numbers differ, use the ones you see.
 3. [ ] **You are the safety approver:** Settings (⚙) → Marketplace apps → Robot Log → **Sign-off**.
@@ -245,4 +246,4 @@ Disclosures: the opening is a re-enactment, and the plant, people, chat and pape
 Sources: Universal Robots forum, 2026 (forum.universal-robots.com/t/43248); Regulation (EU) 2023/1230, Annex III 1.1.9.
 ```
 
-**Settings:** Public, not made for kids. Thumbnail: `submission/devpost/devpost-thumbnail-1500x1000.png`. Then paste the link into Devpost, `README.md` and `submission/DEVPOST.md`.
+**Settings:** Public, not made for kids. Thumbnail: `submission/devpost/thumbnail-youtube.png`. Then paste the link into Devpost, `README.md` and `submission/DEVPOST.md`.

@@ -37,7 +37,7 @@ Nobody fills in a form. The backup the plant already takes is the record: Robot 
 - **Category:** Apps for Specialized Industries (manufacturing).
 - **Bonus prizes:** Best app with Atlassian MCP first (`rovo:mcp` with five read tools, plus an open [SKILL.md](skills/robot-log/SKILL.md) for outside agents), then Best Agents (the Rovo agent *Robot Log Reviewer*, six reusable actions and a reusable skill).
 - **Using it end to end** (install, every screen, Rovo, MCP, automation, reset, limits, troubleshooting): [USAGE-E2E.md](USAGE-E2E.md).
-- **Demo video:** link added when published. Script: [submission/DEMO-SCRIPT.md](submission/DEMO-SCRIPT.md).
+- **Demo video:** link added when published. Script: [submission/SHOOT-SCRIPT.md](submission/SHOOT-SCRIPT.md).
 - Built for Universal Robots e-Series cobots (PolyScope 5) and tested on real backups from two UR5e robots.
 
 ## Why

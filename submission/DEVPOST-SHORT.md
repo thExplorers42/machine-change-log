@@ -8,7 +8,7 @@ Factory robots get changed at any hour, by whoever is on shift, and nobody write
 
 ## What it does
 
-- Compares each robot's nightly backup with the setup people signed off, and shows which robots changed (sample robots shown).
+- Compares each robot's nightly backup with the setup people signed off, and shows which robots changed.
 
 ![Machines page: Robot A matches sign-off, Robot B needs safety sign-off](devpost/gallery-1-machines.png)
 
@@ -26,7 +26,7 @@ Factory robots get changed at any hour, by whoever is on shift, and nobody write
 
 - Lets the company that built the robot cell ask what changed from its own AI app, through MCP (a standard way for AI apps to use other tools).
 
-![An outside AI app listing what changed and what was decided](devpost/gallery-5-mcp-integrator.png)
+![Claude Code asked what changed on Robot B last night, and its answer](devpost/gallery-5-mcp-integrator.png)
 
 ## How it's built
 
@@ -45,4 +45,4 @@ An app on Forge, Atlassian's app platform, for Jira Service Management. It reads
 
 Bonus: Best app with Atlassian MCP. "What changed on Robot B last night?" The company that built the robot cell asks its own AI, and gets the plant's real answer: both emergency-stop inputs unassigned, the reduced speed limit tripled, three moves made faster. Five read-only tools and an open skill make it work in any AI app that speaks MCP. See [real Claude Code runs](https://github.com/thexplorers42/machine-change-log/blob/main/submission/proof/mcp-agent-run.md).
 
-Category: Apps for Specialized Industries (manufacturing). It also has a Rovo agent.
+Category: Apps for Specialized Industries (manufacturing). Also relevant: Best Agents ([production run of the Rovo agent](https://github.com/thexplorers42/machine-change-log/blob/main/submission/proof/rovo-agent-run.md)).
