@@ -94,8 +94,8 @@ in Jira.*
 silence; let the answer appear; pause) "The emergency-stop inputs aren't assigned any more." (one second of silence) "Press the
 button wired to them, and the robot doesn't hear it."
 
-**Client:** Claude Code, full screen, font 20 pt or larger, signed in beforehand (checklist, step 6), started in a folder named
-`cell-builder` so it is plainly not our Jira and not our app.
+**Client:** Claude Code, full screen, font 20 pt or larger, signed in beforehand (checklist, step 6), started from
+`~/codegeist-mcp-demo` (the command is in step 6), so it is plainly not our Jira and not our app.
 **Do:** type exactly `What changed on Robot B last night?` and press Enter.
 **Appears:** the *robot-log* skill, calls to Robot Log's tools (`search-changes`, `get-change-record`), then the answer. It must
 name **MCL-1**, with the emergency-stop inputs now *Not assigned* and the reduced-mode speed limit 0.25 → 0.75 m/s, and **MCL-2**, the
@@ -194,9 +194,10 @@ Run from the repository folder on the Mac that holds the private `.dev/secrets-p
    only after shot 3: click **Skip** there before rolling shot 6.)
 5. [ ] **MCP switch on:** `../tools/mcp-enable "Robot Log"`, or admin.atlassian.com → Apps → Sites → your site → Connected
    apps → Robot Log → View app details → Tools → **Enable tools**.
-6. [ ] **MCP client:** make the folder `~/cell-builder`, copy `skills/robot-log` into `~/cell-builder/.claude/skills/`, and in it run
-   `claude mcp add --transport http robot-log https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3`,
-   then `claude`, `/mcp`, sign in, `/clear`. The sign-in page shows your email: never record it.
+6. [x] **MCP client (done, tested 22 Dec):** Claude Code is signed in directly to Robot Log's MCP server (`robotlog`, 5 tools), and the
+   *robot-log* skill is in the folder. Start it with
+   `cd ~/codegeist-mcp-demo && CLAUDE_CONFIG_DIR=~/claude-accounts/him claude`, then check that `/mcp` shows `robotlog` connected, and
+   `/clear`. If it asks you to sign in again, do it before filming: the sign-in page shows your email, so never record it.
 7. [ ] **Props:** `scripts/shoot-prep.sh props` (creates `~/Desktop/robot-log-shoot`). Copy `ROBOT_BKP` to a USB stick, label it,
    and print the binder page.
 8. [ ] **Terminal:** `MCL_SECRETS=$PWD/.dev/secrets-prod scripts/shoot-prep.sh terminal`, font 20 pt or larger. The script shows
