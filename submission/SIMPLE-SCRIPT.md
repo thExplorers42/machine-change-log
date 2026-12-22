@@ -4,10 +4,10 @@ This replaces the voice-over in [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md). Prep, reset,
 
 | # | Say | Show and do |
 |---|---|---|
-| 1 | "Hey, I'm [name]. Imagine I'm an engineer at Fernhill, a small factory where robots help us put parts together. I look after the robots." | You on camera |
+| 1 | "Hey, I'm [name]. Imagine I look after the robots at Fernhill, a small factory that puts machine parts together." | You on camera |
 | 2 | "This morning I found a message from the night shift. Robot B kept stopping, so Tom fixed it. Great. But what did he change? He's gone home, and his phone is off." | The chat on a phone: scroll slowly from "fixed it 👍" down. End on the title card for a second |
-| 3 | "This matters, because people work next to these robots. If someone changes a safety setting and nobody writes it down, a person could get hurt. And our only records are a USB stick and a paper binder." | The USB stick, then a finger on the binder page |
-| 4 | "That's why we built Robot Log. It lives inside Jira. Our robots already save a backup every night, so we send that backup to Robot Log, and it compares it with the setup we signed off." | Terminal: type `./nightly-backup.sh`, press Enter, hold on the reply. Wait 15 seconds (cut) |
+| 3 | "This matters, because people work next to these robots. If a safety setting changes and nobody writes it down, someone could get hurt. And all we have is a USB stick and a binder." | The USB stick, then a finger on the binder page |
+| 4 | "That's why we built Robot Log, inside Jira. We already back up our robots every night. Robot Log compares that backup with the setup we signed off." | Terminal: type `./nightly-backup.sh`, press Enter, hold on the reply. Wait 15 seconds (cut) |
 | 5 | "Now I just ask my AI assistant. It reads Robot Log through Atlassian's MCP server." | Claude Code: type `What changed on Robot B last night?`, press Enter. Show the tool names, cut the wait |
 | 6 | "And there it is. The connection for an emergency stop button was switched off. Someone could press that button, and the robot wouldn't notice." | Zoom to the emergency stop inputs, *Not assigned*. Hold. No music |
 | 7 | "Jira already has a record of it, waiting for our safety engineer. It shows what we signed off, what it is now, and why it matters." | **Machines** (reload) → **Robot B** → **Approve or decline MCL-1**. In the **Machine change** panel, point at *Emergency stop input (channel A)*, then click **Why it matters** |
