@@ -65,7 +65,7 @@ start with it.
    signed-off configuration.
 7. **The machine proves the restore.** Click **Send backup 2 of 3**: the technician put Robot B's
    installation back. Within about 10 seconds, MCL-1 closes as **Restored** ("A later backup showed the machine
-   back at its signed-off configuration."), and the Machines page counts both machines under **Matches sign-off**. Nobody ticked a box.
+   back at its signed-off configuration."), and the Machines page counts both robots under **Match sign-off**. Nobody ticked a box.
 8. **An approved change.** Click **Send backup 3 of 3**: Robot A got a lighter gripper (payload 1.27 kg to
    1 kg, a new centre of gravity) and a two-channel safeguard stop reset input. **MCL-3** opens and waits for
    approval. **Approve** it, in Jira or in the customer portal (the record's **View request in portal** link shows
@@ -138,7 +138,7 @@ The **Machine changes** project and its records stay in Jira; delete the project
 | A tool or the agent says "You do not have access to the Robot Log service project on this site." | Sign in with an account that can browse the Machine changes project. |
 | No Rovo on the site | Free Cloud developer sites have no Rovo. Use a Forge demo site, or skip step 4. |
 | Records show "Time to first response" and "Time to resolution" | Jira Service Management gives every new service project these two SLAs. Robot Log does not use them; change or remove them in the project's **Project settings › SLAs**. |
-| A robot says **Backup overdue** | Real robots are flagged when no backup arrived for the time set under **Sign-off** (2 days by default). The sample robots are never flagged: they only get the backups you send. |
+| A robot says **Backup overdue** | Real robots are flagged when no backup arrived for the time set under **Sign-off** (2 days by default). The example robots are never flagged: they only get the backups you send. |
 
 Robot Log keeps the record of what changed and who decided. It does not judge whether a change is safe,
 and it does not claim compliance with any regulation.

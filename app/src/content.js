@@ -3,11 +3,12 @@ import { doc, p, heading, table, bullets, panel, strong, code } from './adf.js';
 import { machineLine } from './machines.js';
 
 const MAX_ROWS = 40;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export const fmtTime = (iso) => {
   if (!iso) return 'unknown time';
   const d = new Date(iso);
-  return `${d.toISOString().slice(0, 10)} ${d.toISOString().slice(11, 16)} UTC`;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${d.toISOString().slice(11, 16)} UTC`;
 };
 
 export function recordTitle(machine, unit, changes) {

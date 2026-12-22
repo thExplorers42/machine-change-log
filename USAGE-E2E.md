@@ -4,7 +4,7 @@
 signs off safety changes. Every robot backup the plant already takes is compared with the signed-off configuration;
 each difference becomes a Jira Service Management record that a person decides on.
 
-How this guide was checked: on the **production** install (version 2.4.0) on the shared demo site, 21 and 22 December 2026.
+How this guide was checked: on the **production** install (version 2.12.0) on the shared demo site, 21 and 22 December 2026.
 "Checked on production" means the step was done in the real Jira UI, through the backup address or through MCP on that
 install. Screenshots are from production on those days (names blurred). Steps marked **Not re-checked on
 production** are described from the code and were not walked there in this pass.
@@ -71,6 +71,9 @@ plays it again.
 
    ![Before setup](submission/usage/01-setup-card.png)
 
+   (The demo project had just been deleted here, so the page also says so. A first install shows the same page without
+   that message.)
+
 2. After setup the page has four tabs.
 
    ![Settings after setup](submission/usage/02-set-up.png)
@@ -101,7 +104,7 @@ Click a robot for its detail: the drawn **history** (a bar for each backup, a la
 
 ![Robot B's detail](submission/screens/02-robot-b-differences.png)
 
-**Upload a backup** (top right) takes a file (zip, tar.gz, .urp or .installation, up to 3 MB) and a **Machine** choice,
+**Upload a backup** (top right) takes a file (zip, tar.gz, .urp or .installation, up to 3 MB) and a **Robot** choice,
 then **Compare**. **Not re-checked on production.**
 
 ### The night shift: backup 1 of 3
@@ -117,7 +120,7 @@ after it arrived):
 
 ![Backup sent](submission/usage/04-sample-backup-sent.png)
 
-The Machines page then counts one machine under **Needs safety sign-off**.
+The Machines page then counts one robot under **Need safety sign-off**.
 
 ### A record and its Machine change panel
 The description lists each difference ("setting: signed off → found"); the found files are attached. The **Machine
@@ -151,7 +154,7 @@ records are accepted only through the approval. The panel's **Request restore** 
 
 ### The robot is put back: backup 2 of 3
 Robot B's safety configuration is back at sign-off. MCL-1 closes itself as **Restored** ("A later backup showed the
-machine back at its signed-off configuration."), and the Machines page counts both under **Matches sign-off**. Checked on production.
+machine back at its signed-off configuration."), and the Machines page counts both under **Match sign-off**. Checked on production.
 
 ![Restored](submission/screens/10-restored.png)
 
@@ -190,7 +193,7 @@ production (21 Dec, 16:32 UTC):
 Open Rovo chat → choose **Robot Log Reviewer**. Answered on production (proof:
 [proof/rovo-agent-production.txt](proof/rovo-agent-production.txt)):
 
-- `Which machines differ from their signed-off configuration?`
+- `Which robots differ from sign-off?`
 - `Show the safety configuration history of Robot A.`
 - On an open record, the panel's **Ask Rovo to draft a review note** opens Rovo with "Draft a review note for MCL-1."
   Reply `Yes, post it.`, then **Confirm selected** on Rovo's card. Checked on production.
@@ -241,14 +244,14 @@ Rovo's own confirmation card (**Confirm selected**). It never approves, declines
 
 - **Back to the demo start** (the shared demo site): `MCL_SECRETS=<private dir> scripts/prod-reset.sh` removes the
   example robots, deletes the MCL project, sets up again through the UI, adds the example robots and removes the two default
-  SLAs (about 5 minutes). After it: both machines match sign-off and the project has no records. Setting up again
+  SLAs (about 5 minutes). After it: both robots match sign-off and the project has no records. Setting up again
   after the project was deleted keeps settings, the backup address and the token, and forgets machines and records.
 - **Uninstall** removes the app's storage (kept 28 days by Forge for recovery); the project and records stay in Jira.
 
 ## 7. Limits and known gaps
 - Universal Robots e-Series (PolyScope 5) only; the app reads backups, it does not connect to robots.
 - The app does not use Forge LLM, so there is no shared LLM quota; Rovo's own limits apply to the agent.
-- Times: the app's pages show UTC ("2026-12-21 14:58 UTC"); Jira and the portal show the viewer's local time.
+- Times: the app's pages show UTC ("22 Dec 2026, 00:30 UTC"); Jira and the portal show the viewer's local time.
 - The queue usually compares within seconds; once on production it started 82–86 s after the backup arrived.
 - Moving a program record to *Waiting for approval* from Jira's status menu does not fill the Approvers field (the
   panel's **Send for safety sign-off** does). **Not checked on production.**

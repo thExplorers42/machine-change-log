@@ -1,36 +1,27 @@
 # STATUS.md
 
-**Phase:** DONE (2026-12-21 ~17:00 UTC). USAGE-E2E.md written and linked from the README, from steps checked on the
-production install; the steps not re-checked there are marked in it (stopped early on the user's request, 17:05 UTC
-deadline). The demo site is in its starting state (both robots match sign-off, no MCL records, overdue threshold
-2 days); no browser lock held. Earlier phase: done, final review addressed (DONE.md, ~11:15 UTC).
+**Phase:** polish pass and award depth pass done (22 December 2026). What is left is for people: [BLOCKERS.md](BLOCKERS.md).
 
-**Production is what the demo site runs now.** Development was uninstalled; production **2.3.0** (Runs on
-Atlassian eligible, no variables) is installed and Up-to-date, set up through the UI on a clean project (DECISIONS 44).
-A site admin enabled the MCP tools for the production installation.
+**Production is what the demo site runs.** Version **2.12.0**, Runs on Atlassian eligible, installation Up-to-date, no new
+scopes and no reinstall since 2.3.0, so the MCP tools that the site admin enabled are still on.
 
-**Proven on production (2026-12-21):**
-- **The judge guide walked by hand** in the real Jira UI (`proof/production-walkthrough.txt`): setup, sample cell,
-  the night backup (MCL-1 High, MCL-2 Medium), the Rovo note, the validator's refusal, decline, accept with a reason,
-  the restore backup (MCL-1 Restored, no duplicate record), an approval in the customer portal, the real backup
-  address with a wrong token (401) and with the right one ("Received. The machine matches…"), and the inert test
-  harness (404 with and without a key). Run 1 found a bug (panel decisions never reached the app, DECISIONS 41),
-  fixed in 2.2.0; run 2 walked the whole guide again on the fix.
-- **Rovo agent:** draft, "Yes, post it.", Rovo's confirmation card, the internal note, two questions answered; the
-  production `forge logs` lines (`proof/rovo-agent-production.txt`).
-- **MCP tools:** `tools/list` with un-suffixed names, all five called from an outside client after OAuth;
-  `search-changes` returns who accepted the program change and why (`proof/mcp-tools-production.txt`).
-- **Gallery:** 13 screens retaken on production 2.3.0, names and the backup address masked, no SLAs
-  (`submission/screens/`, DECISIONS 47).
+**Checked on production, 22 December 2026 (real screens, not code):**
+- **Every screen looked at:** setup (first page and "project deleted"), the four settings tabs, empty and filled Backups,
+  Replace token and tour dialogs, Machines (all match, one differs, empty filter), Upload a backup, the robot page with
+  its three tabs, both record panels in each state, the Rovo draft, the customer portal.
+- **The whole journey clicked:** night backup → MCL-1 and MCL-2; acceptance without a reason refused by the workflow;
+  decline → Restore required with the restore kit; acceptance with a reason; matching backup → MCL-1 Restored; approval in
+  the customer portal → MCL-3 Accepted into baseline.
+- **Rovo agent:** draft, "Yes, post it.", Rovo's confirmation card, the question about which robots differ.
+- **Outside AI client over MCP:** three Claude Code sessions with only the Robot Log skill and tools
+  ([submission/proof/mcp-agent-run.md](submission/proof/mcp-agent-run.md)).
+- **Code:** 25 of 25 unit tests, every screen renders in the render check, `forge lint` finds no issues.
 
-**Proven on development, before the swap:** e2e 43 of 43 on 2.24.0 (`proof/e2e-final.txt`); the start-over setup
-through the harness on 2.25.0; earlier e2e 41 of 41 (clean site) and 40 of 40 (fresh install); film rehearsal 11 of 11.
-`npm test` 22 of 22, `forge lint` clean (final code).
+**Images from this pass:** [submission/screens/](submission/screens/), [submission/usage/](submission/usage/),
+[submission/ui-upgrade/](submission/ui-upgrade/) (before and after), gallery 1 to 4 in
+[submission/devpost/](submission/devpost/). Names, avatars and the backup address are masked.
 
-**Demo site:** production, project MCL in the film's starting state (reset with `scripts/prod-reset.sh` at
-~11:02–11:08 UTC): sample cell added, both robots match sign-off, 0 records, the two default SLAs removed. Checked in
-the real browser: the Machines page says "Both machines match their signed-off configuration."
+**Demo site:** project MCL in the film's starting state: both robots match sign-off, 0 records, no SLAs.
 
-**Next:** the human steps in BLOCKERS.md (the coordinator records the film and shares the install link).
-
-**Blockers:** none that stop work.
+**Earlier proof (21 December 2026):** production walkthrough, Rovo and MCP logs, and the end-to-end runs on development are
+in [proof/](proof/).

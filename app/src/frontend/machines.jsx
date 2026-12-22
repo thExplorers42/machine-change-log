@@ -16,6 +16,8 @@ const frameCard = xcss({ padding: 'space.200', borderRadius: '8px', borderColor:
 const BackLink = ({ onClick }) => (
   <Inline><Pressable xcss={nameLink} onClick={onClick}><Text color="color.link">← All robots</Text></Pressable></Inline>
 );
+// Jira shrinks what is in a tab to its content; the tables should use the page's width.
+const tabBody = xcss({ width: '100%', paddingBlock: 'space.200' });
 const nameLink = xcss({ backgroundColor: 'color.background.neutral.subtle', padding: 'space.0', ':hover': { textDecoration: 'underline' } });
 const CHUNK = 350000;
 
@@ -226,15 +228,15 @@ function MachineDetail({ id, onBack }) {
           <Tab>Sign-off history</Tab>
         </TabList>
         <TabPanel>
-          <Box paddingBlock="space.200">{data.drift.length ? <DiffList changes={data.drift} /> : <Nothing title="No differences">The latest backup matches the signed-off configuration.</Nothing>}</Box>
+          <Box xcss={tabBody}>{data.drift.length ? <DiffList changes={data.drift} /> : <Nothing title="No differences">The latest backup matches the signed-off configuration.</Nothing>}</Box>
         </TabPanel>
         <TabPanel>
-          <Box paddingBlock="space.200">
+          <Box xcss={tabBody}>
             <DynamicTable head={{ cells: [{ key: 'at', content: 'When' }, { key: 'type', content: 'What' }, { key: 'what', content: 'Details' }, { key: 'rec', content: 'Record' }] }} rows={timelineRows} rowsPerPage={20} />
           </Box>
         </TabPanel>
         <TabPanel>
-          <Box paddingBlock="space.200">
+          <Box xcss={tabBody}>
             <Stack space="space.0">
               <DynamicTable head={{ cells: [{ key: 'at', content: 'Signed off' }, { key: 'crc', content: 'Safety checksum' }, { key: 'sw', content: 'Software' }, { key: 'by', content: 'Approved by' }, { key: 'rec', content: 'Record' }] }} rows={historyRows} />
             </Stack>

@@ -10,7 +10,8 @@ const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
 import { call, Nothing, Loading, ErrorMessage, fmtDate, fmtDay, Muted, withoutPrefix, useTour, TourModal } from './common.jsx';
 
 const narrow = xcss({ maxWidth: '720px' });
-const Panel = ({ children, isNarrow }) => <Box paddingBlock="space.300" xcss={isNarrow ? narrow : undefined}><Stack space="space.300">{children}</Stack></Box>;
+const full = xcss({ width: '100%' }); // Jira shrinks what is in a tab to its content
+const Panel = ({ children, isNarrow }) => <Box paddingBlock="space.300" xcss={isNarrow ? narrow : full}><Stack space="space.300">{children}</Stack></Box>;
 const Field = ({ label, children }) => <Stack space="space.050"><Text size="small" weight="semibold" color="color.text.subtle">{label}</Text>{children}</Stack>;
 
 const TOUR = [
@@ -164,7 +165,7 @@ function ExampleData({ status, onChange }) {
       </Inline>
       {msg ? <SectionMessage appearance="success"><Text>{msg}</Text></SectionMessage> : null}
       <ErrorMessage error={error} />
-      <Text size="small" color="color.text.subtlest">Robot files: O2AC dataset, MIT licence.</Text>
+      <Text size="small" color="color.text.subtlest">Robot files: O2AC dataset, MIT license.</Text>
     </Panel>
   );
 }
@@ -183,8 +184,10 @@ function SignOff({ status, onChange }) {
   };
   return (
     <Panel isNarrow>
-      <UserPicker name="approvers" label="Safety approvers" description="They approve or decline safety changes." isMulti defaultValue={status.approvers}
-        onChange={(v) => { setSaved(false); setApprovers((Array.isArray(v) ? v : [v]).filter(Boolean).map((u) => u.id)); }} />
+      <Box>
+        <UserPicker name="approvers" label="Safety approvers" description="They approve or decline safety changes." isMulti defaultValue={status.approvers}
+          onChange={(v) => { setSaved(false); setApprovers((Array.isArray(v) ? v : [v]).filter(Boolean).map((u) => u.id)); }} />
+      </Box>
       <Box>
         <Label labelFor="days">Overdue after this long without a backup</Label>
         <Select inputId="days" value={days} onChange={(v) => { setSaved(false); setDays(v); }} options={[1, 2, 3, 7, 14].map((d) => ({ label: dayLabel(d), value: d }))} />

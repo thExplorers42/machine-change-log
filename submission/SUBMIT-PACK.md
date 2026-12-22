@@ -1,7 +1,7 @@
 # Submit pack: Robot Log
 
 Paste-ready text for the Devpost form, YouTube and GitHub, prepared on 21 December 2026 against the production install
-(version 2.3.0). Nothing in this file has been published. Steps marked **HUMAN** need a person; everything else is
+(version 2.12.0). Nothing in this file has been published. Steps marked **HUMAN** need a person; everything else is
 ready. The long form this was cut from is [DEVPOST.md](DEVPOST.md); the judge guide is [JUDGE-INSTALL.md](JUDGE-INSTALL.md).
 
 | Field | Value |
@@ -249,7 +249,7 @@ One known nit: the architecture card near the end uses the earlier diagram, whos
   through `npm install`, `forge register`, `forge deploy` and `forge install`; the scripts read credentials from an env
   file outside the repository (`MCL_ENV_FILE`). No absolute local paths in tracked files.
 - **MIT `LICENSE`** (Copyright (c) 2026 the Robot Log contributors), matching `app/package.json`.
-- **Still green:** 22 of 25 unit tests pass after the rewrite (`cd app && npm test`).
+- **Still green:** 25 of 25 unit tests pass (`cd app && npm test`).
 
 **History rewrite (done locally, nothing pushed):**
 
@@ -298,10 +298,10 @@ Each image was looked at scaled to 320 px wide and read by OCR: no names, emails
 |---|---|---|---|
 | `devpost-thumbnail-1500x1000.png` | 1500 × 1000, 227 KB | `screens/03-safety-record.png` and `screens/01-machines.png` | Devpost thumbnail: "What changed on Robot B last night?" |
 | `youtube-thumbnail-1280x720.png` | 1280 × 720, 182 KB | `film/thumbnail.png` (frame at 1:02.6) | YouTube thumbnail |
-| `gallery-1-machines.png` | 1400 × 716, 155 KB | `screens/01-machines.png` | Gallery 1: "One robot changed overnight. Jira knows." |
-| `gallery-2-safety-record.png` | 1400 × 1113, 371 KB | `screens/04-safety-panel.png` | Gallery 2: "Six safety settings changed. Each one sourced." |
-| `gallery-3-rovo-review-note.png` | 1400 × 1113, 322 KB | `screens/05-rovo-review-note.png` | Gallery 3: "Rovo writes the review note. You confirm." |
-| `gallery-4-restored.png` | 1400 × 1113, 350 KB | `screens/10-restored.png` | Gallery 4: "The next backup closes the record." |
+| `gallery-1-machines.png` | 1400 × 912 | `screens/01-machines.png` | Gallery 1: "One robot changed overnight. Jira knows." |
+| `gallery-2-safety-record.png` | 1400 × 1263 | `screens/04-safety-panel.png` | Gallery 2: "Six safety settings changed. Each one sourced." |
+| `gallery-3-rovo-review-note.png` | 1400 × 1263 | `screens/05-rovo-review-note.png` | Gallery 3: "Rovo writes the review note. You confirm." |
+| `gallery-4-restored.png` | 1400 × 1012 | `screens/12-robot-b-timeline.png` | Gallery 4: "The next backup closes the record." |
 | `gallery-5-mcp-integrator.png` | 1400 × 995, 570 KB | `film/frames/k171.90-mcp-answer.png` | Gallery 5: "The integrator asks from their own AI client." |
 | `diagram-user-flow.png` | 1400 × 1788, 356 KB | README Mermaid, user flow | Gallery 6 and the story's first image: "The backup the plant already takes is the record." |
 | `diagram-architecture.png` | 1400 × 1407, 231 KB | README Mermaid, architecture | Gallery 7 and "How we built it": "How it is built on Forge" |
@@ -318,7 +318,7 @@ Done:
 - [x] Repo push-ready: MP4 gone from `main`'s history, MIT licence, video ignore rules, portable scripts, the README
       clone line on `thexplorers42`, the architecture diagram re-rendered without its stale label, and the
       "122 earlier versions" figure corrected to the real 79 in README.md, DATA.md and DEVPOST.md.
-- [x] 22 of 25 unit tests pass after the history rewrite.
+- [x] 25 of 25 unit tests pass (22 December 2026).
 
 Needs a person:
 - [x] **DONE:** share the install link (section 5) and paste it everywhere listed there.
@@ -342,13 +342,13 @@ Needs a person:
 | 6 safety differences: emergency-stop and reduced-mode inputs (channels A and B) "Not assigned", reduced-mode tool speed 0.25 → 0.75 m/s, checksum 4170629268 → 2748684593 | `screens/04-safety-panel.png`, `screens/10-restored.png`; measured on the files in `DATA.md` |
 | Three linear moves raised to 800 mm/s (from 600, 600 and 250) | `DATA.md`; `film/frames/k171.90-mcp-answer.png` |
 | Reply in 2 to 4 s; records complete about 8 s (7.9 s) after the backup; search lists them 10 to 50 s later | [`proof/timing.txt`](../proof/timing.txt) |
-| 25 unit tests | `cd app && npm test`, run on 21 Dec 2026 after the history rewrite: 22 pass, 0 fail |
+| 25 unit tests | `cd app && npm test`, run on 22 Dec 2026: 25 pass, 0 fail |
 | 43 of 43, 41 of 41, 40 of 40 end-to-end checks | [`proof/e2e-final.txt`](../proof/e2e-final.txt), [`proof/e2e-clean-site.txt`](../proof/e2e-clean-site.txt), [`proof/e2e-fresh-install.txt`](../proof/e2e-fresh-install.txt) |
 | Five MCP tools called from an outside client on production; `search-changes` log line | [`proof/mcp-tools-production.txt`](../proof/mcp-tools-production.txt) |
 | Rovo draft, "Yes, post it.", *Confirm selected*, internal comment on MCL-1 at 10:04:42 UTC; `add-review-note` log line | [`proof/rovo-agent-production.txt`](../proof/rovo-agent-production.txt) |
 | Panel-decision bug found on the production walk, fixed in 2.2.0 | [`proof/production-walkthrough.txt`](../proof/production-walkthrough.txt) |
 | Module list, six actions, five MCP tools, scopes, no external permissions, Node.js 24 | [`app/manifest.yml`](../app/manifest.yml) |
-| Production version 2.3.0, Runs on Atlassian eligible | [`DONE.md`](../DONE.md), [`STATUS.md`](../STATUS.md) |
+| Production version 2.12.0, Runs on Atlassian eligible | `forge deploy` output, 22 Dec 2026; [`STATUS.md`](../STATUS.md) |
 | 14 programs, 79 earlier versions, 6 installation files | counted in `data/sources/o2ac/` (79 `.oldN` files; the upstream repository has the same 79 for these 14 programs) |
 | Film 3:14.9, 49.2 MB, 1920 × 1080 at 30 fps; −16.1 LUFS, true peak −1.3 dBFS | ffprobe on the MP4; `film/NOTES.md` ("Checks on the final cut") |
 | UR forum quote, 2026 | the forum thread linked in the story; also quoted in `README.md` |

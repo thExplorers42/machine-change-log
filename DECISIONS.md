@@ -212,3 +212,4 @@ Each decision: what, why, what it costs. Newest last.
     ask, only people inside decide. What was added is what an outside agent needs: descriptions that say which tool to use
     next, robot names instead of internal ids in `search-changes`, the open skill in `skills/robot-log/` with the
     handover question as a recipe, and a recorded Claude Code session that answers it from the production site.
+57. **Screens retaken headless, initials hidden.** All images of the 22 December pass come from production 2.12.0 or, where nothing on the screen changed, 2.11.0, taken in a headless signed-in browser. The account's initials avatar is blurred afterwards with `scripts/hide-avatar.py`, on top of the in-page masking of names and addresses. The setup image shows the "project was deleted" message because a first install cannot be repeated without a reinstall, which would turn the MCP tools off.
