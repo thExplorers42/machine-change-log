@@ -273,8 +273,9 @@ modules:
       actionVerb: GET
       description: >-
         Compare a robot's latest backup with its signed-off configuration.
-        Returns every difference with setting, signed-off value, found value,
-        category (safety, behaviour, information) and why it matters.
+        Returns every difference: setting, signed-off value, found value,
+        category and why it matters. For what happened in the past, use
+        search-changes.
       inputs:
         machine:
           title: Machine
@@ -316,9 +317,10 @@ modules:
       function: act-search-changes
       actionVerb: GET
       description: >-
-        Search the change log across machines: backups, differences found,
-        decisions and restores. Use it for questions such as what changed last
-        week or which changes were accepted without safety sign-off.
+        Search the change log: backups, differences found, decisions and
+        restores, newest first, with who decided and why. Use it for "what
+        changed on Robot B since handover?". Then use get-change-record for the
+        values behind a record.
       inputs:
         machine:
           title: Machine

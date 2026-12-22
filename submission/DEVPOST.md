@@ -168,7 +168,7 @@ browse the Machine changes project; the plant grants that access and can revoke 
 - **Forgiving inputs.** Machines can be named by name, id or serial number; filters accept labels as people say them
   ("Needs safety sign-off", "declined"); an unknown filter answers with everything and a note, never with a silent
   empty list. We found that case by calling the tools from a real client, fixed it and added tests.
-- **An open skill for outside agents:** [`mcp-skill/SKILL.md`](../mcp-skill/SKILL.md) (MIT) tells any agent how to
+- **An open skill for outside agents:** [`skills/robot-log/SKILL.md`](../skills/robot-log/SKILL.md) (MIT) tells any agent how to
   connect and gives recipes: "What changed on Robot B since our SAT?", "Before the service visit: is the cell as we
   left it?", "Who approved the payload change on Robot A?", plus rules such as never calling a safety change minor.
 - **Proven from an outside client, on the production install.** We called all five tools from an MCP client built on

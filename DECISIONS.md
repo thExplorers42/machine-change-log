@@ -208,3 +208,7 @@ Each decision: what, why, what it costs. Newest last.
     chart has a heading and shows only after a first backup. The screens say "robot" throughout ("Machines" stays as the
     page name), dates have one format, errors offer **Try again**, and replacing the token now asks first, because the
     old one stops at once.
+56. **MCP depth: a real agent, not more tools.** The five tools stay read-only on MCP: a company outside the plant may
+    ask, only people inside decide. What was added is what an outside agent needs: descriptions that say which tool to use
+    next, robot names instead of internal ids in `search-changes`, the open skill in `skills/robot-log/` with the
+    handover question as a recipe, and a recorded Claude Code session that answers it from the production site.

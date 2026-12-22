@@ -105,7 +105,7 @@ Jira: every action checks your access to the Machine changes project.
    - `Which records were declined in the last 30 days?` (search-changes)
 
 The five tools only read. Decisions stay in Jira, with the people at the plant. A ready-made skill for outside agents
-is in [`mcp-skill/SKILL.md`](../mcp-skill/SKILL.md) (MIT).
+is in [`skills/robot-log/SKILL.md`](../skills/robot-log/SKILL.md) (MIT).
 
 ## 6. Send a real backup (optional)
 On the settings page, **Backup address** shows the address, a token, and a ready-made line for Linux and macOS and

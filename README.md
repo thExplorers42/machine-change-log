@@ -35,7 +35,7 @@ flowchart TD
 Nobody fills in a form. The backup the plant already takes is the record: Robot Log reads the robot's own files, works out what changed since sign-off, and writes it up in Jira in plain words, with the rule and the source for every safety call. People do only what a machine cannot: decide whether the change is acceptable, and say why.
 
 - **Category:** Apps for Specialized Industries (manufacturing).
-- **Bonus prizes:** Best app with Atlassian MCP first (`rovo:mcp` with five read tools, plus an open [SKILL.md](mcp-skill/SKILL.md) for outside agents), then Best Agents (the Rovo agent *Robot Log Reviewer*, six reusable actions and a reusable skill).
+- **Bonus prizes:** Best app with Atlassian MCP first (`rovo:mcp` with five read tools, plus an open [SKILL.md](skills/robot-log/SKILL.md) for outside agents), then Best Agents (the Rovo agent *Robot Log Reviewer*, six reusable actions and a reusable skill).
 - **Using it end to end** (install, every screen, Rovo, MCP, automation, reset, limits, troubleshooting): [USAGE-E2E.md](USAGE-E2E.md).
 - **Demo video:** link added when published. Script: [submission/DEMO-SCRIPT.md](submission/DEMO-SCRIPT.md).
 - Built for Universal Robots e-Series cobots (PolyScope 5) and tested on real backups from two UR5e robots.
@@ -264,7 +264,7 @@ Storage is Forge's key-value store; the intake token is kept as a Forge secret. 
 | Path | What |
 |---|---|
 | `app/` | The Forge app: `manifest.yml`, `src/` (engine, intake, setup, UI), `skills/` (Rovo skill), `test/` |
-| `mcp-skill/SKILL.md` | Open skill for outside AI agents that use the MCP tools |
+| `skills/robot-log/SKILL.md` | Open skill for outside AI agents that use the MCP tools |
 | `scripts/` | `e2e.sh` (live journey), `harness.sh` (development test harness), `reset-site.sh`, `demo-state.sh`, `prod-reset.sh` (the production install back to the film's start, through the UI), `live/walk.sh` (the judge guide's clicks), `film-backup.sh` and `film-rehearsal.sh` (the demo film), `gallery.sh` (screenshots from the live site), `measure-backup.sh` |
 | `proof/` | Results of the live runs (the production walk-through, e2e), and the `forge logs` lines for Rovo and MCP |
 | `submission/` | Devpost text, judge install steps, demo script and story brief, diagrams, screens |

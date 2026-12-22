@@ -81,10 +81,11 @@ async function searchChanges(payload) {
   const days = Math.min(3650, Math.max(1, Number(payload?.days) || 30));
   const since = new Date(Date.now() - days * 86400000).toISOString();
   const { filter, note } = eventTypeFilter(payload?.type);
+  const names = new Map((await overview()).machines.map((m) => [m.id, m.name]));
   const events = (await listEvents(machineId)).filter((e) => e.at >= since && (!filter || filter(e)));
   return {
     since, count: events.length, ...(note ? { note } : {}),
-    events: events.slice(0, 80).map((e) => ({ at: e.at, machine: e.machineId, type: e.type, summary: e.summary, record: e.issueKey || null, by: e.by || null, reason: e.reason || null, safetyChecksum: e.checksum || null })),
+    events: events.slice(0, 80).map((e) => ({ at: e.at, machine: names.get(e.machineId) || e.machineId, type: e.type, summary: e.summary, record: e.issueKey || null, by: e.by || null, reason: e.reason || null, safetyChecksum: e.checksum || null })),
   };
 }
 

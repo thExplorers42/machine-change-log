@@ -1,9 +1,9 @@
 ---
-name: machine-change-log
+name: robot-log
 description: Answer questions about a plant's robots from its Robot Log (a Jira app) through MCP. Use when someone asks what changed on a robot since sign-off or since the site acceptance test (SAT), whether a robot still matches its signed-off configuration, who approved a safety change, or what to check before a service visit.
 license: MIT
 metadata:
-  mcp-server: https://mcp.atlassian.com/forge/<app id>
+  mcp-server: https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3
   tools: list-machines get-machine-status get-change-record get-safety-history search-changes
 ---
 
@@ -19,19 +19,20 @@ Jira site through the Atlassian MCP server. The tools only read. Every decision 
 1. A site admin of the plant's Jira enables the app's tools: admin.atlassian.com → Apps → Sites → (site) →
    Connected apps → Robot Log → View app details → Tools ("Expose tools to MCP-compatible apps") →
    Enable tools → Enable.
-2. Add `https://mcp.atlassian.com/forge/<app id>` as a remote MCP server in your client and sign in with an
-   Atlassian account that can see the plant's Machine changes project. The tools answer only if that account can
+2. Add `https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3` as a remote MCP server and sign in. In
+   Claude Code: `claude mcp add --transport http robot-log <that address>`, then `/mcp`. If you registered your own copy
+   of the app, use its app id. Sign in with an Atlassian account that can see the plant's Machine changes project. The tools answer only if that account can
    browse the project.
 
 ## Tools
 
 | Tool | Inputs | Use it for |
 |---|---|---|
-| `list-machines` | `state` (optional: matches, needs-review, restore-required, overdue, no-backup) | Which robots exist, and which differ from sign-off |
+| `list-machines` | `state` (optional: matches, needs-review, needs-signoff, restore-required, overdue, no-backup) | Which robots exist, and which differ from sign-off |
 | `get-machine-status` | `machine` (name such as "Robot B", id or serial number) | Every difference between the latest backup and sign-off: setting, signed-off value, found value, category, why it matters |
 | `get-change-record` | `issueKey` (for example MCL-12) | One record: status, differences, the rule behind each one, decisions so far |
 | `get-safety-history` | `machine` | The trace log of signed-off safety configurations: checksum, date, who approved, why |
-| `search-changes` | `machine`, `days` (default 30), `type` (backup, record-opened, accepted, restore-required, restored, signed-off), all optional | What happened across machines in a period |
+| `search-changes` | `machine`, `days` (default 30), `type` (backup, record-opened, accepted, restore-required, restored, signed-off, or `decisions` for all decisions), all optional | What happened across machines in a period |
 
 ## Recipes
 
@@ -42,6 +43,13 @@ Jira site through the Atlassian MCP server. The tools only read. Every decision 
 3. `search-changes` for Robot B with enough `days` to reach the SAT date: every record opened, accepted or
    restored since.
 Answer in that order: what was signed off, what changed with approval (who, when, why), what differs now.
+
+**"What changed on Robot B since handover, and who decided?"** (the short version)
+1. `search-changes` with `machine: "Robot B"`, `type: "decisions"` and enough `days`.
+2. `get-change-record` for each record it names, for the values that changed.
+3. `get-machine-status` for Robot B, to end with how the robot stands today.
+Give one line per record: key, what changed (old value to new value), the decision, who, when, and the reason if one
+was given. If no reason was recorded, say so.
 
 **"Before the service visit: is the cell as we left it?"**
 `get-machine-status` for each robot of the cell. If a safety difference is open, say so first and name the
