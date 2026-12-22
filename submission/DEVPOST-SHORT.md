@@ -43,6 +43,6 @@ An app on Forge, Atlassian's app platform, for Jira Service Management. It reads
 
 ## Category and bonus
 
-Bonus: Best app with Atlassian MCP. The robot builder's own AI assistant asks the plant's log what changed since handover: five read-only tools, an open skill that teaches any agent to use them, and a [real Claude Code run](https://github.com/thexplorers42/machine-change-log/blob/main/submission/proof/mcp-agent-run.md).
+Bonus: Best app with Atlassian MCP. "What changed on Robot B last night?" The company that built the robot cell asks its own AI, and gets the plant's real answer: both emergency-stop inputs unassigned, the reduced speed limit tripled, three moves made faster. Five read-only tools and an open skill make it work in any AI app that speaks MCP. See [real Claude Code runs](https://github.com/thexplorers42/machine-change-log/blob/main/submission/proof/mcp-agent-run.md).
 
 Category: Apps for Specialized Industries (manufacturing). It also has a Rovo agent.

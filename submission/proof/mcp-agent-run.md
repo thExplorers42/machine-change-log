@@ -1,6 +1,6 @@
 # The integrator's own AI asks the plant's log: a real run
 
-**22 December 2026, 00:08 UTC, production app 2.9.0.** Two headless Claude Code sessions, each given one question, the open skill
+**22 December 2026, production app 2.9.0.** Three headless Claude Code sessions, each given one question, the open skill
 [`skills/robot-log`](../../skills/robot-log/SKILL.md) and Robot Log's tools on the Atlassian MCP server
 (`https://mcp.atlassian.com/forge/9c4d3b00-b07c-45c7-ae09-b188f42527d3`). No other MCP server, no shell, no files, no web.
 
@@ -9,10 +9,72 @@ How to read it, and what to know:
 - The calls and answers are unedited, except that people's names and the site address are replaced, and long tool results are cut at "…".
 - Claude Code reached the endpoint through a small local pass-through that reuses an OAuth sign-in made earlier. It forwards
   `tools/list` and `tools/call` and adds nothing.
-- The robots' files are real; the order of events is a made-up demo. For this run the decline and the acceptance were made
-  through Jira's REST API, and the restore backup was sent to the real backup address.
+- The robots' files are real; the order of events is a made-up demo. Session 1 (00:31 UTC) ran right after the night backup, with
+  both records open. Sessions 2 and 3 (00:08 UTC) ran on an earlier round of the same story, after the decisions; there the decline
+  and the acceptance were made through Jira's REST API, and the restore backup was sent to the real backup address.
 
-## "What changed on Robot B since our SAT, and who decided?"
+## 1. "What changed on Robot B last night?"
+
+Claude Code 2.1.354, model `claude-opus-5-6`
+
+**Skill** `robot-log`
+
+**Tool** `search-changes {"machine": "Robot B", "days": 1}`
+
+```json
+{"since":"2026-12-21T00:31:24.291Z","count":4,"events":[{"at":"2026-12-22T00:30:38.528Z","machine":"Robot B","type":"record-opened","summary":"Robot B: program pulley_v3 changed","record":"MCL-2","by":null,"reason":null,"safetyChecksum":"2748684593"},{"at":"2026-12-22T00:30:38.528Z","machine":"Robot B","type":"backup","summary":"Backup differs from sign-off: 6 safety differences, 3 program differences.","record":null,"by":null,"reason":null,"safetyChecksum":"2748684593"},{"at":"2026-12-22T00:30:38.528Z","machine":"Robot B","type":"record-opened","summary":"Robot B: safety configuration differs from sign-off","record":"MCL-1","by":null,"reason":null,"safetyChecksum":"2748684593"},{"at":"2026- …
+```
+
+**Tool** `get-change-record {"issueKey": "MCL-1"}`
+
+**Tool** `get-change-record {"issueKey": "MCL-2"}`
+
+```json
+{"key":"MCL-1","title":"Robot B: safety configuration differs from sign-off","status":"Waiting for approval","type":"safety change (needs safety sign-off)","machine":{"name":"Robot B","model":"UR5e","serial":"20205500607","cell":"Cell 2 · pulley assembly"},"openedAt":"2026-12-22T00:30:41.777Z","differences":[{"category":"safety","setting":"Emergency stop input (channel A)","signedOff":"Configurable input 0","found":"Not assigned","file":"default.installation","whyItMatters":"This safety input is no longer assigned. A safety device wired to it no longer acts on the robot.","rule":"UR-SAFETY-IO"},{"category":"safety","setting":"Emergency stop input (channel B)","signedOff":"Configurable input  …
+```
+
+```json
+{"key":"MCL-2","title":"Robot B: program pulley_v3 changed","status":"Under review","type":"change for owner review","machine":{"name":"Robot B","model":"UR5e","serial":"20205500607","cell":"Cell 2 · pulley assembly"},"openedAt":"2026-12-22T00:30:44.691Z","differences":[{"category":"behaviour","setting":"MoveL to turn_left (Folder \"Center grasp\"): speed","signedOff":"600 mm/s","found":"800 mm/s","file":"pulley_v3.urp","whyItMatters":"Faster than signed off. Higher speed means longer stopping distances and more energy in a collision.","rule":"UR-MOTION-SPEED"},{"category":"behaviour","setting":"MoveL to pick_1 (Folder \"Center grasp\"): speed","signedOff":"600 mm/s","found":"800 mm/s","file …
+```
+
+**Claude:**
+
+> **Robot B's safety configuration and its `pulley_v3` program both differ from sign-off.** The differences were found in the backup at 00:30 UTC on 22 Dec. Both change records are still open, and no decision has been made on either.
+> 
+> **Safety: MCL-1, waiting for approval**
+> 
+> | Setting | Signed off | Found |
+> |---|---|---|
+> | Emergency stop input (channel A) | Configurable input 0 | Not assigned |
+> | Emergency stop input (channel B) | Configurable input 1 | Not assigned |
+> | Reduced mode input (channel A) | Configurable input 2 | Not assigned |
+> | Reduced mode input (channel B) | Configurable input 3 | Not assigned |
+> | Reduced mode: tool speed limit | 0.25 m/s | 0.75 m/s |
+> | Safety checksum | 4170629268 | 2748684593 |
+> 
+> - **Inputs:** a safety device wired to any of these four inputs, including an emergency stop, no longer acts on the robot.
+> - **Configuration:** the risk assessment was made with the signed-off values, and this backup doesn't match them.
+> 
+> **Program `pulley_v3`: MCL-2, under review**
+> 
+> | Move | Signed-off speed | Found |
+> |---|---|---|
+> | MoveL to `turn_left` (Center grasp) | 600 mm/s | 800 mm/s |
+> | MoveL to `pick_1` (Center grasp) | 600 mm/s | 800 mm/s |
+> | MoveL to `above_inclined` | 250 mm/s | 800 mm/s |
+> 
+> Higher speeds mean longer stopping distances and more energy in a collision.
+> 
+> **Who decides**
+> - **MCL-1:** waiting for (name)'s approval.
+> - **MCL-2:** waiting for owner review; the record doesn't name an approver.
+> 
+> **What the log doesn't show**
+> - **Who made the changes, or why:** neither is recorded.
+> - **Anything before 00:27 UTC:** the signed-off configuration is Robot B's first backup, signed off by (name) at that time, about 3.5 minutes before the backup that differed.
+
+
+## 2. "What changed on Robot B since our SAT, and who decided?"
 
 Claude Code 2.1.354, model `claude-opus-5-6`
 
@@ -81,7 +143,7 @@ Claude Code 2.1.354, model `claude-opus-5-6`
 > 
 > **Check your SAT date:** the log doesn't label any entry as the SAT. I used the first signed-off backup, from 2026-12-21 at 23:19 UTC, as the starting point. If your SAT was earlier, changes made before that backup won't appear here.
 
-## "We have a service visit on cell 2 tomorrow. Is the robot as we left it?"
+## 3. "We have a service visit on cell 2 tomorrow. Is the robot as we left it?"
 
 Claude Code 2.1.354, model `claude-opus-5-6`
 
@@ -156,6 +218,9 @@ Claude Code 2.1.354, model `claude-opus-5-6`
 ## The app side: production `forge logs`
 
 ```text
+INFO    2026-12-22T00:31:23.829Z 223991a4-e187-4066-980c-04f1980e37b4 Action search-changes called, no Rovo agent in context, module search-changes (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-22T00:31:26.973Z ae6a983b-f3c5-437c-a4b6-e210b3c4e089 Action get-change-record called, no Rovo agent in context, module get-change-record (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-22T00:31:27.739Z a92db892-8751-4415-b8ed-9ef4d3348b3f Action get-change-record called, no Rovo agent in context, module get-change-record (context keys: cloudId,moduleKey,userAccess)
 INFO    2026-12-22T00:08:26.148Z e3719043-bc8e-402e-b93c-e14b1d51aa6a Action search-changes called, no Rovo agent in context, module search-changes (context keys: cloudId,moduleKey,userAccess)
 INFO    2026-12-22T00:08:27.549Z e0963a6d-ce1e-4bd5-9c84-86287c59c217 Action get-machine-status called, no Rovo agent in context, module get-machine-status (context keys: cloudId,moduleKey,userAccess)
 INFO    2026-12-22T00:08:27.644Z 23458bbd-c442-4332-87cc-757c52737718 Action get-safety-history called, no Rovo agent in context, module get-safety-history (context keys: cloudId,moduleKey,userAccess)

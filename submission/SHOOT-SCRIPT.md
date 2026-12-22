@@ -1,4 +1,4 @@
-# Shoot script: Robot Log (about 2:56)
+# Shoot script: Robot Log (about 2:55)
 
 Record it top to bottom. **Say** is the voice-over, word for word. **Do** is exactly what to click. Every product shot is
 the production install.
@@ -6,32 +6,33 @@ the production install.
 **The story in one line:** a robot was changed overnight and nobody wrote it down, but its own backup did.
 **Who:** you play the controls engineer of a small plant, 7 in the morning. The plant, the people and the chat are invented.
 **The line to remember:** "The robot keeps the record. People make the call."
-**Don't give away early:** the emergency-stop reveal in shot 6. Keep it out of the title and thumbnail.
+**Don't give away early:** the emergency-stop reveal in shot 4. Keep it out of the title and thumbnail.
 
 ## Timing
 
 | # | Time | Beat | Picture |
 |---|---|---|---|
-| 1 | 0:00–0:12 | "Fixed it." | Prop A: the chat, on a phone |
-| 2 | 0:12–0:21 | Which backup? | Prop B: USB stick and its folders |
-| 3 | 0:21–0:33 | The morning's forensics | Prop C: the diff, then Prop D: the binder |
-| 4 | 0:33–0:49 | The idea | Terminal: the nightly backup |
-| 5 | 0:49–1:03 | Already in Jira | Machines → Robot B |
-| 6 | 1:03–1:25 | The reveal | The safety record's panel |
-| 7 | 1:25–1:47 | Rovo does the paperwork | Rovo chat, confirmation, note |
-| 8 | 1:47–1:55 | Decline | Approval panel |
-| 9 | 1:55–2:09 | The faster program | The program record |
-| 10 | 2:09–2:25 | The robot proves it | Terminal, then *Restored* |
-| 11 | 2:25–2:45 | The integrator's own AI asks | Claude Code over MCP: tool calls, then the answer |
-| 12 | 2:45–2:56 | Close | Robot B's history, architecture, name card |
+| 1 | 0:00–0:10 | "Fixed it." | Prop A: the chat, on a phone |
+| 2 | 0:10–0:22 | That's our audit trail | Props B and D: USB stick, then the binder |
+| 3 | 0:22–0:36 | The idea | Terminal: the nightly backup |
+| 4 | **0:36–1:00** | **"What changed on Robot B last night?"** | **The cell builder's own AI, over Atlassian MCP** |
+| 5 | 1:00–1:12 | Already in Jira | Machines → Robot B |
+| 6 | 1:12–1:30 | Why it matters | The safety record's panel |
+| 7 | 1:30–1:50 | Rovo does the paperwork | Rovo chat, confirmation, note |
+| 8 | 1:50–1:58 | Decline | Approval panel |
+| 9 | 1:58–2:12 | The faster program | The program record |
+| 10 | 2:12–2:28 | The robot proves it | Terminal, then *Restored* |
+| 11 | 2:28–2:44 | "Is it as we left it?" | The builder's AI again |
+| 12 | 2:44–2:55 | Close | Robot B's history, architecture, name card |
 
-Running long? Cut the refusal in shot 9 first, then the scroll in shot 5. Never cut 6, 7, 10 or 11.
+Running long? Cut the refusal in shot 9 first, then shot 5. Never cut 4, 6 or 10. Shot 4 is the bonus prize: it must be on screen
+before 1:00.
 
 ---
 
-## Part 1. The pain today (props, 33 s)
+## Part 1. The pain today (props, 22 s)
 
-Put a small caption in the lower left on all three shots: **Re-enactment**.
+Put a small caption in the lower left on both shots: **Re-enactment**.
 
 Why these props are fair (sources and more quotes: [USER.md](../USER.md)): engineers on the Universal Robots forum say the
 robot "does not provide a reliable audit trail showing who accessed the robot or what changes were made", and that they
@@ -40,7 +41,7 @@ two /programs folders"
 ([forum thread, 2026](https://forum.universal-robots.com/t/how-do-other-integrators-handle-handing-over-ur-programs-and-passwords-after-sat/43248)).
 The chat, the USB stick and the binder are our staging, not something a source describes.
 
-### Shot 1 · The chat (0:00–0:12)
+### Shot 1 · The chat (0:00–0:10)
 **Say:** "Seven in the morning. The night shift left me two words: fixed it." (beat) "Fixed it *how?*"
 
 **Prop A:** open [shoot-props/chat.html](shoot-props/chat.html) on a phone, or in a 390 px wide browser window. It reads:
@@ -57,19 +58,12 @@ The chat, the USB stick and the binder are our staging, not something a source d
 
 **Film:** a second phone filming the first in your hand, or a phone screen recording. Scroll slowly from "fixed it 👍" down.
 
-### Shot 2 · The USB stick (0:12–0:21)
-**Say:** "Somewhere there's a backup. Probably on this. Good luck telling which one we signed off."
+### Shot 2 · The stick and the binder (0:10–0:22)
+**Say:** "There's a backup on this stick, somewhere. And one number on paper, in a binder. That's our record of what this robot is
+allowed to do."
 
 **Prop B:** a USB stick with masking tape, handwritten **ROBOT BKP ??**. The folders come from the prep command; copy
 `ROBOT_BKP` onto the stick. It shows `robot A old??`, `robot B`, `robot B (1)`, `robot B FINAL`, `robot B FINAL use this one`.
-**Film:** a 3 s desk shot of a hand plugging the stick in, then a screen capture of the folder window. Let the pointer
-hesitate between *FINAL* and *FINAL use this one*.
-
-### Shot 3 · The diff and the binder (0:21–0:33)
-**Say:** "So I compare the folders line by line, and check one number against the paper in the sign-off binder. Every time
-someone says *fixed it*."
-
-**Prop C:** in Terminal, in the prep folder: `code --diff diff/signed-off.installation.txt diff/last-night.installation.txt`
 **Prop D:** one printed page in a ring binder:
 
 > **SITE ACCEPTANCE TEST: ROBOT B, CELL 2**
@@ -77,16 +71,15 @@ someone says *fixed it*."
 > Signed: *E. Kaya, machine safety*
 
 Add a sticky note: **pendant says 2748684593 !!** Both numbers are the real checksums of the robot files used here.
-**Film:** 6 s of the diff scrolling (stop before the lines `emergencyStopInput…`, so shot 6 stays a surprise), then 5 s of a
-finger under the two numbers. On-screen quote for the last 4 s: *"…does not provide a reliable audit trail showing who
-accessed the robot or what changes were made."* Robot integrator, Universal Robots forum, 2026.
-Then the title card, [cards/title.png](cards/title.png), for 1.5 s, with no voice.
+**Film:** 5 s of the folder window, the pointer hesitating between *FINAL* and *FINAL use this one*; 5 s of a finger under the two
+numbers. On-screen quote for the last 4 s: *"…does not provide a reliable audit trail showing who accessed the robot or what
+changes were made."* Robot integrator, Universal Robots forum, 2026. Then the title card, [cards/title.png](cards/title.png), 1.5 s, no voice.
 
 ---
 
 ## Part 2. The golden journey (production, about 2 min)
 
-### Shot 4 · The nightly backup (0:33–0:49)
+### Shot 3 · The nightly backup (0:22–0:36)
 **Say:** "But this plant already backs the robot up every night. The backup *knows* what changed. So what if the backup was
 the record?" Then stay silent while the reply prints.
 
@@ -94,26 +87,39 @@ the record?" Then stay silent while the reply prints.
 then type `./nightly-backup.sh`.
 **Appears** (2–4 s): *Received. The safety configuration and programs differ from sign-off. Change records are being opened
 in Jira.*
-**Hold:** 2 s on the reply. Wait 15 s before shot 5 (cut).
+**Hold:** 2 s on the reply. Wait 15 s before shot 4 (cut).
 
-### Shot 5 · Already in Jira (0:49–1:03)
-**Say:** "By the time I've got my coffee, it's in Jira. One robot matches. One doesn't, and it already says whose move it is."
+### Shot 4 · The builder's own AI asks (0:36–1:00) · *Best app with Atlassian MCP* · THE bonus shot
+**Say:** "The company that built this cell isn't in our Jira. But their own AI can ask our robot's log." (type the question in
+silence; let the answer appear; pause) "The emergency-stop inputs aren't assigned any more." (one second of silence) "Press the
+button wired to them, and the robot doesn't hear it."
+
+**Client:** Claude Code, full screen, font 20 pt or larger, signed in beforehand (checklist, step 6), started in a folder named
+`cell-builder` so it is plainly not our Jira and not our app.
+**Do:** type exactly `What changed on Robot B last night?` and press Enter.
+**Appears:** the *robot-log* skill, calls to Robot Log's tools (`search-changes`, `get-change-record`), then the answer. It must
+name **MCL-1**, with the emergency-stop inputs now *Not assigned* and the reduced-mode speed limit 0.25 → 0.75 m/s, and **MCL-2**, the
+three faster moves. The wording differs each time; compare with [proof/mcp-agent-run.md](proof/mcp-agent-run.md).
+**Film:** 3 s on the question, 4 s on the tool names as they run, cut the wait, then 12 s on the answer, zooming to *Emergency stop
+input … Not assigned* as you say it. Caption for the first 4 s: *The robot builder's own AI · Atlassian MCP server*.
+**Sound:** no music from the question to the end of this shot. Blur the name.
+
+### Shot 5 · Already in Jira (1:00–1:12)
+**Say:** "And by the time I've got my coffee, it's in our Jira too. One robot matches. One doesn't, and it already says whose move it is."
 
 **Do:** Jira → **Machine changes** → **Machines** (reload). Hold 3 s on the counts. Click **Robot B**. Hold 4 s on the drawn
 history: one tall bar, six safety and three program differences, and two open records. Click **Approve or decline MCL-1**.
 **Appears:** the record *Robot B: safety configuration differs from sign-off*, status **Waiting for approval**.
 
-### Shot 6 · The reveal (1:03–1:25)
-**Say** (slower): "To stop the robot stopping, someone loaded a different settings file." (pause) "The emergency-stop
-inputs aren't assigned any more." (pause, 1 s of silence) "Press the button wired to them, and the robot doesn't hear it.
-And the reduced speed limit is three times what we signed off."
+### Shot 6 · Why it matters (1:12–1:30)
+**Say:** "To stop the robot stopping, someone loaded a different settings file. Here is every setting, signed off and found. And why
+each one matters, with its source. That part is fixed rules, not AI."
 
 **Do:** scroll to the **Machine change** panel. Rest the pointer on *Emergency stop input (channel A): Configurable input 0
 → Not assigned*, then on *Reduced mode: tool speed limit 0.25 m/s → 0.75 m/s (+200%)*. Click **Why it matters**; hold 3 s on
 the reason and its source.
-**Sound:** no music on this shot.
 
-### Shot 7 · Rovo does the paperwork (1:25–1:47) · *Best Agents*
+### Shot 7 · Rovo does the paperwork (1:30–1:50) · *Best Agents*
 **Say:** "It isn't mine to wave through, and it isn't the AI's. Rovo drafts the review note: what changed, why it matters,
 what to ask the night shift. Nothing is posted until I confirm."
 
@@ -125,13 +131,13 @@ what to ask the night shift. Nothing is posted until I confirm."
 4. On Rovo's own card, **Add review note**, hold 2 s, then click **Confirm selected**.
 5. Close Rovo and reload. Hold 2 s on the internal comment.
 
-### Shot 8 · Decline (1:47–1:55)
+### Shot 8 · Decline (1:50–1:58)
 **Say:** "Our safety engineer says no. And the signed-off file comes back attached, ready to load."
 
 **Do:** in the approval panel click **Decline**. The status becomes **Restore required**. Scroll to **Attachments**; hold 2 s
 on `default.installation`.
 
-### Shot 9 · The faster program (1:55–2:09)
+### Shot 9 · The faster program (1:58–2:12)
 **Say:** "The faster program can stay. But somebody has to say why. Jira won't take it without a reason."
 
 **Do:** open **MCL-2** and show the speed bars (250 → 800 mm/s, +220%). Status button → **Accept into baseline** → Jira refuses:
@@ -139,7 +145,7 @@ on `default.installation`.
 `Trialled on day shift. Cycle time OK, no collisions.` and click **Accept into baseline**.
 **Appears:** **Accepted into baseline**.
 
-### Shot 10 · The robot proves it (2:09–2:25)
+### Shot 10 · The robot proves it (2:12–2:28)
 **Before rolling:** `scripts/shoot-prep.sh put-back` in another window.
 **Say:** "The technician puts it back." Silent on the reply. Then: "And the next backup proves it. The record closes
 itself. Nobody ticks a box."
@@ -147,25 +153,21 @@ itself. Nobody ticks a box."
 **Do:** in the terminal, `./nightly-backup.sh`. The reply: *Received. The machine matches its signed-off configuration.* Hold
 2 s. Wait 15 s (cut), then reload **MCL-1**: status **Restored**, the panel's last step *Verified*.
 
-### Shot 11 · The integrator's own AI asks (2:25–2:45) · *Best app with Atlassian MCP* · the bonus shot
-**Say:** "On Thursday the company that built this cell gets called out. They're not in our Jira all day. So their own AI
-assistant asks our log what changed since the acceptance test." (silent while the answer appears) "Who decided, and why. One
-history both sides can trust."
+### Shot 11 · "Is it as we left it?" (2:28–2:44) · *Best app with Atlassian MCP*
+**Say:** "On Thursday the builder comes for a service visit. Their AI asks once more." (silent while the answer appears) "Not entirely.
+The safety settings are back. The faster moves stayed, and it knows who said yes, and why."
 
-**Client:** Claude Code, full screen, font 20 pt or larger, signed in beforehand (checklist, step 6). Start it in a folder named
-`cell-builder`, with `skills/robot-log` copied into its `.claude/skills/`, so it is plainly not our Jira and not our app.
-**Do:** type exactly `What changed on Robot B since our SAT, and who decided?` and press Enter.
-**Appears:** the *robot-log* skill, then calls to Robot Log's tools (allow them once in rehearsal, so no question pops up), then
-the answer. It must name both: **MCL-1**, the safety settings, declined and restored; **MCL-2**, the faster moves, accepted with
-the reason you typed. Compare with the real run in [proof/mcp-agent-run.md](proof/mcp-agent-run.md); the wording differs each time.
-**Film:** 3 s on the question, 4 s on the tool names as they run, cut the wait, 8 s on the answer, zoomed to the lines for MCL-1
-and MCL-2. Caption for the last 4 s: *Atlassian MCP server · five read-only tools · open skill*. Blur the name.
+**Client:** the same Claude Code window, after `/clear`.
+**Do:** type exactly `We have a service visit on cell 2 tomorrow. Is the robot as we left it?`
+**Appears:** the tool calls, then an answer that must say both: safety settings restored (**MCL-1**), three faster moves accepted with the
+reason you typed (**MCL-2**). If its first words are not close to "Not entirely", change the voice-over to match what it says.
+**Film:** 2 s on the question, cut the wait, 9 s on the answer. Blur the name.
 
 ---
 
 ## Part 3. The close (11 s)
 
-### Shot 12 (2:45–2:56)
+### Shot 12 (2:44–2:55)
 **Say:** "Nobody filled in a form. Nobody compared a folder. The robot keeps the record. People make the call."
 
 **Do:**
@@ -188,7 +190,7 @@ Run from the repository folder on the Mac that holds the private `.dev/secrets-p
    MCL-1 (safety) and MCL-2 (program). If the numbers differ, use the ones you see.
 3. [ ] **You are the safety approver:** Settings (⚙) → Marketplace apps → Robot Log → **Sign-off**.
 4. [ ] **Tour:** open Settings, Machines and one record once and close the tour, so it doesn't appear mid-shot. (A record exists
-   only after shot 4: click **Skip** there before rolling shot 6.)
+   only after shot 3: click **Skip** there before rolling shot 6.)
 5. [ ] **MCP switch on:** `../tools/mcp-enable "Robot Log"`, or admin.atlassian.com → Apps → Sites → your site → Connected
    apps → Robot Log → View app details → Tools → **Enable tools**.
 6. [ ] **MCP client:** make the folder `~/cell-builder`, copy `skills/robot-log` into `~/cell-builder/.claude/skills/`, and in it run
@@ -209,14 +211,14 @@ Run from the repository folder on the Mac that holds the private `.dev/secrets-p
 
 - **Screen:** QuickTime (File → New Screen Recording) or OBS at 1920 × 1080, 30 fps. **Props:** phone held sideways, 1080p, by a window.
 - **Voice:** record it separately in a quiet, soft-furnished room, 15–20 cm from the mic, peaks at −12 to −6 dB. Read each line
-  twice. Slow down for shot 6.
+  twice. Slow down for shot 4.
 - **One take per shot.** Hold still 2 s before and after each action; that is your cutting room.
 - **Cut:** Rovo's 20–25 s, the wait for the MCP answer (not the tool calls or the answer), page loads, the 15 s after each backup. **Never cut or speed up:** the two terminal
   replies, *Not assigned*, Rovo's confirmation card.
-- **Order matters:** shots 4 to 11 change the site. If one goes wrong after shot 8, reset and start again from shot 4.
+- **Order matters:** shots 3 to 11 build on each other. If one goes wrong after shot 8, reset and start again from shot 3.
 - **Cards and captions** follow [THEME.md](THEME.md): Inter, text `#292A2E` on a white box with a 1 px `#DDDEE1` border and 12 px
   corners, lower left. No gradients, no dark title cards, no wipes or zoom effects.
-- **Music:** low pulse in Part 1, nothing in shot 6, calm from shot 10. Use only music you may publish.
+- **Music:** low pulse in Part 1, nothing in shot 4, calm from shot 10. Use only music you may publish.
 
 ## YouTube
 

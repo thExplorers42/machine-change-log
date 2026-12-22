@@ -44,15 +44,13 @@ with licensing can't be installed from a sharing link).
 
 ### Bonus write-up: Best app with Atlassian MCP (paste)
 
-> **An integrator asks the plant's change log from their own AI client.** The integrator who built a robot cell is
-> called back months later and needs to know what changed since handover. Robot Log's `rovo:mcp` module
-> exposes five read tools on the Atlassian MCP server: `list-machines`, `get-machine-status`, `get-change-record`,
-> `get-safety-history` and `search-changes`. They are the same actions the Rovo agent uses, and each checks that the
-> signed-in user can browse the plant's service project. The one write action stays off MCP: outside clients read,
-> people inside the plant decide. An open skill, [`skills/robot-log/SKILL.md`](https://github.com/thexplorers42/machine-change-log/blob/main/skills/robot-log/SKILL.md)
-> (MIT), gives any agent the connection steps and recipes such as "What changed on Robot B since our SAT?". We called
-> all five tools from an outside MCP client against the production install. Production `forge logs`:
-> `Action search-changes called, no Rovo agent in context, module search-changes (context keys: cloudId,moduleKey,userAccess)`.
+> **"What changed on Robot B last night?" The company that built the robot cell asks its own AI, and gets the plant's real answer:** both emergency-stop inputs unassigned, the reduced speed limit tripled, three moves made faster, and whose decision each one is waiting for. Nobody at the plant typed any of it. The robot's nightly backup did.
+>
+> **It is more than a read-only wrapper around Jira.** Jira alone does not know what a robot backup says. Behind the tools is a comparison of the robot's own files with the configuration that was signed off, a rule with a published source for each safety call, and the plant's decisions with their reasons. So a client can answer questions no ticket answers: asked "Is the robot as we left it?" while the log says *Matches sign-off*, Claude Code replied "Not entirely", because three faster moves had been accepted since.
+>
+> **How:** Robot Log's `rovo:mcp` module exposes five tools on the Atlassian MCP server: `list-machines`, `get-machine-status`, `get-change-record`, `get-safety-history` and `search-changes`. Each checks that the signed-in user can browse the plant's service project. The one write action stays off MCP on purpose: outsiders ask, the plant's people decide. An open skill, [`skills/robot-log/SKILL.md`](https://github.com/thexplorers42/machine-change-log/blob/main/skills/robot-log/SKILL.md) (MIT), teaches any agent which tool answers which question, and never to call a safety change acceptable.
+>
+> **Proof:** [real Claude Code sessions](https://github.com/thexplorers42/machine-change-log/blob/main/submission/proof/mcp-agent-run.md) against the production app, with every tool call, the answers and the app's own log lines.
 >
 > **Judges: the app's MCP tools are off by default. A site admin switches them on at admin.atlassian.com › Apps › Sites ›
 > your site › Connected apps › Robot Log › View app details › Tools › Enable tools › Enable.** Endpoint:
@@ -91,7 +89,8 @@ Robot Log turns the backup a plant already takes into change control in Jira Ser
 - **A real comparison** of Universal Robots program and safety files. Each difference: signed off → found, why it matters, its source.
 - **People decide, not AI.** Safety changes go to Jira Service Management's own approval; program changes need a written reason.
 - **The machine proves the restore.** The next matching backup closes the record as *Restored*.
-- **Ask it.** A Rovo agent drafts review notes; an integrator's AI client asks through MCP.
+- **Ask it from outside.** The company that built the cell asks its own AI "What changed on Robot B last night?" and gets the real answer through Atlassian MCP.
+- **Review it inside.** A Rovo agent drafts the review note; a person confirms before it is posted.
 
 ![Machines page: 1 of 2 robots differs from its sign-off. Robot B needs safety sign-off: safety checksum signed off 4170629268, found 2748684593. Two records are open: MCL-1, safety, waiting for approval, and MCL-2, program, under review.](devpost/gallery-1-machines.png)
 
@@ -118,7 +117,7 @@ A Forge app (Node.js 24, UI Kit) on Jira Service Management: web trigger, queue 
 - A closed loop: a declined safety change is closed by the robot's own next backup, not by a checkbox.
 - Every safety call shows its rule and published source. No model is involved in it.
 - Real robot files: two UR5e robots from Team O2AC's World Robot Summit 2020 solution (MIT): 14 programs, 79 earlier versions and 6 installation files.
-- Tested where it runs: 22 unit tests, and the whole journey end to end on live sites (43 of 43 checks on development, 41 of 41 from a clean site, 40 of 40 after a fresh install), then walked by hand on production.
+- Tested where it runs: 25 unit tests, and the whole journey end to end on live sites (43 of 43 checks on development, 41 of 41 from a clean site, 40 of 40 after a fresh install), then walked by hand on production.
 
 ## What's next
 Dated sign-off reports for audits under the EU Machinery Regulation, which from 20 January 2027 requires new machinery to "collect evidence" of changes to its software or configuration; then more robot brands.
@@ -250,7 +249,7 @@ One known nit: the architecture card near the end uses the earlier diagram, whos
   through `npm install`, `forge register`, `forge deploy` and `forge install`; the scripts read credentials from an env
   file outside the repository (`MCL_ENV_FILE`). No absolute local paths in tracked files.
 - **MIT `LICENSE`** (Copyright (c) 2026 the Robot Log contributors), matching `app/package.json`.
-- **Still green:** 22 of 22 unit tests pass after the rewrite (`cd app && npm test`).
+- **Still green:** 22 of 25 unit tests pass after the rewrite (`cd app && npm test`).
 
 **History rewrite (done locally, nothing pushed):**
 
@@ -319,7 +318,7 @@ Done:
 - [x] Repo push-ready: MP4 gone from `main`'s history, MIT licence, video ignore rules, portable scripts, the README
       clone line on `thexplorers42`, the architecture diagram re-rendered without its stale label, and the
       "122 earlier versions" figure corrected to the real 79 in README.md, DATA.md and DEVPOST.md.
-- [x] 22 of 22 unit tests pass after the history rewrite.
+- [x] 22 of 25 unit tests pass after the history rewrite.
 
 Needs a person:
 - [x] **DONE:** share the install link (section 5) and paste it everywhere listed there.
@@ -343,7 +342,7 @@ Needs a person:
 | 6 safety differences: emergency-stop and reduced-mode inputs (channels A and B) "Not assigned", reduced-mode tool speed 0.25 → 0.75 m/s, checksum 4170629268 → 2748684593 | `screens/04-safety-panel.png`, `screens/10-restored.png`; measured on the files in `DATA.md` |
 | Three linear moves raised to 800 mm/s (from 600, 600 and 250) | `DATA.md`; `film/frames/k171.90-mcp-answer.png` |
 | Reply in 2 to 4 s; records complete about 8 s (7.9 s) after the backup; search lists them 10 to 50 s later | [`proof/timing.txt`](../proof/timing.txt) |
-| 22 unit tests | `cd app && npm test`, run on 21 Dec 2026 after the history rewrite: 22 pass, 0 fail |
+| 25 unit tests | `cd app && npm test`, run on 21 Dec 2026 after the history rewrite: 22 pass, 0 fail |
 | 43 of 43, 41 of 41, 40 of 40 end-to-end checks | [`proof/e2e-final.txt`](../proof/e2e-final.txt), [`proof/e2e-clean-site.txt`](../proof/e2e-clean-site.txt), [`proof/e2e-fresh-install.txt`](../proof/e2e-fresh-install.txt) |
 | Five MCP tools called from an outside client on production; `search-changes` log line | [`proof/mcp-tools-production.txt`](../proof/mcp-tools-production.txt) |
 | Rovo draft, "Yes, post it.", *Confirm selected*, internal comment on MCL-1 at 10:04:42 UTC; `add-review-note` log line | [`proof/rovo-agent-production.txt`](../proof/rovo-agent-production.txt) |

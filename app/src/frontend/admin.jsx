@@ -1,13 +1,13 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import ForgeReconcilerModule, {
   Stack, Inline, Heading, Text, Strong, Button, ButtonGroup, LinkButton, LoadingButton, SectionMessage, Textfield, Label, HelperMessage,
-  Box, CodeBlock, Code, Link, UserPicker, Select, DynamicTable, List, ListItem, EmptyState, ProgressBar, ProgressTracker,
+  Box, CodeBlock, Code, Link, UserPicker, Select, DynamicTable, List, ListItem, ProgressBar, ProgressTracker,
   StackBarChart, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, Tabs, Tab, TabList, TabPanel, xcss,
 } from '@forge/react';
 
 // @forge/react is CommonJS; this works whichever way the bundler resolves the default import.
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
-import { call, Loading, ErrorMessage, fmtDate, fmtDay, Muted, withoutPrefix, useTour, TourModal } from './common.jsx';
+import { call, Nothing, Loading, ErrorMessage, fmtDate, fmtDay, Muted, withoutPrefix, useTour, TourModal } from './common.jsx';
 
 const narrow = xcss({ maxWidth: '720px' });
 const Panel = ({ children, isNarrow }) => <Box paddingBlock="space.300" xcss={isNarrow ? narrow : undefined}><Stack space="space.300">{children}</Stack></Box>;
@@ -207,7 +207,7 @@ function whatHappened(e) {
 
 function Activity({ events }) {
   if (!events) return <Panel><Loading /></Panel>;
-  if (!events.length) return <Panel><EmptyState header="No activity yet" headingLevel={3} width="narrow" description="Backups, records and decisions are listed here as they happen." /></Panel>;
+  if (!events.length) return <Panel><Nothing title="No activity yet">Backups, records and decisions are listed here as they happen.</Nothing></Panel>;
   const rows = events.map((e, i) => ({ key: `${e.at}-${i}`, cells: [
     { key: 'at', content: <Text>{fmtDate(e.at)}</Text> }, { key: 'm', content: <Text>{e.machineName || e.machineId}</Text> },
     // The Machine column already names the machine: "Robot B: program pulley_v3 changed" reads "program pulley_v3 changed".

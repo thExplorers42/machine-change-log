@@ -116,16 +116,16 @@ A site admin turns the tools on once: **admin.atlassian.com › Apps › Sites �
 
 #### Bonus: Best app with Atlassian MCP
 
-The company that built the robot cell is not in the plant's Jira all day. Its own AI assistant can still ask the plant's log what
-changed since handover, before anyone drives out for a service visit.
+**"What changed on Robot B last night?" The company that built the robot cell asks its own AI, and gets the plant's real answer:** both emergency-stop inputs unassigned, the reduced speed limit tripled, three moves made faster, and whose decision each one is waiting for. Nobody at the plant typed any of it. The robot's nightly backup did.
+
+**It is more than a read-only wrapper around Jira.** Jira alone does not know what a robot backup says. Behind the tools is a comparison of the robot's own files with the configuration that was signed off, a rule with a published source for each safety call, and the plant's decisions with their reasons. So a client can answer questions no ticket answers: asked "Is the robot as we left it?" while the log says *Matches sign-off*, Claude Code replied "Not entirely", because three faster moves had been accepted since.
 
 - **Five read tools** through `rovo:mcp`. Each one checks that the signed-in person can see the plant's project. The one
   write action stays off MCP: outsiders ask, the plant's people decide.
 - **An open skill**, [skills/robot-log/SKILL.md](skills/robot-log/SKILL.md) (MIT), teaches any agent which tool answers which
   question, and never to call a safety change acceptable. For Claude Code, copy `skills/robot-log` into `.claude/skills/`.
 - **A real run:** Claude Code, with only this skill and these tools, answering from the production site:
-  [submission/proof/mcp-agent-run.md](submission/proof/mcp-agent-run.md). Asked "Is the robot as we left it?", it reads five
-  tools and answers "Not entirely": the safety settings are back, but three faster moves were accepted since.
+  [submission/proof/mcp-agent-run.md](submission/proof/mcp-agent-run.md).
 
 ### Send a real backup (optional)
 

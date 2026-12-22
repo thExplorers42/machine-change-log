@@ -44,6 +44,11 @@ Jira site through the Atlassian MCP server. The tools only read. Every decision 
    restored since.
 Answer in that order: what was signed off, what changed with approval (who, when, why), what differs now.
 
+**"What changed on Robot B last night?"**
+1. `search-changes` with `machine: "Robot B"` and `days: 1`.
+2. `get-change-record` for each record it names, for the values and why they matter.
+Lead with safety changes. Then give the program changes, and end with whose decision each record is waiting for.
+
 **"What changed on Robot B since our SAT, and who decided?"** (the short version)
 1. `search-changes` with `machine: "Robot B"`, `type: "decisions"` and enough `days`.
 2. `get-change-record` for each record it names, for the values that changed.

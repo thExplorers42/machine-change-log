@@ -8,10 +8,14 @@ import ForgeReconcilerModule, {
 // @forge/react is CommonJS; this works whichever way the bundler resolves the default import.
 const ForgeReconciler = ForgeReconcilerModule.default ?? ForgeReconcilerModule;
 import { events } from '@forge/bridge';
-import { call, StateLozenge, fmtDate, fmtDay, ago, Loading, ErrorMessage, summarySentence, Muted, withoutPrefix, DiffList, useTour, TourModal } from './common.jsx';
+import { call, Nothing, StateLozenge, fmtDate, fmtDay, ago, Loading, ErrorMessage, summarySentence, Muted, withoutPrefix, DiffList, useTour, TourModal } from './common.jsx';
 
 const frameCard = xcss({ padding: 'space.200', borderRadius: '8px', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid' });
 // UI Kit buttons have no link style, so the machine name is a Pressable that reads like a link.
+// A link, so its text starts at the page's left edge; a button would be indented by its padding.
+const BackLink = ({ onClick }) => (
+  <Inline><Pressable xcss={nameLink} onClick={onClick}><Text color="color.link">← All robots</Text></Pressable></Inline>
+);
 const nameLink = xcss({ backgroundColor: 'color.background.neutral.subtle', padding: 'space.0', ':hover': { textDecoration: 'underline' } });
 const CHUNK = 350000;
 
@@ -170,7 +174,7 @@ function MachineDetail({ id, onBack }) {
   const [error, setError] = useState(null);
   const load = useCallback(() => { setError(null); call('machine', { id }).then(setData).catch((e) => setError(e.message)); }, [id]);
   useEffect(() => { load(); }, [load]);
-  if (error) return <Stack space="space.200"><Inline><Button appearance="subtle" iconBefore="arrow-left" onClick={onBack}>All robots</Button></Inline><ErrorMessage error={error} onRetry={load} /></Stack>;
+  if (error) return <Stack space="space.200"><BackLink onClick={onBack} /><ErrorMessage error={error} onRetry={load} /></Stack>;
   if (!data) return <Loading />;
   const m = data.machine;
   const timelineRows = data.events.map((e, i) => ({
@@ -195,7 +199,7 @@ function MachineDetail({ id, onBack }) {
   const open = recordsInOrder(m.openRecords);
   return (
     <Stack space="space.200">
-      <Inline><Button appearance="subtle" iconBefore="arrow-left" onClick={onBack}>All robots</Button></Inline>
+      <BackLink onClick={onBack} />
       <Inline spread="space-between" alignBlock="center" space="space.200" shouldWrap>
         <Inline space="space.150" alignBlock="center">
           <Heading as="h2" size="medium">{m.name}</Heading>
@@ -222,7 +226,7 @@ function MachineDetail({ id, onBack }) {
           <Tab>Sign-off history</Tab>
         </TabList>
         <TabPanel>
-          <Box paddingBlock="space.200">{data.drift.length ? <DiffList changes={data.drift} /> : <EmptyState header="No differences" description="The latest backup matches the signed-off configuration." headingLevel={3} width="narrow" />}</Box>
+          <Box paddingBlock="space.200">{data.drift.length ? <DiffList changes={data.drift} /> : <Nothing title="No differences">The latest backup matches the signed-off configuration.</Nothing>}</Box>
         </TabPanel>
         <TabPanel>
           <Box paddingBlock="space.200">
@@ -301,7 +305,7 @@ function App() {
       ) : null}
       <StateCounts machines={machines} filter={filter} onFilter={setFilter} />
       {shown.length ? <MachineTable machines={shown} onOpen={setOpen} /> : (
-        <EmptyState header="No robots in this state" headingLevel={3} width="narrow" primaryAction={<Button onClick={() => setFilter(null)}>Show all robots</Button>} />
+        <Nothing title="No robots in this state" action={<Button onClick={() => setFilter(null)}>Show all robots</Button>} />
       )}
       <ModalTransition>
         {uploading ? <UploadModal machines={data.machines} onClose={() => setUploading(false)} onDone={afterUpload} /> : null}

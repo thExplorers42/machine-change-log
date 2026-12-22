@@ -152,6 +152,10 @@ Under the modules:
 
 ## Bonus: Best app with Atlassian MCP
 
+**"What changed on Robot B last night?" The company that built the robot cell asks its own AI, and gets the plant's real answer:** both emergency-stop inputs unassigned, the reduced speed limit tripled, three moves made faster, and whose decision each one is waiting for. Nobody at the plant typed any of it. The robot's nightly backup did.
+
+**It is more than a read-only wrapper around Jira.** Jira alone does not know what a robot backup says. Behind the tools is a comparison of the robot's own files with the configuration that was signed off, a rule with a published source for each safety call, and the plant's decisions with their reasons. So a client can answer questions no ticket answers: asked "Is the robot as we left it?" while the log says *Matches sign-off*, Claude Code replied "Not entirely", because three faster moves had been accepted since. The full sessions: [`proof/mcp-agent-run.md`](proof/mcp-agent-run.md).
+
 **The use case is across companies.** The integrator who built a robot cell is called back months later. Before
 touching anything, they want to know what changed since handover. Today they ask for a backup and diff folders.
 With Robot Log, a site admin of the plant enables the app's MCP tools once, and the integrator's own AI

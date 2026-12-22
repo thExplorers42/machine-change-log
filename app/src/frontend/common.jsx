@@ -94,6 +94,13 @@ export function summarySentence(machines) {
 // Jira gives a text a top margin when something comes before it. In a box of its own it lines up with its neighbour.
 export const Muted = ({ children }) => <Text color="color.text.subtle">{children}</Text>;
 export { Stack };
+// An empty part of a page: left-aligned with the rest of it. (EmptyState centres itself, which suits a whole empty page.)
+export const Nothing = ({ title, children, action }) => (
+  <Stack space="space.100" alignInline="start">
+    <Stack space="space.050"><Heading as="h3" size="small">{title}</Heading>{children ? <Box><Text>{children}</Text></Box> : null}</Stack>
+    {action}
+  </Stack>
+);
 
 // ---- signed off against found, as a picture ----
 const BAR = { safety: 'color.background.accent.red.subtle', behaviour: 'color.background.accent.orange.subtle', info: 'color.background.accent.gray.subtle' };
