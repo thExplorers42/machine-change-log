@@ -2,7 +2,7 @@
 
 **Phase:** polish pass and award depth pass done (22 December 2026). What is left is for people: [BLOCKERS.md](BLOCKERS.md).
 
-**Production is what the demo site runs.** Version **2.12.0**, Runs on Atlassian eligible, installation Up-to-date, no new
+**Production is what the demo site runs.** Version **2.14.0**, Runs on Atlassian eligible, installation Up-to-date, no new
 scopes and no reinstall since 2.3.0, so the MCP tools that the site admin enabled are still on.
 
 **Checked on production, 22 December 2026 (real screens, not code):**
@@ -15,7 +15,9 @@ scopes and no reinstall since 2.3.0, so the MCP tools that the site admin enable
 - **Rovo agent:** draft, "Yes, post it.", Rovo's confirmation card, the question about which robots differ.
 - **Outside AI client over MCP:** three Claude Code sessions with only the Robot Log skill and tools
   ([submission/proof/mcp-agent-run.md](submission/proof/mcp-agent-run.md)).
-- **Code:** 25 of 25 unit tests, every screen renders in the render check, `forge lint` finds no issues.
+- **Code:** 26 of 26 unit tests, every screen renders in the render check, `forge lint` finds no issues.
+
+**Added after the pass (2.14):** **Edit** on a real robot's page (name and cell), tested on production with real robot files.
 
 **Images from this pass:** [submission/screens/](submission/screens/), [submission/usage/](submission/usage/),
 [submission/ui-upgrade/](submission/ui-upgrade/) (before and after), gallery 1 to 4 in

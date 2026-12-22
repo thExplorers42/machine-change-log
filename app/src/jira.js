@@ -93,14 +93,15 @@ export async function attachFiles(issueKey, files) {
   });
 }
 
-export async function canBrowseProject(projectKey) {
+export async function hasProjectPermission(projectKey, permission) {
   try {
-    const r = await jira('GET', route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=BROWSE_PROJECTS`, undefined, { asUser: true });
-    return Boolean(r?.permissions?.BROWSE_PROJECTS?.havePermission);
+    const r = await jira('GET', route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=${permission}`, undefined, { asUser: true });
+    return Boolean(r?.permissions?.[permission]?.havePermission);
   } catch {
     return false;
   }
 }
+export const canBrowseProject = (projectKey) => hasProjectPermission(projectKey, 'BROWSE_PROJECTS');
 
 export async function getApprovals(issueKey) {
   try {

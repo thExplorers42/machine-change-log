@@ -6,7 +6,7 @@ import { unpackUpload, LIMITS } from './engine/archive.js';
 import { buildSnapshot, fileKind } from './engine/snapshot.js';
 import { compareSnapshots } from './engine/compare.js';
 import {
-  getConfig, getMachine, saveMachine, putBlob, putModel, getBlob, saveSnapshot, getSnapshot, snapshotId, loadModels,
+  getConfig, getMachine, saveMachine, saveCompared, putBlob, putModel, getBlob, saveSnapshot, getSnapshot, snapshotId, loadModels,
   getRecord, saveRecord, logEvent,
 } from './store.js';
 import { jira, setIssueProperty, showIssuePanel, getIssueProperty, addComment, transition, attachFiles, getApprovals } from './jira.js';
@@ -224,7 +224,7 @@ export async function reconcile(machineId, snapId) {
   if (machine.latest && machine.latest.receivedAt > snapshot.receivedAt) {
     await logEvent(machineId, 'backup', { at: snapshot.receivedAt, summary: 'An older backup arrived late; it was stored but not compared.', snapshotId: snapId });
     machine.processed = [...machine.processed, snapId].slice(-30);
-    await saveMachine(machine);
+    await saveCompared(machine);
     return;
   }
   machine.openRecords = machine.openRecords || {};
@@ -239,7 +239,7 @@ export async function reconcile(machineId, snapId) {
     machine.drift = { safety: 0, behaviour: 0, info: 0 };
     Object.assign(machine, computeState(machine, cfg.overdueDays));
     machine.processed = [...machine.processed, snapId].slice(-30);
-    await saveMachine(machine);
+    await saveCompared(machine);
     await logEvent(machineId, 'signed-off', {
       at: snapshot.receivedAt, by: snapshot.by || null, checksum: snapshot.checksum, software: snapshot.software, snapshotId: snapId,
       summary: 'First backup: it became the signed-off configuration.',
@@ -307,7 +307,7 @@ export async function reconcile(machineId, snapId) {
   machine.drift = { safety: u.safety.filter((c) => c.category !== 'info').length, behaviour: u.behaviour.filter((c) => c.category !== 'info').length, info: u.info.length };
   Object.assign(machine, computeState(machine, cfg.overdueDays));
   machine.processed = [...machine.processed, snapId].slice(-30);
-  await saveMachine(machine);
+  await saveCompared(machine);
   const parts = [];
   if (machine.drift.safety) parts.push(`${machine.drift.safety} safety difference${machine.drift.safety === 1 ? '' : 's'}`);
   if (machine.drift.behaviour) parts.push(`${machine.drift.behaviour} program difference${machine.drift.behaviour === 1 ? '' : 's'}`);
@@ -421,5 +421,5 @@ async function handleStatus({ issueKey, machineId, to, actor }) {
     machine.openRecords[rec.unit] = { ...ref, status: STATUS_SLUG[statusKey] };
   }
   Object.assign(machine, computeState(machine, cfg.overdueDays));
-  await saveMachine(machine);
+  await saveCompared(machine);
 }

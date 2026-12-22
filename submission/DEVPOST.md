@@ -252,6 +252,9 @@ never makes the decision.
 
 ## What's next
 
+- The starting point: today a robot's first backup becomes its signed-off configuration. Next, the engineer confirms its
+  safety checksum against the handover paper.
+- Silence: today a robot whose backups stop is marked overdue. Next, someone is told.
 - When the change was made: if a plant's backup also carries the robot's own log, the record can show when the
   change was saved on the pendant. A time window, not a name.
 - The right person at the right hour: approver groups per cell, and an alert for findings such as an unassigned

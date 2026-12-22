@@ -18,6 +18,7 @@ const st = (o) => ({ ready: true, projectKey: 'MCL', approvers: [], overdueDays:
 const activity = { events: [{ type: 'backup', at: at(11), machineName: 'Robot B', summary: 'x' }], backupDays: [{ day: '2026-12-21', matches: 1, differs: 1 }] };
 const CASES = [
   ['machines', 'machines', { overview: { ready: true, machines: [M(), M({ id: 'a', name: 'Robot A', state: 'matches', stateLabel: 'Matches sign-off', drift: { safety: 0, behaviour: 0 }, openRecords: [] })] }, machine: { machine: M(), events: activity.events, safetyHistory: [], drift: changes } }, 'Robot B'],
+  ['machines: a real robot, with Edit', 'machines', { overview: { ready: true, machines: [M()] }, machine: { machine: M(), canEdit: true, events: activity.events, safetyHistory: [], drift: changes } }, 'Robot B'],
   ['machines: none', 'machines', { overview: { ready: true, machines: [] } }],
   ['machines: not set up', 'machines', { overview: { ready: false, machines: [] } }],
   ...['underReview', 'waitingApproval', 'restoreRequired', 'accepted', 'restored'].flatMap((s) => ['safety', 'behaviour'].map((u) => [`panel: ${s}, ${u}`, 'panel', { record: rec(s, u) }])),

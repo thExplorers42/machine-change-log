@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import ForgeReconcilerModule, {
   Box, Stack, Inline, Heading, Text, Strong, Button, LoadingButton, DynamicTable, Link, Lozenge, SectionMessage, EmptyState,
-  Tabs, Tab, TabList, TabPanel, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, FilePicker, Select, Label,
+  Tabs, Tab, TabList, TabPanel, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, FilePicker, Select, Label, Textfield,
   Code, Pressable, Frame, LinkButton, xcss,
 } from '@forge/react';
 
@@ -156,6 +156,32 @@ function UploadModal({ machines, onClose, onDone }) {
   );
 }
 
+function EditModal({ machine, onClose, onSaved }) {
+  const [name, setName] = useState(machine.name);
+  const [cell, setCell] = useState(machine.cell || '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const save = async () => {
+    setBusy(true); setError(null);
+    try { await call('update-machine', { id: machine.id, name, cell }); onSaved(); } catch (e) { setError(e.message); setBusy(false); }
+  };
+  return (
+    <Modal onClose={onClose} width="small">
+      <ModalHeader><ModalTitle>Edit robot</ModalTitle></ModalHeader>
+      <ModalBody>
+        <Stack space="space.200">
+          <Box><Label labelFor="robot-name">Robot name</Label><Textfield id="robot-name" value={name} maxLength={80} onChange={(e) => { setName(e.target.value); setError(null); }} />{error ? <Text size="small" color="color.text.danger">{error}</Text> : null}</Box>
+          <Box><Label labelFor="robot-cell">Cell</Label><Textfield id="robot-cell" value={cell} maxLength={80} placeholder="Cell 4 · palletizing" onChange={(e) => setCell(e.target.value)} /></Box>
+        </Stack>
+      </ModalBody>
+      <ModalFooter>
+        <Button appearance="subtle" onClick={onClose}>Cancel</Button>
+        <LoadingButton appearance="primary" isLoading={busy} isDisabled={!name.trim()} onClick={save}>Save</LoadingButton>
+      </ModalFooter>
+    </Modal>
+  );
+}
+
 // The drawn history runs in a Frame (static/history). It asks for its data when it is ready.
 function History({ events: list, hasRecords }) {
   const latest = useRef(list);
@@ -174,6 +200,7 @@ const Fact = ({ label, children }) => <Stack space="space.025"><Text size="small
 function MachineDetail({ id, onBack }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [editing, setEditing] = useState(false);
   const load = useCallback(() => { setError(null); call('machine', { id }).then(setData).catch((e) => setError(e.message)); }, [id]);
   useEffect(() => { load(); }, [load]);
   if (error) return <Stack space="space.200"><BackLink onClick={onBack} /><ErrorMessage error={error} onRetry={load} /></Stack>;
@@ -209,6 +236,7 @@ function MachineDetail({ id, onBack }) {
           {m.overdue ? <Lozenge appearance="moved">Backup overdue</Lozenge> : null}
         </Inline>
         <Inline space="space.100">
+          {data.canEdit ? <Button appearance="subtle" onClick={() => setEditing(true)}>Edit</Button> : null}
           {open.map((r, i) => <LinkButton key={r.key} href={`/browse/${r.key}`} appearance={i ? 'default' : 'primary'}>{`${NEXT_STEP[r.status] || 'Open'} ${r.key}`}</LinkButton>)}
         </Inline>
       </Inline>
@@ -221,6 +249,7 @@ function MachineDetail({ id, onBack }) {
       </Inline>
       {/* A robot with only its sign-off has no history to draw yet. */}
       {data.events.some((e) => e.type === 'backup') ? <Box xcss={frameCard}><Stack space="space.100"><Heading as="h3" size="small">Backups and decisions</Heading><History events={data.events} hasRecords={data.events.some((e) => e.type === 'record-opened')} /></Stack></Box> : null}
+      <ModalTransition>{editing ? <EditModal machine={m} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} /> : null}</ModalTransition>
       <Tabs id="machine-tabs">
         <TabList>
           <Tab>Differences</Tab>

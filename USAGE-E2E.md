@@ -4,7 +4,7 @@
 signs off safety changes. Every robot backup the plant already takes is compared with the signed-off configuration;
 each difference becomes a Jira Service Management record that a person decides on.
 
-How this guide was checked: on the **production** install (version 2.12.0) on the shared demo site, 21 and 22 December 2026.
+How this guide was checked: on the **production** install (version 2.14.0; screenshots from 2.11.0 and 2.12.0) on the shared demo site, 21 and 22 December 2026.
 "Checked on production" means the step was done in the real Jira UI, through the backup address or through MCP on that
 install. Screenshots are from production on those days (names blurred). Steps marked **Not re-checked on
 production** are described from the code and were not walked there in this pass.
@@ -103,6 +103,10 @@ Click a robot for its detail: the drawn **history** (a bar for each backup, a la
 **Differences**, **Activity** and **Sign-off history**.
 
 ![Robot B's detail](submission/screens/02-robot-b-differences.png)
+
+**Edit** (your own robots only, for admins of the service project or Jira) gives a robot its name and cell. A robot arrives as
+"UR robot" and its serial number; after that, new records, Rovo and MCP use the name you gave it. The two example robots
+keep their names. Checked on production with real robot files sent to the backup address.
 
 **Upload a backup** (top right) takes a file (zip, tar.gz, .urp or .installation, up to 3 MB) and a **Robot** choice,
 then **Compare**. **Not re-checked on production.**

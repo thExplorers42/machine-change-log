@@ -13,6 +13,16 @@ export async function findMachine(hint) {
   return all.find((m) => m.id === h || m.name.toLowerCase() === lower || m.serial === h) || null;
 }
 
+// The name and cell a person typed for a robot, or an { error } to show them. Names are how people, Rovo and MCP clients
+// refer to a robot, so two robots can't share one.
+export function robotNames({ name, cell }, id, all) {
+  const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const n = clean(name);
+  if (!n) return { error: 'Give the robot a name.' };
+  if (all.some((m) => m.id !== id && m.name.toLowerCase() === n.toLowerCase())) return { error: `Another robot is already called ${n}.` };
+  return { name: n, cell: clean(cell) };
+}
+
 export const STATE_LABEL = {
   'no-backup': 'No backup yet',
   matches: 'Matches sign-off',

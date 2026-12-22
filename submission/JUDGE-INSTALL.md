@@ -120,7 +120,8 @@ tar -czf - -C /path/to/robot/programs . | base64 | \
 The reply is one plain line, for example "Received. The machine matches its signed-off configuration." Any Universal
 Robots e-Series backup works (a `/programs` folder with `.urp` and `.installation` files, for example one saved from
 URSim). The robot is recognised by the serial number inside its files; a new robot's first backup becomes its
-signed-off configuration. You can also click **Upload a backup** on the Machines page.
+signed-off configuration. You can also click **Upload a backup** on the Machines page. The robot arrives as "UR robot" and
+its serial number: open it and click **Edit** to give it a name and a cell.
 
 ## Clean up
 Uninstalling takes away what the app stored: the machines, their signed-off configurations and history, and the

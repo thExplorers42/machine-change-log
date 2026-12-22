@@ -33,6 +33,12 @@ export async function saveMachine(m) {
   await kvs.set(`machine:${m.id}`, m);
   return m;
 }
+// A comparison holds its copy of the machine for seconds; someone may rename the robot meanwhile. Keep their name.
+export async function saveCompared(m) {
+  const now = await getMachine(m.id);
+  if (now) { m.name = now.name; m.cell = now.cell; }
+  return saveMachine(m);
+}
 export const deleteMachine = (id) => kvs.delete(`machine:${id}`);
 export async function listMachines() {
   return (await queryPrefix('machine:')).map((r) => r.value).sort((a, b) => a.name.localeCompare(b.name));

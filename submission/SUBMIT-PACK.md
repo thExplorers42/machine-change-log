@@ -1,7 +1,7 @@
 # Submit pack: Robot Log
 
 Paste-ready text for the Devpost form, YouTube and GitHub, prepared on 21 December 2026 against the production install
-(version 2.12.0). Nothing in this file has been published. Steps marked **HUMAN** need a person; everything else is
+(version 2.14.0). Nothing in this file has been published. Steps marked **HUMAN** need a person; everything else is
 ready. The long form this was cut from is [DEVPOST.md](DEVPOST.md); the judge guide is [JUDGE-INSTALL.md](JUDGE-INSTALL.md).
 
 | Field | Value |
@@ -118,10 +118,10 @@ A Forge app (Node.js 24, UI Kit) on Jira Service Management: web trigger, queue 
 - A closed loop: a declined safety change is closed by the robot's own next backup, not by a checkbox.
 - Every safety call shows its rule and published source. No model is involved in it.
 - Real robot files: two UR5e robots from Team O2AC's World Robot Summit 2020 solution (MIT): 14 programs, 79 earlier versions and 6 installation files.
-- Tested where it runs: 25 unit tests, and the whole journey end to end on live sites (43 of 43 checks on development, 41 of 41 from a clean site, 40 of 40 after a fresh install), then walked by hand on production.
+- Tested where it runs: 26 unit tests, and the whole journey end to end on live sites (43 of 43 checks on development, 41 of 41 from a clean site, 40 of 40 after a fresh install), then walked by hand on production.
 
 ## What's next
-Dated sign-off reports for audits under the EU Machinery Regulation, which from 20 January 2027 requires new machinery to "collect evidence" of changes to its software or configuration; then more robot brands.
+Confirming a robot's starting point against its handover paper, and an alert when its backups stop. Then dated sign-off reports for audits under the EU Machinery Regulation, which from 20 January 2027 requires new machinery to "collect evidence" of changes to its software or configuration; then more robot brands.
 
 ## Try it
 - Install link: [Install Robot Log (production)](https://developer.atlassian.com/console/install/9c4d3b00-b07c-45c7-ae09-b188f42527d3?signature=AYABeHempzzr4T3Oa%2FkH9g8qm0kAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEKYsedkneepGPVc67LwtVT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK%2BRJJWj0baTa5UVrm1fxNCON93eLa2nafg3Z7EyV3e8P4BKGQRjiX9ZNbPw7KkM%2BBz16uxrp2uNeRldrS0%2BseGsyE%3D&product=jira)
@@ -252,7 +252,7 @@ One known nit: the architecture card near the end uses the earlier diagram, whos
   through `npm install`, `forge register`, `forge deploy` and `forge install`; the scripts read credentials from an env
   file outside the repository (`MCL_ENV_FILE`). No absolute local paths in tracked files.
 - **MIT `LICENSE`** (Copyright (c) 2026 the Robot Log contributors), matching `app/package.json`.
-- **Still green:** 25 of 25 unit tests pass (`cd app && npm test`).
+- **Still green:** 26 of 26 unit tests pass (`cd app && npm test`).
 
 **History rewrite (done locally, nothing pushed):**
 
@@ -321,7 +321,7 @@ Done:
 - [x] Repo push-ready: MP4 gone from `main`'s history, MIT licence, video ignore rules, portable scripts, the README
       clone line on `thexplorers42`, the architecture diagram re-rendered without its stale label, and the
       "122 earlier versions" figure corrected to the real 79 in README.md, DATA.md and DEVPOST.md.
-- [x] 25 of 25 unit tests pass (22 December 2026).
+- [x] 26 of 26 unit tests pass (22 December 2026).
 
 Needs a person:
 - [x] **DONE:** share the install link (section 5) and paste it everywhere listed there.
@@ -345,13 +345,13 @@ Needs a person:
 | 6 safety differences: emergency-stop and reduced-mode inputs (channels A and B) "Not assigned", reduced-mode tool speed 0.25 → 0.75 m/s, checksum 4170629268 → 2748684593 | `screens/04-safety-panel.png`, `screens/10-restored.png`; measured on the files in `DATA.md` |
 | Three linear moves raised to 800 mm/s (from 600, 600 and 250) | `DATA.md`; `film/frames/k171.90-mcp-answer.png` |
 | Reply in 2 to 4 s; records complete about 8 s (7.9 s) after the backup; search lists them 10 to 50 s later | [`proof/timing.txt`](../proof/timing.txt) |
-| 25 unit tests | `cd app && npm test`, run on 22 Dec 2026: 25 pass, 0 fail |
+| 26 unit tests | `cd app && npm test`, run on 22 Dec 2026: 26 pass, 0 fail |
 | 43 of 43, 41 of 41, 40 of 40 end-to-end checks | [`proof/e2e-final.txt`](../proof/e2e-final.txt), [`proof/e2e-clean-site.txt`](../proof/e2e-clean-site.txt), [`proof/e2e-fresh-install.txt`](../proof/e2e-fresh-install.txt) |
 | Five MCP tools called from an outside client on production; `search-changes` log line | [`proof/mcp-tools-production.txt`](../proof/mcp-tools-production.txt) |
 | Rovo draft, "Yes, post it.", *Confirm selected*, internal comment on MCL-1 at 10:04:42 UTC; `add-review-note` log line | [`proof/rovo-agent-production.txt`](../proof/rovo-agent-production.txt) |
 | Panel-decision bug found on the production walk, fixed in 2.2.0 | [`proof/production-walkthrough.txt`](../proof/production-walkthrough.txt) |
 | Module list, six actions, five MCP tools, scopes, no external permissions, Node.js 24 | [`app/manifest.yml`](../app/manifest.yml) |
-| Production version 2.12.0, Runs on Atlassian eligible | `forge deploy` output, 22 Dec 2026; [`STATUS.md`](../STATUS.md) |
+| Production version 2.14.0, Runs on Atlassian eligible | `forge deploy` output, 22 Dec 2026; [`STATUS.md`](../STATUS.md) |
 | 14 programs, 79 earlier versions, 6 installation files | counted in `data/sources/o2ac/` (79 `.oldN` files; the upstream repository has the same 79 for these 14 programs) |
 | Film 3:14.9, 49.2 MB, 1920 × 1080 at 30 fps; −16.1 LUFS, true peak −1.3 dBFS | ffprobe on the MP4; `film/NOTES.md` ("Checks on the final cut") |
 | UR forum quote, 2026 | the forum thread linked in the story; also quoted in `README.md` |

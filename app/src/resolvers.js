@@ -2,7 +2,8 @@
 import ResolverModule from '@forge/resolver';
 import { route, webTrigger, getAppContext } from '@forge/api';
 import { getConfig, readyConfig, NotSetUpError, saveConfig, getToken, getMachine, saveMachine, listEvents, listMachines, putUploadChunk, takeUpload, getSnapshot, getToursSeen, markTourSeen } from './store.js';
-import { jira, setIssueProperty, transition, canBrowseProject } from './jira.js';
+import { jira, setIssueProperty, transition, canBrowseProject, hasProjectPermission } from './jira.js';
+import { robotNames } from './machines.js';
 import { runSetup, setupStatus, rotateToken, SetupError } from './setup.js';
 import { overview, machineDetail, recordDetail } from './views.js';
 import { receiveBackup, IntakeError, queueDecision } from './ingest.js';
@@ -21,6 +22,12 @@ async function isAdmin() {
     const r = await jira('GET', route`/rest/api/3/mypermissions?permissions=ADMINISTER`, undefined, { asUser: true });
     return Boolean(r?.permissions?.ADMINISTER?.havePermission);
   } catch { return false; }
+}
+
+// Admins of the service project can name robots; so can Jira admins.
+async function canEdit() {
+  const cfg = await getConfig();
+  return (cfg?.projectKey && (await hasProjectPermission(cfg.projectKey, 'ADMINISTER_PROJECTS'))) || isAdmin();
 }
 
 async function canRead() {
@@ -60,7 +67,10 @@ const INTAKE_ERRORS = {
 // ---------- read ----------
 const READ = {
   overview: async () => overview(),
-  machine: async ({ payload }) => (await machineDetail(payload.id)) || fail('Machine not found.'),
+  machine: async ({ payload }) => {
+    const d = await machineDetail(payload.id);
+    return d ? { ...d, canEdit: !d.machine.sample && (await canEdit()) } : fail('Machine not found.');
+  },
   record: async ({ payload, context }) => {
     const key = payload?.issueKey || context?.extension?.issue?.key;
     return (await recordDetail(key)) || fail('This issue has no machine change data.');
@@ -125,11 +135,14 @@ resolver.define('upload-finish', guarded(canRead, async ({ payload, context }) =
 }));
 
 // ---------- machine settings ----------
-resolver.define('update-machine', guarded(isAdmin, async ({ payload }) => {
-  const m = await getMachine(payload.id);
-  if (!m) return fail('Machine not found.');
-  for (const k of ['name', 'cell', 'ownerAccountId']) if (payload[k] !== undefined) m[k] = String(payload[k]).slice(0, 120) || (k === 'name' ? m.name : '');
-  await saveMachine(m);
+// Example robots keep their names: the guide and the example backups refer to them.
+resolver.define('update-machine', guarded(canEdit, async ({ payload }) => {
+  const all = await listMachines();
+  const m = all.find((x) => x.id === payload?.id);
+  if (!m || m.sample) return fail('This robot cannot be edited.');
+  const names = robotNames(payload, m.id, all);
+  if (names.error) return names;
+  await saveMachine(Object.assign(m, names));
   return { ok: true };
 }));
 
